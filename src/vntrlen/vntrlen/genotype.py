@@ -111,17 +111,21 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
         if not shipped:
             raise SystemExit("no BED given and no shipped model set for this reference")
         bed = shipped[0].loci.select(list(bedmod.SCHEMA) + ["locus_id"])
-    chosen = store.choose(fp, bed["locus_id"].to_list(), model_set)
-    skipped = bed.filter(~pl.col("locus_id").is_in(list(chosen)))
+    m = store.match(fp, bed, model_set)
+    skipped = bed.join(m.filter(pl.col("match") == "none"), on="locus_id")
     skipped.select("locus_id", "chrom", "start", "end").with_columns(
-        reason=pl.lit("no model for this reference; build one with: vntrlen build")).write_csv(
+        reason=pl.lit("no model overlaps this repeat with a compatible motif length")).write_csv(
         out / "skipped_repeats.tsv", separator="\t")
     if skipped.height:
-        print(f"{skipped.height:,} of {bed.height:,} repeats have no model and are skipped "
+        print(f"{skipped.height:,} of {bed.height:,} repeats have no matching model and are skipped "
               f"(see {out / 'skipped_repeats.tsv'})")
-    by_set: dict[str, list[str]] = {}
-    for lid, s in chosen.items():
-        by_set.setdefault(s.name, []).append(lid)
+    n_overlap = m.filter(pl.col("match") == "overlap").height
+    if n_overlap:
+        print(f"{n_overlap:,} repeats matched a catalogue repeat by overlap (coordinates differ); "
+              "see the model_locus_id column")
+    matched = m.filter(pl.col("match") != "none")
+    by_set = {name: g["model_locus_id"].unique().to_list()
+              for (name,), g in matched.group_by("model_set")}
     set_obj = {s.name: s for s in sets}
     work = paths.cache_dir() / "features"
     results, sample_info = [], {}
@@ -134,7 +138,8 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
         aligner = conditions.aligner(aln, str(fasta))
         for name, lids in by_set.items():
             ms = set_obj[name]
-            # extract with the model set's own motifs, so features match how the model was built
+            # extract at the catalogue repeat with the model set's own motifs, so features match
+            # how the model was built
             tg = bedmod.to_targets(ms.loci.filter(pl.col("locus_id").is_in(lids)))
             feat = extract.extract_sample(smp.sample_id, aln, str(fasta), tg, paired, work, workers)
             prof = conditions.profile(extract.sample_nuisance(smp.sample_id, aln, tg, work), aligner)
@@ -144,14 +149,21 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
                 print(f"[{smp.sample_id}] outside the conditions model set '{name}' was trained on: "
                       f"{', '.join(sflags)}; its calls are LOW_CONF at best (see VALIDATION.md)")
             results.append(predict_rows(feat, ms, not paired, sflags).select(OUT_COLUMNS))
-    res = pl.concat(results).sort("sample_id", "chrom", "start").with_columns(
-        pl.col("start").cast(pl.Int64), pl.col("end").cast(pl.Int64), pl.col("period").cast(pl.Int64))
+    calls = pl.concat(results).rename({"locus_id": "model_locus_id"}).drop("chrom", "start", "end")
+    # report under the user's coordinates; the catalogue repeat that was genotyped is model_locus_id
+    res = (matched.select("locus_id", "model_set", "model_locus_id", "match")
+           .join(bed.select("locus_id", "chrom", "start", "end"), on="locus_id")
+           .join(calls, on=["model_set", "model_locus_id"])
+           .select(OUT_COLUMNS + ["model_locus_id", "match"])
+           .sort("sample_id", "chrom", "start")
+           .with_columns(pl.col("start").cast(pl.Int64), pl.col("end").cast(pl.Int64), pl.col("period").cast(pl.Int64)))
     res.write_csv(out / "genotypes.tsv", separator="\t", float_precision=3)
     res.pivot(on="sample_id", index="locus_id", values="est_units").write_csv(
         out / "genotypes_matrix.tsv", separator="\t", float_precision=3)
     (out / "run_info.json").write_text(json.dumps(dict(
         vntrlen_version=__version__, reference=str(fasta), reference_fingerprint=fp,
-        bed=bed_path or "shipped default", n_repeats_genotyped=len(chosen), n_repeats_skipped=skipped.height,
+        bed=bed_path or "shipped default", n_repeats_genotyped=matched.height,
+        n_repeats_matched_by_overlap=n_overlap, n_repeats_skipped=skipped.height,
         samples=[s.sample_id for s in samples], model_sets=sorted(by_set),
         sample_conditions=sample_info), indent=2, default=str))
     print(f"wrote {out / 'genotypes.tsv'} ({res.height:,} rows)")

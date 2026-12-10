@@ -7,8 +7,9 @@
         stack/           cross-repeat models (see stack.py), or
         conformal.json   + manifest "stack_from": <set> for user sets that reuse a stack
 
-A repeat's model is identified by (reference fingerprint, locus_id).  When several sets
-cover a repeat, the most recently built user set wins unless --model-set is given.
+A repeat's model is identified by (reference fingerprint, locus_id).  A BED repeat is
+matched to a model by overlap and motif length (match()); when several sets cover it, the
+most recently built user set wins unless --model-set is given.
 """
 from __future__ import annotations
 
@@ -16,6 +17,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+import numpy as np
 import polars as pl
 
 from . import paths
@@ -68,20 +70,70 @@ def all_sets(reference_fp: str | None = None) -> list[ModelSet]:
     return out
 
 
-def choose(reference_fp: str, locus_ids: list[str], model_set: str | None = None) -> dict[str, ModelSet]:
-    """locus_id -> ModelSet that will genotype it (user sets first, newest first)."""
+MIN_RECIPROCAL_OVERLAP = 0.5      # overlap / length of the longer of the two repeats
+PERIOD_TOLERANCE = 0.10           # motif lengths may differ by 10% (at least 1 bp)
+
+
+def ordered_sets(reference_fp: str, model_set: str | None = None) -> list[ModelSet]:
+    """Model sets for a reference in priority order: user sets (newest first), then shipped."""
     sets = all_sets(reference_fp)
     if model_set:
         sets = [s for s in sets if s.name == model_set]
         if not sets:
             raise SystemExit(f"model set '{model_set}' not found for this reference")
-    sets.sort(key=lambda s: (s.source != "user", -datetime.fromisoformat(s.manifest["created"]).timestamp()))
-    want, out = set(locus_ids), {}
+    return sorted(sets, key=lambda s: (s.source != "user", -datetime.fromisoformat(s.manifest["created"]).timestamp()))
+
+
+def _period_ok(p_user, p_cat) -> bool:
+    return p_user is None or abs(p_user - p_cat) <= max(1.0, PERIOD_TOLERANCE * p_cat)
+
+
+def match(reference_fp: str, bed: pl.DataFrame, model_set: str | None = None) -> pl.DataFrame:
+    """For each BED repeat, the model that will genotype it.
+
+    A repeat matches a catalogue repeat of a model set when they overlap by at least half
+    the length of the longer one and their motif lengths agree (within 10%, or 1 bp; a BED
+    without motif length matches on overlap alone).  The best-overlapping match in the
+    highest-priority set wins (user sets, newest first, then shipped).
+
+    Returns one row per BED repeat: locus_id, model_set (null if none), model_locus_id,
+    match ('exact', 'overlap' or 'none'), overlap (reciprocal fraction)."""
+    sets = ordered_sets(reference_fp, model_set)
+    user = bed.select("locus_id", "chrom", "start", "end", "period").to_dicts()
+    best: dict[str, tuple] = {}
     for s in sets:
-        for lid in s.loci["locus_id"].to_list():
-            if lid in want and lid not in out:
-                out[lid] = s
-    return out
+        cat = s.loci.select("locus_id", "chrom", "start", "end", "period").sort("chrom", "start")
+        exact = set(cat["locus_id"].to_list())
+        by_chrom = {}
+        for (chrom,), g in cat.group_by("chrom"):
+            by_chrom[chrom] = (g["start"].to_numpy(), g["end"].to_numpy(), g["period"].to_numpy(),
+                               g["locus_id"].to_list(), int((g["end"] - g["start"]).max()))
+        for r in user:
+            lid = r["locus_id"]
+            if lid in best:
+                continue
+            if lid in exact:
+                best[lid] = (s.name, lid, "exact", 1.0)
+                continue
+            c = by_chrom.get(r["chrom"])
+            if c is None:
+                continue
+            starts, ends, periods, ids, maxlen = c
+            lo = np.searchsorted(starts, r["start"] - maxlen, side="left")
+            hi = np.searchsorted(starts, r["end"], side="left")
+            top = None
+            for j in range(lo, hi):
+                ov = min(ends[j], r["end"]) - max(starts[j], r["start"])
+                if ov <= 0 or not _period_ok(r["period"], float(periods[j])):
+                    continue
+                frac = ov / max(ends[j] - starts[j], r["end"] - r["start"])
+                if frac >= MIN_RECIPROCAL_OVERLAP and (top is None or frac > top[1]):
+                    top = (ids[j], frac)
+            if top:
+                best[lid] = (s.name, top[0], "overlap", float(top[1]))
+    rows = [(r["locus_id"], *best.get(r["locus_id"], (None, None, "none", 0.0))) for r in user]
+    return pl.DataFrame(rows, schema={"locus_id": pl.Utf8, "model_set": pl.Utf8, "model_locus_id": pl.Utf8,
+                                      "match": pl.Utf8, "overlap": pl.Float64}, orient="row")
 
 
 def new_set_dir(reference_fp: str, name: str) -> Path:

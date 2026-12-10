@@ -63,7 +63,7 @@ def run(reference: str | None, bed_path: str, samples: list, truth_path: str, ou
     out.mkdir(parents=True, exist_ok=True)
     fasta = download.resolve_reference(reference)
     fp = checks.reference_fingerprint(fasta)
-    bed = bedmod.read_bed(bed_path)
+    bed = bedmod.fill_motifs(bedmod.read_bed(bed_path), fasta)     # infer missing motifs from the reference
     truth = truthmod.read_truth(truth_path, bed)
     have = set(truth["sample_id"])
     samples = [s for s in samples if s.sample_id in have]

@@ -109,6 +109,30 @@ Code: `validation/run_depth.py` (genotyping), `validation/score.py` (scoring).
 
 ---
 
+## Feature checks (input handling)
+
+Checks that a feature does what it says. These are not accuracy tests.
+
+**Repeat matching by overlap (2026-12-10).** A BED repeat is genotyped with a catalogue repeat's
+model when they overlap by at least half the longer repeat and their motif lengths agree within
+10% (or 1 bp). Check: one test person (HG00513), 200 random catalogue repeats given as 50 exact,
+100 shifted by 5-20% of their length without motif information, 50 shifted with motif length,
+plus 5 regions with no repeat. All 200 matched the repeat they came from, and their calls were
+identical to the catalogue calls (estimate, interval, tier); the 5 empty regions were skipped.
+Code: unit tests `tests/test_bed_match.py`; real-data run in `validation/work/match_check/`.
+
+**Inferring motifs from the reference (2026-12-10).** For new repeats given without a motif,
+vntrlen infers the motif length as the shift at which the reference sequence best matches itself.
+Check on 3,000 random catalogue repeats: the inferred length is within 10% of the catalogue's in
+only 56% of cases (no simple selection rule did better than 56%). Reasons: 8% of repeats have
+fewer than 2 copies in the reference, and for low-complexity repeats (e.g. `TTTTTTTTT`,
+`ATATAT...`) many lengths fit the reference equally well, while the catalogue's motifs come from
+long reads of many people. **Consequence:** new repeats should be given with a motif length
+(column 4) and ideally motifs (column 5); calls on inferred motifs are flagged `motif_inferred`.
+Whether an inferred motif hurts accuracy is untested.
+
+---
+
 ## Planned tests
 
 - **Test 2 — same person, different sequencing.** HG002 and other truth people with public
