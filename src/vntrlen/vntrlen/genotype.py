@@ -183,7 +183,9 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
     set_obj = {s.name: s for s in sets}
     work = paths.cache_dir() / "features"
     results, new_results, sample_info = [], [], {}
-    for smp in samples:
+    for i, smp in enumerate(samples, 1):
+        print(f"[{smp.sample_id}] sample {i} of {len(samples)}: reading reads at {bed.height - skipped.height:,} "
+              f"repeats (a 30x genome takes about 5-10 minutes with 30 workers) ...", flush=True)
         paired = checks.check_short_reads(smp, fasta)
         aln = smp.alignment
         if smp.needs_alignment:

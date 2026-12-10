@@ -23,6 +23,8 @@ results, are in [VALIDATION.md](VALIDATION.md).
 ## Install
 
 ```bash
+git clone https://github.com/abnerapsley1/VNTR_Genotyping.git
+cd VNTR_Genotyping/src/vntrlen          # use this folder's environment.yml, not the top-level one
 conda env create -f environment.yml
 conda activate vntrlen
 vntrlen models install --bundle vntrlen-shipped-GRCh38-v1.tar.gz   # bundle file: ask the authors

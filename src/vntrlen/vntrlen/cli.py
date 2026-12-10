@@ -26,7 +26,7 @@ def _samples(args):
 def _common(p, bed_required=False):
     p.add_argument("--reference", help="reference FASTA, or a registry name (default: GRCh38_1kGP, "
                                        "downloaded on first use)")
-    p.add_argument("--bed", required=bed_required, help="repeat BED: chrom, start, end, motif length, motifs[, name]"
+    p.add_argument("--bed", required=bed_required, help="repeat BED: chrom, start, end[, motif length, motifs, name] (motif columns optional)"
                    + ("" if bed_required else " (default: every repeat in the shipped models)"))
     g = p.add_argument_group("samples (short reads only)")
     g.add_argument("--reads", nargs="+", help="BAM/CRAM files")

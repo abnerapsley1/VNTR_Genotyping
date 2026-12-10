@@ -145,15 +145,46 @@ as in the vamos-based training covariates; `cov_is_segdup` = 0 when no TRCompDB 
 Known difference: the research "consensus motif" came from a separate vamos field; the package
 uses the first motif in the BED. New repeats lying over reference gaps (> 50% N) are skipped.
 
+**Fresh install, as a collaborator would do it (2026-12-10).** Cloned the repository from
+GitHub, created a new conda environment from `environment.yml` (1.5 minutes), installed the
+model bundle into an empty home folder, ran the unit tests (33 passed), and genotyped 300 random
+catalogue repeats in one test person (HG00513) with no `--reference`, so the GRCh38 reference was
+downloaded automatically (14 minutes; byte-identical to our copy, MD5 now checked on download).
+The fresh environment resolved newer libraries than the one the models were built in (numpy
+2.5.5, polars 2.2.0, scikit-learn 1.10.0, xgboost 3.4.2 vs 2.5.3, 2.0.0, 1.9.1, 3.0.5). All 300
+calls were identical to the shipped test results (largest estimate difference 0.0005 units;
+intervals and tiers 100% identical). Fixed from this check: README install steps now say to
+clone and work in `src/vntrlen` (the top-level `environment.yml` belongs to the research
+pipeline); `--bed` help text no longer says motif columns are required; a progress line is
+printed per sample.
+
 ---
 
 ## Planned tests
 
-- **Test 2 — same person, different sequencing.** HG002 and other truth people with public
-  data from several platforms and library preps. Check accuracy where truth exists, and
-  whether calls change when only the sequencing changes.
+- **Test 2 — same person, different sequencing.** HG002 and HG005 (long-read truth, never
+  used in training) and test person HG00514, with public data from other platforms and library
+  preps. Data located 2026-12-10; most are indexed BAM/CRAM on public servers, so only the reads
+  near the catalogue repeats (about 5% of each file) need downloading. Shortlist, chosen so that
+  most datasets change one thing at a time:
+
+  | | Data | Changes |
+  |---|---|---|
+  | A | HG002 NovaSeq 6000, PCR-plus, 30x (Google, GRCh38 same as training) | PCR only |
+  | B | HG002 HiSeq X, PCR-free, 30x (Google, same reference) | instrument only |
+  | C | HG005 HiSeq X, PCR-plus, 30x (Google, same reference) | instrument + PCR |
+  | D | HG002 Ultima UG100, ~40x (Ultima, same contig set) | chemistry, single-end |
+  | E | HG005 Element AVITI, 78x (GIAB, GRCh38 no-alt) | chemistry; reference variant |
+  | F | HG002 MGI/BGI DNBSEQ, PCR, 100x (GIAB; GRCh38 with alts) | platform + PCR; thin to 30x |
+  | G | HG00514 HiSeq 2500, PCR-free, 2x250, ~75x (HGSVC, same reference) | read length |
+  | H | HG002 NovaSeq X, 30x (FASTQ only, needs alignment) | newest Illumina |
+
+  About 38 GB streamed for A-G (+45 GB for H). Caveats: streaming drops mates mapped far away
+  (add control regions for depth); E and F use other GRCh38 versions, which vntrlen currently
+  refuses. Check accuracy where truth exists, and whether calls change when only the sequencing
+  changes.
 - **Test 3 — aligner.** Realign test people's reads with other aligners (e.g. DRAGEN,
   minimap2) and from FASTQ with vntrlen's own BWA-MEM step; compare with the original calls.
   Decides how FASTQ input is supported.
-- **Test 4 — PCR and GC.** PCR-free vs PCR-plus libraries of the same person; check whether
+- **Test 4 — PCR and GC.** PCR-free vs PCR-plus libraries of the same person (Test 2 data A, C, F); check whether
   applying the per-sample GC-coverage correction removes any difference.
