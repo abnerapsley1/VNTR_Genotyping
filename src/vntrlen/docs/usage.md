@@ -1,0 +1,115 @@
+# vntrlen reference
+
+Details behind the [README](../README.md): commands, file formats, output columns and flags.
+
+## Commands
+
+```bash
+vntrlen genotype --reads a.cram b.bam --out results/
+vntrlen genotype --samples sheet.tsv --bed my_repeats.bed --reference ref.fa --out results/
+vntrlen build    --samples sheet.tsv --bed my_repeats.bed --truth truth.tsv --name my_set --out build_report/
+vntrlen models   list [--reference ref.fa] [--region chr1:1-2000000] [--tsv models.tsv]
+vntrlen models   install [--bundle vntrlen-shipped-GRCh38-v1.tar.gz]
+```
+
+Common options: `--workers` (processes for read extraction, default 8), `--threads` (alignment of
+FASTQ input, default 8). `genotype` also takes `--model-set NAME` (use only this model set) and
+`--no-new-repeats` (skip repeats outside the catalogue instead of using the general model).
+
+Models, downloaded references and a feature cache live in `$VNTRLEN_HOME` (default `~/.vntrlen`).
+
+## Input files
+
+**Sample sheet** (tab-separated, with header):
+
+| Column | |
+|---|---|
+| `sample_id` | required |
+| `alignment` | BAM/CRAM path; or instead |
+| `fastq1`, `fastq2` | FASTQ (read 1, read 2 for paired-end); aligned with BWA-MEM to the reference |
+| `family_id` | optional; used by `build` to keep relatives in the same cross-validation fold |
+
+Relative paths are resolved from the sheet's folder. With `--reads`, sample IDs come from the
+`@RG SM` tag, else the file name.
+
+**Repeat BED** (tab-separated, no header; `#` lines ignored):
+
+| Column | |
+|---|---|
+| 1-3 `chrom`, `start`, `end` | required; 0-based start, end exclusive (standard BED) |
+| 4 motif length (bp) | optional (`.` or absent) |
+| 5 motifs | optional; comma-separated sequences, the first treated as the consensus |
+| 6 name | optional |
+
+Each BED repeat is matched to a catalogued repeat (shipped, or a model set you built) when they
+overlap by at least half the length of the longer one and, if column 4 is given, the motif
+lengths agree within 10% (or 1 bp). The best overlap wins; model sets you built take priority over
+the shipped one. Repeats that match nothing are genotyped with the general new-repeat model; if
+their motif is not given it is inferred from the reference, which agrees with long-read catalogue
+motifs only about half the time, so give columns 4 and 5 for new repeats where you can. Repeats
+lying over reference gaps (mostly `N`) are skipped.
+
+**Truth file** (for `build`; tab-separated, with header):
+
+| Column | |
+|---|---|
+| `sample_id` | matches the sample sheet |
+| `locus_id`, or `chrom`/`start`/`end` | the repeat (start 0-based, as in the BED) |
+| `length` | combined length of both alleles |
+| `unit` | `units` (repeat units) or `bp` |
+| `allele1`, `allele2` | optional per-allele lengths in the same unit |
+
+## Output: `genotypes.tsv`
+
+| Column | Meaning |
+|---|---|
+| `sample_id` | sample |
+| `locus_id`, `chrom`, `start`, `end` | the repeat as given in your BED (`locus_id` is 1-based `chrom:start-end`) |
+| `period` | motif length (bp) the length in units refers to |
+| `est_units`, `est_bp` | estimated combined length of both alleles |
+| `ci90_lo_units`, `ci90_hi_units`, `ci90_lo_bp`, `ci90_hi_bp` | 90% interval (whole repeat units) |
+| `tier` | `PASS`, `LOW_CONF`, `NA` |
+| `flags` | comma-separated reasons for lower confidence (`.` if none) |
+| `model_set`, `model_version` | model set used |
+| `model_locus_id` | catalogued repeat whose model was used (empty for new repeats) |
+| `match` | `exact`, `overlap` or `new` |
+
+Other files: `genotypes_matrix.tsv` (repeats x samples, `est_units`), `skipped_repeats.tsv`
+(repeats not genotyped, with the reason), `run_info.json` (inputs, versions, repeat counts, and for
+each sample its measured depth, read length, fragment size, MAPQ-0 share, GC coverage ratio,
+aligner and flags).
+
+## Tiers and flags
+
+`PASS` requires: a catalogued repeat, a 90% interval no wider than the estimate, the sample's
+signal within the range the repeat's model was fitted on, and the sample within the tested
+sequencing conditions. Otherwise the call is `LOW_CONF`; `NA` means no estimate.
+
+| Flag | Meaning |
+|---|---|
+| `signal_outside_training_range` | this sample's read signal is outside what the repeat's model has seen |
+| `new_repeat_model` | repeat outside the catalogue; general model (mean error ~2.5 units on held-out repeats) |
+| `motif_inferred` | motif inferred from the reference (new repeats without BED columns 4-5) |
+| `single_end_unvalidated` | single-end data; the models were trained on paired-end data |
+| `depth_below_validated:NNx` | sample depth below the lowest tested depth |
+| `read_length_untested:NNbp` | read length other than the training data's |
+| `fragment_size_untested:NNbp` | fragment-size median outside the training range |
+| `mapping_quality_profile_untested:F` | share of MAPQ-0 reads outside the training range (often a different aligner) |
+| `gc_coverage_untested:R` | GC coverage bias outside the training range (e.g. PCR-amplified library) |
+| `aligner_untested:NAME` | aligner named in the header differs from the training data's (BWA-MEM) |
+
+The sample-level flags come from each model set's `conditions.json`, the range of these values
+over the people the models were trained on. As validation tests pass, the ranges are widened
+([VALIDATION.md](../VALIDATION.md)).
+
+## Building models
+
+`vntrlen build` fits a calibration curve for every repeat with long-read truth in at least 20 people
+(50+ recommended) and reuses the shipped cross-repeat correction models, recalibrating the 90%
+intervals on your data. With at least 50 people and 1,000 repeats the correction models are
+retrained (`--retrain auto|never|always`). `--annotation` takes optional per-repeat values
+(`segdup_identity`, `te_frac_locus`, ...) that override the bundled TRCompDB lookup.
+
+Performance is 5-fold cross-validated over people (relatives kept together via `family_id`):
+`build_report/performance_per_repeat.tsv` and `performance_summary.html`. The new model set is
+saved in the store and used automatically by `vntrlen genotype`.

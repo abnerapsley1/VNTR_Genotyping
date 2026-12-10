@@ -1,87 +1,107 @@
-# vntrlen (draft)
+# vntrlen
 
-Absolute **combined** VNTR length (both alleles added together) from **short-read**
-whole-genome sequencing, with a 90% interval and a confidence tier for every call.
+Estimates the length of VNTRs (variable-number tandem repeats) from short-read whole-genome
+sequencing. For each sample and repeat it reports the **combined length of both alleles**
+(in repeat units and bp), a **90% interval**, and a confidence tier.
 
-* `vntrlen genotype` — genotype samples at repeats that have a model
-* `vntrlen build` — build models for your own repeats from samples with long-read truth
-* `vntrlen models` — list every reference-repeat model available, or install the shipped models
+Status: pre-release (`0.1.0.dev0`). Please report problems to the authors.
 
-Status: **draft** (`0.1.0.dev0`), branch `vntr-package`.
+## How accurate is it?
+
+On 52 people held out from training (1000 Genomes 30x data, long-read genotypes as truth), over
+60,504 VNTRs:
+
+- calls are off by **0.83 repeat units** on average, and 88% are within 1 unit;
+- the 90% intervals contain the true length **91%** of the time;
+- error is about **half that of danbing-tk** on the same people and repeats.
+
+These numbers hold for data like the training data: Illumina, PCR-free, 2x150 bp reads, ~30x or
+more, aligned with BWA-MEM to GRCh38. vntrlen checks every sample against these conditions and
+flags those outside them (see "Confidence" below). Tests of other conditions, and the full
+results, are in [VALIDATION.md](VALIDATION.md).
 
 ## Install
 
 ```bash
-conda env create -f environment.yml      # includes bwa + samtools for FASTQ input
+conda env create -f environment.yml
 conda activate vntrlen
-vntrlen models install --bundle vntrlen-shipped-GRCh38-v1.tar.gz   # or with no --bundle once a URL is published
+vntrlen models install --bundle vntrlen-shipped-GRCh38-v1.tar.gz   # bundle file: ask the authors
 ```
 
-Data live in `$VNTRLEN_HOME` (default `~/.vntrlen`): models, downloaded references and a feature cache.
+The GRCh38 reference (3.2 GB) is downloaded on first use unless you pass `--reference`.
 
-## Shipped models
-
-* Reference: GRCh38 as used by the 1000 Genomes NYGC 30x data
-  (`GRCh38_full_analysis_set_plus_decoy_hla`; downloaded on first use if `--reference` is omitted).
-* 60,504 VNTRs (the default BED). Every repeat has its own calibration curve: the 11 short-read
-  signals are combined per repeat by ridge regression, and a monotone (isotonic) curve with
-  Theil-Sen extensions maps the combined score to length.
-* Test people (52, never used in training): mean absolute error 0.83 repeat units over all repeats.
-* Trained on 212 people; 90% intervals calibrated on 26; per-repeat performance from 52 held-out
-  test people (`vntrlen models list --tsv models.tsv`, columns `perf_*`).
-* Ground truth: vamos long-read genotypes (TRCompDB v3.0, Gu & Chaisson).
-
-## Genotyping
+## Run
 
 ```bash
-vntrlen genotype --reads sample1.cram sample2.bam --out results/
-vntrlen genotype --samples sheet.tsv --bed my_repeats.bed --reference ref.fa --out results/
+vntrlen genotype --reads sample1.cram sample2.cram --out results/
 ```
 
-Inputs are checked before anything runs: BAM/CRAM headers must match the reference (names and
-lengths), reads must be short (median <= 300 bp; long-read platforms are rejected), and paired-
-vs single-end is detected. FASTQ input is aligned with BWA-MEM. Single-end samples are supported,
-but their calls are flagged `single_end_unvalidated` (the models were trained on paired-end data).
+That genotypes all 60,504 catalogued VNTRs. A 30x CRAM took 5-10 minutes on a 32-core server
+with `--workers 30`.
 
-`results/genotypes.tsv` — one row per sample and repeat:
+## Inputs
 
-| column | meaning |
+| Input | Required? | What to give |
+|---|---|---|
+| **Reads** | yes | BAM/CRAM files (`--reads`), or a sample sheet (`--samples sheet.tsv`) for FASTQ input or your own sample IDs |
+| **Reference** | no | GRCh38 FASTA the reads were aligned to (`--reference`); default: the 1000 Genomes GRCh38 analysis set |
+| **Repeats** | no | BED of the repeats you want (`--bed`); default: all catalogued VNTRs |
+
+- **Reads** must be short-read, whole-genome data aligned to GRCh38. Data aligned to another
+  build (CHM13, hg19) is refused before anything runs; realign it or give the FASTQ files.
+- **Repeats**: only `chrom`, `start`, `end` are required. Each repeat is matched to a catalogued
+  VNTR when they overlap by at least half and have a similar motif length (within 10%, if you give one), so
+  coordinates from other catalogues work. Repeats that match nothing are genotyped with a
+  general model that is less accurate (about 2.5 units off on average); for these, give the motif
+  length and motifs (BED columns 4 and 5).
+
+Formats: [docs/usage.md](docs/usage.md).
+
+## Output
+
+`results/genotypes.tsv`, one row per sample and repeat. The main columns:
+
+| Column | Meaning |
 |---|---|
-| `sample_id`, `locus_id` | sample; repeat as `chrom:start-end` (1-based) |
-| `chrom`, `start`, `end`, `period` | repeat coordinates (BED, 0-based start) and motif length |
-| `est_units`, `est_bp` | point estimate of the combined length, repeat units and bp |
-| `ci90_lo/hi_units`, `ci90_lo/hi_bp` | 90% interval (whole repeat units; bp = units x bp per unit) |
-| `tier` | `PASS`, `LOW_CONF` (interval wider than the estimate, or signal outside the curve's training range), `NA` |
-| `flags` | `single_end_unvalidated`, `signal_outside_training_range` |
-| `model_set`, `model_version` | which model produced the call |
+| `sample_id`, `locus_id` | sample; repeat as `chrom:start-end` (your coordinates, 1-based) |
+| `est_units`, `est_bp` | estimated combined length of both alleles |
+| `ci90_lo_*`, `ci90_hi_*` | 90% interval |
+| `tier` | `PASS`, `LOW_CONF` or `NA` (see below) |
+| `flags` | why a call is less certain |
+| `match` | `exact` / `overlap` (catalogued VNTR, see `model_locus_id`) or `new` (general model) |
 
-Also `genotypes_matrix.tsv` (repeats x samples), `skipped_repeats.tsv` (BED repeats with no model),
-`run_info.json`.
+Also: `genotypes_matrix.tsv` (repeats x samples), `skipped_repeats.tsv` (with reasons) and
+`run_info.json` (inputs, versions, each sample's measured sequencing conditions).
 
-## Building models for your repeats
+## Confidence
+
+- `PASS`: catalogued repeat, interval no wider than the estimate, sample within the tested conditions.
+- `LOW_CONF`: any of: wide interval; signal outside the range the repeat's model has seen; a
+  repeat outside the catalogue (`new_repeat_model`); or a sample whose depth, read length,
+  fragment size, GC coverage or aligner differs from the training data (flags such as
+  `depth_below_validated:15x`, `aligner_untested:dragen`).
+- `NA`: no estimate (e.g. no reads).
+
+## Limitations
+
+- Combined length only; the two alleles are not reported separately.
+- GRCh38 only. Short reads only. Exome and targeted panels are refused.
+- On chrX and chrY the "both alleles" length assumes two copies; calls for males there should be
+  treated with care.
+- Lower depth, other platforms, PCR-amplified libraries and other aligners are being tested
+  ([VALIDATION.md](VALIDATION.md)); until then such samples are flagged.
+
+## Build models for your own repeats
+
+If you have long-read genotypes for at least 20 people (50+ recommended) with short-read data:
 
 ```bash
 vntrlen build --samples sheet.tsv --bed my_repeats.bed --truth truth.tsv --name my_set --out build_report/
 ```
 
-* `truth.tsv`: `sample_id`, `locus_id` (or `chrom`/`start`/`end`), `length`, `unit` (`units` or `bp`),
-  optional `allele1`/`allele2` (enable the allele-count and heterozygosity features).
-* `--annotation`: optional per-repeat values (`segdup_identity`, `te_frac_locus`, ...) overriding the
-  bundled TRCompDB lookup.
-* Each repeat needs ground truth in >= 20 people (50+ recommended).
-* Each repeat gets its own calibration curve. The shipped cross-repeat correction models are reused
-  and the 90% intervals recalibrated on your data; with >= 50 people and >= 1,000 repeats the
-  correction models are retrained (`--retrain auto|never|always`).
-* All reported performance is 5-fold cross-validated over people (families kept together via the
-  sheet's `family_id`): `build_report/performance_per_repeat.tsv` and `performance_summary.html`.
-* The new model set is saved to the store and used automatically by `vntrlen genotype` (the newest
-  user set wins for a repeat; pick one with `--model-set`).
+The new models are used automatically by `vntrlen genotype`. Details: [docs/usage.md](docs/usage.md).
 
-## File formats
+## Data and credits
 
-**BED** (tab-separated, no header): `chrom  start  end  motif_length  motifs[  name]` — `motifs` is a
-comma-separated list of motif sequences; the first is treated as the consensus.
-
-**Sample sheet** (tab-separated, header): `sample_id` plus `alignment` (BAM/CRAM), or `fastq1`
-(+ `fastq2` for paired-end); optional `family_id`. Alternatively pass `--reads` with BAM/CRAM paths
-(sample IDs from the `@RG SM` tag, else the file name).
+Models trained on 1000 Genomes high-coverage short reads (NYGC) and vamos long-read genotypes
+(TRCompDB v3.0, Gu & Chaisson). Citation: in preparation.
