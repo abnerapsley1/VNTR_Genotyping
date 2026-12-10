@@ -1,0 +1,121 @@
+# vntrlen validation record
+
+A running record of how we test vntrlen: what each test asks, why, how it was run, what it
+found, and what that lets us claim. Newest results update the summary below.
+
+Accuracy is measured against long-read genotypes (vamos, TRCompDB v3.0) of people the
+models never saw. "Units" are repeat units; "combined length" is both alleles added together.
+
+## What we can claim today
+
+| Condition | Status | Claim |
+|---|---|---|
+| 1000 Genomes-style data: Illumina NovaSeq, PCR-free, 2x150 bp, BWA-MEM to GRCh38, 29-62x | **Tested** (Test 0) | Mean error 0.83 units over 60,504 repeats; 90% intervals contain the truth 91% of the time; about half the error of danbing-tk |
+| Lower read depth (5-20x) | In progress (Test 1) | None yet |
+| Other platforms / library preps (PCR-plus, MGI, Element, Ultima, 2x250) | Planned (Test 2) | None yet |
+| Other aligners (DRAGEN, minimap2, ...) and FASTQ input | Planned (Test 3) | None yet |
+| PCR-amplified libraries, GC correction | Planned (Test 4) | None yet |
+| Single-end reads | Not tested | Calls are flagged `single_end_unvalidated` |
+| Other references (CHM13, hg19) | Not supported | Refused; realign to GRCh38 |
+| Exome / targeted panels | Not supported | Out of scope |
+
+Until a condition is tested, results outside the first row should be treated as unvalidated.
+
+### How vntrlen enforces this (added 2026-12-10)
+
+Each model set stores the sequencing conditions of the people it learned from
+(`conditions.json`; for the shipped models, 238 people: depth 29.6-56x, 150 bp reads,
+fragment-size median 395-463 bp, 2.6-3.7% of reads with mapping quality 0, GC-rich/GC-average
+coverage ratio 1.05-1.34, all aligned with BWA-MEM). Before genotyping, vntrlen measures the same
+values for each sample and reads the aligner from the BAM/CRAM header. A sample outside the range
+gets a flag on every call (`depth_below_validated`, `read_length_untested`,
+`fragment_size_untested`, `mapping_quality_profile_untested`, `gc_coverage_untested`,
+`aligner_untested`), and its PASS calls become LOW_CONF. The flags and measured values are also
+written to `run_info.json`. Samples with median depth below 1x over random genome windows
+(exomes, targeted panels) are refused.
+
+The minimum validated depth is provisionally 26.6x (10% below the lowest training depth); Test 1
+will replace it. When a later test shows a condition is safe, its range in `conditions.json` is
+widened and this table is updated.
+
+---
+
+## Test 0 — accuracy on held-out people, and comparison with other tools
+
+**Question.** How accurate is vntrlen on people it was not trained on, and how does it
+compare with existing short-read tools?
+
+**Why.** This is the baseline every later test is compared with.
+
+**Setup.** 290 people from the 1000 Genomes high-coverage set, all with long-read truth:
+212 train the models, 26 calibrate the 90% intervals, 52 are held out for testing.
+All 290 share one sequencing setup (first row of the table above), so this test says
+nothing about other setups. Comparison tools were run on the same 52 test CRAMs
+(`src/VNTR_Benchmark/`):
+- **danbing-tk**: repeat-pangenome graph built from 209 training people's assemblies (test
+  people excluded); k-mer counts turned into lengths with a per-repeat regression fitted on
+  training people, following the published design.
+- **GangSTR 2.5**: all repeats, sex inferred per person.
+
+**Results (date 2026-10-23, current shipped models).**
+
+vntrlen alone, 52 test people x 60,504 repeats: mean error 0.83 units; 88% of calls within 1
+unit; 90% intervals contain the truth 91% of the time. Error grows with how much a repeat
+varies between people (near 0 for stable repeats, ~1.5 units when the middle 90% of people
+span 5-19 units, ~24 units for the most variable repeats).
+
+Head-to-head, on the 44,402 repeats all three tools called:
+
+| | vntrlen | danbing-tk | GangSTR |
+|---|---|---|---|
+| Median error, % of true length | **0.6%** | 1.5% | 13.8% |
+| Calls within 5% of true length | **86%** | 71% | 39% |
+| Tracks person-to-person differences (correlation within a repeat) | **0.79** | 0.60 | 0.03 |
+| Rare long/short alleles called in the right direction | **83%** | 76% | 45% |
+
+vntrlen vs danbing-tk on the 51,695 repeats both called: mean error 19.8 vs 38.9 bp, lower for
+all 52 test people individually; significant after correction for multiple tests
+(`src/VNTR_Benchmark/work/compare/stats_ours_vs_danbing.csv`).
+
+**Claim.** On 30x+ PCR-free NovaSeq data aligned with BWA-MEM to GRCh38, vntrlen estimates
+combined VNTR length with about half the error of danbing-tk and gives 90% intervals that hold.
+
+**Caveats.** danbing-tk's length step was fitted by us (its raw output is k-mer counts);
+~8,500 repeats were not compared because danbing-tk merges or widens some repeats; the truth
+set comes from the same lab as danbing-tk.
+
+---
+
+## Test 1 — read depth (in progress)
+
+**Question.** How low can read depth go before accuracy or the 90% intervals break down?
+
+**Why.** All training data is 29-62x. Many cohorts are sequenced at 10-20x. The models scale
+their read signals by depth, so estimates should stay roughly centered, but they get noisier,
+and the 90% intervals were tuned at ~30x, so they may be too narrow at low depth.
+
+**Setup.** The 52 test people, each genotyped by the package (`vntrlen genotype`, shipped
+models) at full depth and thinned to 20x, 15x, 10x and 5x. Thinning keeps a fixed share of read
+pairs chosen by a hash of the read name (mates stay together; reproducible; no new files),
+set per person so everyone reaches the same target depth. Scored on: mean error, calls within
+1 unit, 90% interval coverage, person-to-person tracking, share of PASS calls, by how variable
+the repeat is.
+
+Code: `validation/run_depth.py` (genotyping), `validation/score.py` (scoring).
+
+**Results.** Pending.
+
+**Claim.** Pending.
+
+---
+
+## Planned tests
+
+- **Test 2 — same person, different sequencing.** HG002 and other truth people with public
+  data from several platforms and library preps. Check accuracy where truth exists, and
+  whether calls change when only the sequencing changes.
+- **Test 3 — aligner.** Realign test people's reads with other aligners (e.g. DRAGEN,
+  minimap2) and from FASTQ with vntrlen's own BWA-MEM step; compare with the original calls.
+  Decides how FASTQ input is supported.
+- **Test 4 — PCR and GC.** PCR-free vs PCR-plus libraries of the same person; check whether
+  applying the per-sample GC-coverage correction removes any difference.

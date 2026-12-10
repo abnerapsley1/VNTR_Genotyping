@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 
-from . import __version__, align, bed as bedmod, checks, curves, download, extract, paths, stack, store
+from . import __version__, align, bed as bedmod, checks, conditions, curves, download, extract, paths, stack, store
 
 OUT_COLUMNS = ["sample_id", "locus_id", "chrom", "start", "end", "period", "est_units", "est_bp",
                "ci90_lo_units", "ci90_hi_units", "ci90_lo_bp", "ci90_hi_bp", "tier", "flags",
@@ -62,7 +62,8 @@ def add_curve_estimates(feat: pl.DataFrame, loci: pl.DataFrame, single_end: bool
                              curve_outside_range=pl.Series(out))
 
 
-def predict_rows(feat: pl.DataFrame, ms: store.ModelSet, single_end: bool) -> pl.DataFrame:
+def predict_rows(feat: pl.DataFrame, ms: store.ModelSet, single_end: bool,
+                 sample_flags: list[str] | None = None) -> pl.DataFrame:
     loci = ms.loci
     cov_cols = [c for c in loci.columns if c.startswith("cov_") or c in ("transfer_ood", "bp_per_unit")]
     df = add_curve_estimates(feat, loci, single_end).join(
@@ -76,9 +77,11 @@ def predict_rows(feat: pl.DataFrame, ms: store.ModelSet, single_end: bool) -> pl
     df = df.with_columns(est_bp=pl.col("est_units") * bpu, ci90_lo_bp=pl.col("ci90_lo_units") * bpu,
                          ci90_hi_bp=pl.col("ci90_hi_units") * bpu)
     df = tiers(df)
+    if sample_flags:   # sequenced outside the training conditions: accuracy not shown to hold
+        df = df.with_columns(tier=pl.when(pl.col("tier") == "PASS").then(pl.lit("LOW_CONF")).otherwise(pl.col("tier")))
     flags = []
     for oob in df["curve_outside_range"].to_list():
-        f = []
+        f = list(sample_flags or [])
         if single_end:
             f.append("single_end_unvalidated")
         if oob:
@@ -117,19 +120,26 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
         by_set.setdefault(s.name, []).append(lid)
     set_obj = {s.name: s for s in sets}
     work = paths.cache_dir() / "features"
-    results = []
+    results, sample_info = [], {}
     for smp in samples:
         paired = checks.check_short_reads(smp, fasta)
         aln = smp.alignment
         if smp.needs_alignment:
             aln = align.align_sample(smp, fasta, paths.cache_dir() / "alignments", threads)
         checks.check_alignment_reference(aln, fasta)
+        aligner = conditions.aligner(aln, str(fasta))
         for name, lids in by_set.items():
             ms = set_obj[name]
             # extract with the model set's own motifs, so features match how the model was built
             tg = bedmod.to_targets(ms.loci.filter(pl.col("locus_id").is_in(lids)))
             feat = extract.extract_sample(smp.sample_id, aln, str(fasta), tg, paired, work, workers)
-            results.append(predict_rows(feat, ms, single_end=not paired).select(OUT_COLUMNS))
+            prof = conditions.profile(extract.sample_nuisance(smp.sample_id, aln, tg, work), aligner)
+            sflags = conditions.check(prof, smp.sample_id, conditions.load(ms.dir))
+            sample_info[smp.sample_id] = dict(profile=prof, flags=sflags, paired=paired)
+            if sflags:
+                print(f"[{smp.sample_id}] outside the conditions model set '{name}' was trained on: "
+                      f"{', '.join(sflags)}; its calls are LOW_CONF at best (see VALIDATION.md)")
+            results.append(predict_rows(feat, ms, not paired, sflags).select(OUT_COLUMNS))
     res = pl.concat(results).sort("sample_id", "chrom", "start").with_columns(
         pl.col("start").cast(pl.Int64), pl.col("end").cast(pl.Int64), pl.col("period").cast(pl.Int64))
     res.write_csv(out / "genotypes.tsv", separator="\t", float_precision=3)
@@ -138,6 +148,7 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
     (out / "run_info.json").write_text(json.dumps(dict(
         vntrlen_version=__version__, reference=str(fasta), reference_fingerprint=fp,
         bed=bed_path or "shipped default", n_repeats_genotyped=len(chosen), n_repeats_skipped=skipped.height,
-        samples=[s.sample_id for s in samples], model_sets=sorted(by_set)), indent=2))
+        samples=[s.sample_id for s in samples], model_sets=sorted(by_set),
+        sample_conditions=sample_info), indent=2, default=str))
     print(f"wrote {out / 'genotypes.tsv'} ({res.height:,} rows)")
     return res

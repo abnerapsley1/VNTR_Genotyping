@@ -9,7 +9,9 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import time
+import zlib
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -34,9 +36,48 @@ _ALN = _FASTA = None
 _NUIS: dict = {}
 
 
+DOWNSAMPLE_ENV = "VNTRLEN_DOWNSAMPLE"   # validation only: "<fraction>[:<seed>]" keeps that share of read pairs
+
+
+def downsample_setting() -> tuple[float, int] | None:
+    v = os.environ.get(DOWNSAMPLE_ENV, "").strip()
+    if not v:
+        return None
+    frac, _, seed = v.partition(":")
+    f = float(frac)
+    if not 0 < f <= 1:
+        raise ValueError(f"{DOWNSAMPLE_ENV}={v}: fraction must be in (0, 1]")
+    return (f, int(seed or 0)) if f < 1 else None
+
+
+class _Downsampled:
+    """An AlignmentFile whose fetch() keeps a fixed share of read pairs.  A pair is kept
+    when a hash of its read name (+ seed) falls below the fraction, so both mates go
+    together and every run with the same setting sees the same reads."""
+
+    def __init__(self, aln, frac: float, seed: int):
+        self._aln, self._cut, self._salt = aln, int(frac * 2 ** 32), str(seed).encode()
+
+    def fetch(self, *a, **kw):
+        cut, salt = self._cut, self._salt
+        for r in self._aln.fetch(*a, **kw):
+            if zlib.crc32(salt + r.query_name.encode()) < cut:
+                yield r
+
+    def __getattr__(self, name):
+        return getattr(self._aln, name)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self._aln.close()
+
+
 def _open(path: str, fasta: str):
-    return pysam.AlignmentFile(path, "rc" if path.endswith(".cram") else "rb",
-                               reference_filename=str(fasta))
+    aln = pysam.AlignmentFile(path, "rc" if path.endswith(".cram") else "rb", reference_filename=str(fasta))
+    ds = downsample_setting()
+    return _Downsampled(aln, *ds) if ds else aln
 
 
 def _resolve(aln, chrom: str) -> str | None:
@@ -74,7 +115,15 @@ def cache_key(alignment: str, targets: list[dict]) -> str:
     h.update(str(Path(alignment).stat().st_mtime_ns if Path(alignment).exists() else 0).encode())
     for t in targets:
         h.update(f"{t['locus_id']}|{','.join(t['motifs'])}".encode())
+    ds = downsample_setting()
+    if ds:
+        h.update(f"downsample={ds[0]!r}:{ds[1]}".encode())
     return h.hexdigest()[:16]
+
+
+def sample_nuisance(sample_id: str, alignment: str, targets: list[dict], workdir: Path) -> dict:
+    """The sequencing profile measured by extract_sample for this sample (depth, fragment size, ...)."""
+    return json.loads((workdir / f"{sample_id}.{cache_key(alignment, targets)}.nuisance.json").read_text())
 
 
 def extract_sample(sample_id: str, alignment: str, fasta: str, targets: list[dict],

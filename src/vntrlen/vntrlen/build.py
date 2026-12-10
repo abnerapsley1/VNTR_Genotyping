@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 
-from . import (__version__, align, annotate, bed as bedmod, checks, curves, download, extract, gbm, paths,
+from . import (__version__, align, annotate, bed as bedmod, checks, conditions, curves, download, extract, gbm, paths,
                report, stack, store, truth as truthmod)
 
 MIN_PEOPLE = 20
@@ -83,13 +83,17 @@ def run(reference: str | None, bed_path: str, samples: list, truth_path: str, ou
     # ---- features ----
     targets = bedmod.to_targets(bed)
     work = paths.cache_dir() / "features"
-    frames, single_end = [], {}
+    frames, single_end, profiles = [], {}, []
     for smp in samples:
         paired = checks.check_short_reads(smp, fasta)
         aln = smp.alignment or align.align_sample(smp, fasta, paths.cache_dir() / "alignments", threads)
         checks.check_alignment_reference(aln, fasta)
         single_end[smp.sample_id] = not paired
         frames.append(extract.extract_sample(smp.sample_id, aln, str(fasta), targets, paired, work, workers))
+        prof = conditions.profile(extract.sample_nuisance(smp.sample_id, aln, targets, work),
+                                  conditions.aligner(aln, str(fasta)))
+        conditions.check(prof, smp.sample_id, None)          # refuses non-WGS data
+        profiles.append(prof)
     feats = pl.concat(frames, how="diagonal_relaxed").filter(pl.col("extraction_ok") == 1.0)
 
     # ---- annotation, folds, panel statistics, curves ----
@@ -186,6 +190,8 @@ def run(reference: str | None, bed_path: str, samples: list, truth_path: str, ou
                          n_train_people=n_people, retrained_correction=do_retrain,
                          stack_from=None if do_retrain else base.name, truth_file=str(truth_path),
                          bed=str(bed_path), single_end_samples=sum(single_end.values()))
+    # the sequencing conditions these models were built on; samples outside them are flagged at genotyping
+    (d / conditions.FILE).write_text(json.dumps(conditions.summarize(profiles), indent=1))
     perf_full = loci.select("locus_id", "chrom", "start", "end", "n_train_people", "curve_signal",
                             *[c for c in loci.columns if c.startswith("perf_")])
     perf_full.write_csv(out / "performance_per_repeat.tsv", separator="\t", float_precision=4)

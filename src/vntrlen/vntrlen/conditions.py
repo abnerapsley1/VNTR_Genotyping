@@ -1,0 +1,116 @@
+"""Sequencing conditions: does a sample look like the data the models were trained on?
+
+Every sample's profile is measured before genotyping (vntrlen.features.nuisance: depth,
+fragment size, read length, share of reads with mapping quality 0, GC coverage pattern)
+and the aligner is read from the BAM/CRAM header.  Each model set stores the range of
+these values over its training people (conditions.json).  A sample outside that range
+gets a flag on every call, and its PASS calls become LOW_CONF: the accuracy reported
+for the models has not been shown to hold for it.  See VALIDATION.md for which
+conditions have been tested.
+
+A sample that is clearly not whole-genome sequencing (median depth < 1x over random
+genome windows, as for exomes and targeted panels) is refused.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pysam
+
+from .checks import InputError
+
+FILE = "conditions.json"
+KNOWN_ALIGNERS = {  # header @PG program -> name
+    "bwa": "bwa-mem", "bwa-mem2": "bwa-mem", "dragen": "dragen", "minimap2": "minimap2",
+    "bowtie2": "bowtie2", "novoalign": "novoalign", "isaac": "isaac", "stellar": "stellar",
+    "hisat2": "hisat2", "star": "star", "pbmm2": "pbmm2", "sentieon": "sentieon",
+}
+MIN_WGS_DEPTH = 1.0
+INSERT_TOL = 0.10          # fragment-size median may be 10% outside the training range
+GC_TOL = 0.05              # GC-rich/GC-average coverage ratio may be 0.05 outside the range
+MAPQ0_TOL = 1.5            # share of MAPQ-0 reads may be up to 1.5x the training range
+
+
+def gc_ratio(curve: dict | None) -> float | None:
+    """Coverage of GC-rich windows (55-65% GC) relative to GC-average windows (30-40%)."""
+    if not curve:
+        return None
+    hi = [curve[k] for k in ("0.575", "0.625") if k in curve]
+    lo = [curve[k] for k in ("0.325", "0.375") if k in curve]
+    return float(np.mean(hi) / np.mean(lo)) if hi and lo else None
+
+
+def aligner(path: str, fasta: str | None = None) -> str:
+    """Aligner named in the header (@PG), or 'unknown'."""
+    try:
+        with pysam.AlignmentFile(path, "rc" if path.endswith(".cram") else "rb",
+                                 reference_filename=fasta, check_sq=False) as a:
+            pgs = a.header.to_dict().get("PG", [])
+    except (ValueError, OSError):
+        return "unknown"
+    for pg in pgs:
+        for field in (pg.get("PN"), pg.get("ID"), (pg.get("CL") or "").split(" ")[0].rsplit("/", 1)[-1]):
+            name = (field or "").lower().split(".")[0]
+            if name in KNOWN_ALIGNERS:
+                return KNOWN_ALIGNERS[name]
+            if name.startswith("dragen"):
+                return "dragen"
+    return "unknown"
+
+
+def profile(nuis: dict, aligner_name: str) -> dict:
+    """The values compared with the training range, for one sample."""
+    return dict(depth=nuis.get("depth_median"), read_length=nuis.get("read_length_mode"),
+                insert_median=nuis.get("insert_median"), mapq0_frac=nuis.get("mapq0_frac_global"),
+                gc_ratio=gc_ratio(nuis.get("gc_depth_curve")), aligner=aligner_name)
+
+
+def summarize(profiles: list[dict], validated_min_depth: float | None = None) -> dict:
+    """Training range of a model set from its training people's profiles."""
+    out: dict = {"n_people": len(profiles)}
+    for k in ("depth", "read_length", "insert_median", "mapq0_frac", "gc_ratio"):
+        v = np.array([p[k] for p in profiles if p.get(k) is not None], dtype=float)
+        if v.size:
+            out[k] = [float(v.min()), float(v.max())]
+    out["aligners"] = sorted({p["aligner"] for p in profiles if p.get("aligner") not in (None, "unknown")})
+    # lowest depth at which accuracy has been shown to hold; until a depth test says
+    # otherwise, 10% below the lowest training depth
+    out["validated_min_depth"] = validated_min_depth or (round(0.9 * out["depth"][0], 1) if "depth" in out else None)
+    return out
+
+
+def load(model_dir: Path) -> dict | None:
+    f = Path(model_dir) / FILE
+    return json.loads(f.read_text()) if f.exists() else None
+
+
+def check(p: dict, sample_id: str, train: dict | None) -> list[str]:
+    """Flags for one sample (empty if it matches the training conditions).
+    Raises InputError for data that is not whole-genome sequencing."""
+    if p.get("depth") is not None and p["depth"] < MIN_WGS_DEPTH:
+        raise InputError(f"{sample_id}: median depth {p['depth']:.2f}x over random genome windows; this looks "
+                         "like exome or targeted sequencing. vntrlen needs whole-genome data.")
+    if not train:
+        return []
+    flags = []
+    vmin = train.get("validated_min_depth")
+    if p.get("depth") is not None and vmin and p["depth"] < vmin:
+        flags.append(f"depth_below_validated:{p['depth']:.0f}x")
+    rl = train.get("read_length")
+    if p.get("read_length") and rl and not rl[0] <= p["read_length"] <= rl[1]:
+        flags.append(f"read_length_untested:{p['read_length']}bp")
+    ins = train.get("insert_median")
+    if p.get("insert_median") and ins and not (1 - INSERT_TOL) * ins[0] <= p["insert_median"] <= (1 + INSERT_TOL) * ins[1]:
+        flags.append(f"fragment_size_untested:{p['insert_median']:.0f}bp")
+    mq = train.get("mapq0_frac")
+    if p.get("mapq0_frac") is not None and mq and not mq[0] / MAPQ0_TOL <= p["mapq0_frac"] <= mq[1] * MAPQ0_TOL:
+        flags.append(f"mapping_quality_profile_untested:{p['mapq0_frac']:.3f}")
+    gc = train.get("gc_ratio")
+    if p.get("gc_ratio") is not None and gc and not gc[0] - GC_TOL <= p["gc_ratio"] <= gc[1] + GC_TOL:
+        flags.append(f"gc_coverage_untested:{p['gc_ratio']:.2f}")
+    al = train.get("aligners") or []
+    if al and p.get("aligner") not in (None, "unknown") and p["aligner"] not in al:
+        flags.append(f"aligner_untested:{p['aligner']}")
+    return flags

@@ -24,7 +24,7 @@ PKG = Path(__file__).resolve().parents[1]
 RESEARCH = PKG.parent / "VNTR_AbsoluteGenotyping"
 sys.path.insert(0, str(PKG))
 sys.path.insert(0, str(RESEARCH))            # to unpickle the research models
-from vntrlen import checks, curves, gbm, report, stack, store  # noqa: E402
+from vntrlen import checks, conditions, curves, gbm, report, stack, store  # noqa: E402
 from vntrlen.genotype import add_curve_estimates, tiers  # noqa: E402
 from pipeline.model.assemble import _clean_vamos_col  # noqa: E402
 from pipeline.model.panel_stats import PANEL_COLUMNS, panel_stats  # noqa: E402
@@ -40,15 +40,43 @@ def _fit_chunk(items):
     return [(lid, curves.dumps(curves.fit_locus(sig, y, MIN_N))) for lid, sig, y in items]
 
 
+def write_conditions(d: Path) -> dict:
+    """Sequencing conditions of the 238 people the models learned from (212 training + 26
+    interval-calibration), measured by the same profile code genotyping uses.  All are 1000
+    Genomes NYGC CRAMs aligned with BWA-MEM 0.7.15 (header @PG; checked on the 87 CRAMs held
+    locally, the rest come from the same release and pipeline)."""
+    sp = pl.read_parquet(W / "model" / "sample_split.parquet").filter(pl.col("fold") != "test")
+    profs = [conditions.profile(json.loads((W / "features" / f"{s}.nuisance.json").read_text()), "bwa-mem")
+             for s in sp["sample_id"]]
+    c = conditions.summarize(profs)
+    (d / conditions.FILE).write_text(json.dumps(c, indent=1))
+    print(f"training conditions ({c['n_people']} people): {c}")
+    return c
+
+
+def repack(d: Path, fp: str, out: Path) -> Path:
+    tgz = out / "vntrlen-shipped-GRCh38-v1.tar.gz"
+    with tarfile.open(tgz, "w:gz") as tf:
+        tf.add(d, arcname=f"{fp}/{SET}")
+    print(f"wrote {d} and {tgz} ({tgz.stat().st_size / 1e6:.0f} MB)")
+    return tgz
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--jobs", type=int, default=24)
+    ap.add_argument("--conditions-only", action="store_true",
+                    help="only (re)write conditions.json into an existing bundle and repack it")
     args = ap.parse_args()
     cfg = load_config(None)
     fasta = Path("/data/GitHub_Repos/VNTR_Genotyping/data/Benchmark/ref/GRCh38_full_analysis_set_plus_decoy_hla.fa")
     fp = checks.reference_fingerprint(fasta)
     d = args.out / fp / SET
+    if args.conditions_only:
+        write_conditions(d)
+        repack(d, fp, args.out)
+        return
     (d / "stack").mkdir(parents=True, exist_ok=True)
 
     # ---- repeats ----
@@ -202,10 +230,8 @@ def main():
                          n_loci=L.height, n_train_people=212, interval_calibration_people=26,
                          performance_people=52, truth="vamos v3.0 (TRCompDB) long-read genotypes",
                          trcompdb_annotation="TRCompDB mutation-rate table v3.0 (Gu & Chaisson)")
-    tgz = args.out / "vntrlen-shipped-GRCh38-v1.tar.gz"
-    with tarfile.open(tgz, "w:gz") as tf:
-        tf.add(d, arcname=f"{fp}/{SET}")
-    print(f"wrote {d} and {tgz} ({tgz.stat().st_size / 1e6:.0f} MB)")
+    write_conditions(d)
+    repack(d, fp, args.out)
 
 
 if __name__ == "__main__":
