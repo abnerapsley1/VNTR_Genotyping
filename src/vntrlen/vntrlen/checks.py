@@ -16,6 +16,42 @@ class InputError(Exception):
     """A user input that vntrlen cannot use (message explains why)."""
 
 
+# chr1 length identifies the common human builds (names with or without "chr")
+CHR1_LENGTH_BUILD = {248956422: "GRCh38", 249250621: "GRCh37/hg19", 248387328: "CHM13 (T2T)",
+                     247249719: "hg18/NCBI36"}
+REALIGN_HELP = ("Realign the reads to GRCh38 with BWA-MEM (the models were trained on the 1000 Genomes "
+                "GRCh38 analysis set, GRCh38_full_analysis_set_plus_decoy_hla.fa), or give vntrlen the "
+                "FASTQ files and it will align them.")
+
+
+def genome_build(contigs: dict[str, int]) -> str:
+    """Build name from contig lengths ('unknown' if chr1 is absent or unfamiliar)."""
+    for name in ("chr1", "1"):
+        if name in contigs:
+            return CHR1_LENGTH_BUILD.get(int(contigs[name]), "unknown")
+    return "unknown"
+
+
+def alignment_build(path: str) -> str:
+    """Build of a BAM/CRAM from its header alone (no reference needed)."""
+    try:
+        with pysam.AlignmentFile(path, "rc" if path.endswith(".cram") else "rb", check_sq=False) as a:
+            sq = a.header.to_dict().get("SQ", [])
+    except (ValueError, OSError):
+        return "unknown"
+    return genome_build({s["SN"]: s["LN"] for s in sq})
+
+
+def require_build(samples, supported: set[str]) -> None:
+    """Stop before any work if an alignment is on a build no installed model set covers."""
+    bad = [(s.sample_id, b) for s in samples if s.alignment
+           for b in [alignment_build(s.alignment)] if b not in supported and b != "unknown"]
+    if bad:
+        ex = ", ".join(f"{sid} ({b})" for sid, b in bad[:5])
+        raise InputError(f"{len(bad)} sample(s) are aligned to a genome build vntrlen has no models for: {ex}. "
+                         f"Models are installed for: {', '.join(sorted(supported))}. {REALIGN_HELP}")
+
+
 def reference_contigs(fasta: str | Path) -> dict[str, int]:
     fai = Path(f"{fasta}.fai")
     if not fai.exists():
@@ -54,9 +90,11 @@ def check_alignment_reference(path: str, fasta: str | Path) -> None:
     wrong = [s["SN"] for s in sq if s["SN"] in ref and int(s["LN"]) != ref[s["SN"]]]
     if wrong or len(missing) > 0.5 * len(sq):
         ex = (wrong or missing)[:3]
-        raise InputError(f"{path} was aligned to a different reference than {fasta} "
-                         f"(contig names or lengths differ, e.g. {ex}). Re-align, or pass the "
-                         f"reference it was aligned to.")
+        b_aln, b_ref = genome_build({s["SN"]: s["LN"] for s in sq}), genome_build(ref)
+        builds = f" ({b_aln} vs {b_ref})" if b_aln != b_ref else ""
+        raise InputError(f"{path} was aligned to a different reference than {fasta}{builds}: contig names or "
+                         f"lengths differ, e.g. {ex}. Pass the reference it was aligned to"
+                         + (f", or: {REALIGN_HELP}" if b_aln != b_ref else "."))
     prim = [s for s in sq if s["SN"].removeprefix("chr") in {"1", "2", "X"}]
     if not prim:
         raise InputError(f"{path}: none of chr1/chr2/chrX in the header; vntrlen needs a "

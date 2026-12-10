@@ -94,6 +94,10 @@ def predict_rows(feat: pl.DataFrame, ms: store.ModelSet, single_end: bool,
 def run(reference: str | None, bed_path: str | None, samples: list, out: Path, model_set: str | None = None,
         workers: int = 8, threads: int = 8) -> pl.DataFrame:
     out.mkdir(parents=True, exist_ok=True)
+    installed = store.all_sets()
+    if not installed:
+        raise SystemExit("no models installed. For the shipped GRCh38 models run: vntrlen models install")
+    checks.require_build(samples, {s.genome_build for s in installed})   # before any download
     fasta = download.resolve_reference(reference)
     fp = checks.reference_fingerprint(fasta)
     sets = store.all_sets(fp)

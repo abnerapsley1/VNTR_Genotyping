@@ -32,6 +32,8 @@ class ModelSet:
     name = property(lambda s: s.manifest["name"])
     source = property(lambda s: s.manifest["source"])
     reference_fp = property(lambda s: s.manifest["reference_fingerprint"])
+    # shipped models predate this field and are GRCh38
+    genome_build = property(lambda s: s.manifest.get("genome_build") or ("GRCh38" if s.source == "shipped" else "unknown"))
 
     @property
     def loci(self) -> pl.DataFrame:

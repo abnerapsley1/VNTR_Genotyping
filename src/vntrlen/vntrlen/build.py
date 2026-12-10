@@ -186,6 +186,7 @@ def run(reference: str | None, bed_path: str, samples: list, truth_path: str, ou
                           perf_source=pl.lit("5-fold cross-validation over people")))
     loci.write_parquet(d / "loci.parquet")
     store.write_manifest(d, name=name, version="1", source="user", reference_fingerprint=fp,
+                         genome_build=checks.genome_build(checks.reference_contigs(fasta)),
                          reference=str(fasta), vntrlen_version=__version__, n_loci=bed.height,
                          n_train_people=n_people, retrained_correction=do_retrain,
                          stack_from=None if do_retrain else base.name, truth_file=str(truth_path),
