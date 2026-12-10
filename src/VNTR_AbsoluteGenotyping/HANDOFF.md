@@ -1,7 +1,41 @@
 # HANDOFF — read this first
 
-Written 2026-09-09; **updated 2026-10-08 after the first real 70-sample run.**
+Written 2026-09-09; updated 2026-10-08; **status section below updated 2026-12-10.**
 Everything needed to continue is in this directory + `docs/context/`.
+
+---
+
+## 0. Status on 2026-12-10 (supersedes sections 2 and 3)
+
+The research pipeline in this directory is finished for now; its models ship in the
+installable package **`src/vntrlen/`**, which is where work continues.
+
+- **Final models:** 290 people (1kGP NYGC 30x), 60,504 VNTRs; 212 people train, 26 calibrate
+  the 90% intervals, 52 are held out. Held-out accuracy: mean error 0.83 repeat units, 88% of
+  calls within 1 unit, 90% intervals contain the truth 91% of the time.
+- **Benchmark** (`src/VNTR_Benchmark/`, 2026-10-23): on the same 52 people, about half the
+  error of danbing-tk (19.8 vs 38.9 bp mean error, better for all 52 people) and far better
+  than GangSTR.
+- **Package:** `src/vntrlen/README.md` (collaborator guide), `docs/usage.md` (formats, flags).
+  Commands `genotype`, `build`, `models`. Accepts BAM/CRAM/FASTQ, any BED (matched to the
+  catalogue by overlap; unmatched repeats use the general "new-repeat" model, flagged), refuses
+  non-GRCh38 data and non-WGS data, and flags samples whose sequencing conditions differ from
+  training.
+- **Validation record:** `src/vntrlen/VALIDATION.md` — what was tested, why, results, and what
+  can be claimed. Scripts in `src/vntrlen/validation/`.
+  - Test 1 (read depth 20/15/10/5x on the 52 held-out people): running since 2026-12-10.
+  - Test 2 (platform / PCR / read length; HG002, HG005, HG00514 public data, streamed):
+    script `validation/run_platform.py`, starts after Test 1.
+  - Test 3 (aligners, FASTQ path) and Test 4 (PCR, GC) planned.
+- **Open before release:** host the model bundle (Zenodo or GitHub Release; `registry.json`
+  url/sha256 still null), add a LICENSE, confirm redistribution terms for models trained on
+  TRCompDB/vamos truth, chrX/chrY handling for males, set the validated minimum depth from
+  Test 1.
+- **Deferred idea:** rescue in-repeat reads that were misplaced by the aligner via their
+  flank-anchored mates.
+
+Sections 2-3 below describe the 2026-10-08 state and are kept as history; sections 4-7
+(architecture, gotchas, data assets) describe the research pipeline and were not re-checked.
 
 ---
 

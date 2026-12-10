@@ -179,9 +179,18 @@ printed per sample.
   | G | HG00514 HiSeq 2500, PCR-free, 2x250, ~75x (HGSVC, same reference) | read length |
   | H | HG002 NovaSeq X, 30x (FASTQ only, needs alignment) | newest Illumina |
 
-  About 38 GB streamed for A-G (+45 GB for H). Caveats: streaming drops mates mapped far away
-  (add control regions for depth); E and F use other GRCh38 versions, which vntrlen currently
-  refuses. Check accuracy where truth exists, and whether calls change when only the sequencing
+  vntrlen reads each repeat +/- 11 kb, so a streamed file is about 25-30% of the whole file
+  (not 5% as first estimated); datasets are therefore processed one at a time and the reads
+  deleted after genotyping. Script: `validation/run_platform.py`. It also downloads the 3,000
+  random depth windows vntrlen samples (fixed seed, computed in advance from the file header).
+  **Check (2026-12-10):** our local HG00513 CRAM streamed this way (7.6 of 30.3 GB) gave
+  calls identical to the whole file on 300 random repeats (estimate, interval, tier), and an
+  identical measured depth, fragment size and GC profile. E and F use other GRCh38 versions,
+  which vntrlen currently refuses.
+
+  Added baselines: the same Google collection has HG002 and HG005 NovaSeq 6000 **PCR-free**
+  sets from the same lab, so each person has a 2x2 design (NovaSeq/HiSeq X x PCR-free/PCR-plus)
+  in which every comparison changes one thing (script ids A0-A3, C0-C3). Check accuracy where truth exists, and whether calls change when only the sequencing
   changes.
 - **Test 3 — aligner.** Realign test people's reads with other aligners (e.g. DRAGEN,
   minimap2) and from FASTQ with vntrlen's own BWA-MEM step; compare with the original calls.
