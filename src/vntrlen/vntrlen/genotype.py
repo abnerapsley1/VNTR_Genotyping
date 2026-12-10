@@ -1,10 +1,14 @@
 """vntrlen genotype — combined repeat length (both alleles) per sample and repeat.
 
+Each BED repeat is genotyped with the model of the catalogue repeat it matches (exactly or
+by overlap, store.match), or else with the new-repeat model (newrepeat.py; never PASS).
+
 Outputs in --out:
-  genotypes.tsv            one row per sample x repeat (separate sample_id and locus_id columns)
+  genotypes.tsv            one row per sample x repeat (separate sample_id and locus_id columns;
+                           model_locus_id and match say which model was used)
   genotypes_matrix.tsv     repeats x samples, point estimates in repeat units
-  skipped_repeats.tsv      BED repeats without a model for this reference
-  run_info.json            inputs, reference fingerprint, model sets, versions
+  skipped_repeats.tsv      BED repeats that could not be genotyped, with the reason
+  run_info.json            inputs, reference fingerprint, model sets, sample conditions, versions
 """
 from __future__ import annotations
 
@@ -14,8 +18,10 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 
-from . import __version__, align, bed as bedmod, checks, conditions, curves, download, extract, paths, stack, store
+from . import (__version__, align, annotate, bed as bedmod, checks, conditions, curves, download, extract,
+               newrepeat, paths, stack, store)
 
+MAX_REF_N_FRAC = 0.5   # new repeats over reference gaps are skipped
 OUT_COLUMNS = ["sample_id", "locus_id", "chrom", "start", "end", "period", "est_units", "est_bp",
                "ci90_lo_units", "ci90_hi_units", "ci90_lo_bp", "ci90_hi_bp", "tier", "flags",
                "model_set", "model_version"]
@@ -91,8 +97,31 @@ def predict_rows(feat: pl.DataFrame, ms: store.ModelSet, single_end: bool,
                            model_version=pl.lit(ms.manifest.get("version", "?")))
 
 
+def predict_new_rows(feat: pl.DataFrame, new_bed: pl.DataFrame, new_cov: pl.DataFrame,
+                     model: newrepeat.NewRepeatModel, ms: store.ModelSet, single_end: bool,
+                     sample_flags: list[str]) -> pl.DataFrame:
+    """Calls for repeats outside the catalogue (match = 'new').  Never PASS."""
+    df = (feat.drop([c for c in ("chrom", "start", "end", "period") if c in feat.columns])
+          .join(new_bed.select("locus_id", "chrom", "start", "end", "period", "motif_source"), on="locus_id")
+          .join(new_cov, on="locus_id", how="left"))
+    df = model.predict(df)
+    bpu = pl.col("period").cast(pl.Float64)
+    ok = pl.col("est_units").is_finite() & (pl.col("extraction_ok") == 1.0)
+    base_flags = list(sample_flags) + ["new_repeat_model"] + (["single_end_unvalidated"] if single_end else [])
+    flags = [",".join(base_flags + (["motif_inferred"] if src == "inferred" else []))
+             for src in df["motif_source"].to_list()]
+    return df.with_columns(
+        est_units=pl.when(ok).then(pl.col("est_units")), ci90_lo_units=pl.when(ok).then(pl.col("ci90_lo_units")),
+        ci90_hi_units=pl.when(ok).then(pl.col("ci90_hi_units"))).with_columns(
+        est_bp=pl.col("est_units") * bpu, ci90_lo_bp=pl.col("ci90_lo_units") * bpu,
+        ci90_hi_bp=pl.col("ci90_hi_units") * bpu,
+        tier=pl.when(ok).then(pl.lit("LOW_CONF")).otherwise(pl.lit("NA")),
+        flags=pl.Series(flags), model_set=pl.lit(ms.name), model_version=pl.lit(ms.manifest.get("version", "?")),
+        model_locus_id=pl.lit(None, dtype=pl.Utf8), match=pl.lit("new")).select(OUT_COLUMNS + ["model_locus_id", "match"])
+
+
 def run(reference: str | None, bed_path: str | None, samples: list, out: Path, model_set: str | None = None,
-        workers: int = 8, threads: int = 8) -> pl.DataFrame:
+        workers: int = 8, threads: int = 8, new_repeats: bool = True) -> pl.DataFrame:
     out.mkdir(parents=True, exist_ok=True)
     installed = store.all_sets()
     if not installed:
@@ -112,23 +141,48 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
             raise SystemExit("no BED given and no shipped model set for this reference")
         bed = shipped[0].loci.select(list(bedmod.SCHEMA) + ["locus_id"])
     m = store.match(fp, bed, model_set)
-    skipped = bed.join(m.filter(pl.col("match") == "none"), on="locus_id")
-    skipped.select("locus_id", "chrom", "start", "end").with_columns(
-        reason=pl.lit("no model overlaps this repeat with a compatible motif length")).write_csv(
-        out / "skipped_repeats.tsv", separator="\t")
-    if skipped.height:
-        print(f"{skipped.height:,} of {bed.height:,} repeats have no matching model and are skipped "
-              f"(see {out / 'skipped_repeats.tsv'})")
+    matched = m.filter(pl.col("match") != "none")
+    unmatched = bed.join(m.filter(pl.col("match") == "none").select("locus_id"), on="locus_id")
     n_overlap = m.filter(pl.col("match") == "overlap").height
     if n_overlap:
         print(f"{n_overlap:,} repeats matched a catalogue repeat by overlap (coordinates differ); "
               "see the model_locus_id column")
-    matched = m.filter(pl.col("match") != "none")
+    # repeats outside the catalogue: the shipped set's new-repeat model, unless turned off
+    base = next((s for s in sets if s.source == "shipped"), None)
+    new_model = newrepeat.NewRepeatModel.from_model_set(base) if (base and new_repeats) else None
+    gaps = unmatched.clear()
+    if unmatched.height and new_model:
+        new_bed = bedmod.fill_motifs(unmatched, fasta)
+        gaps = new_bed.filter(pl.col("ref_n_frac") > MAX_REF_N_FRAC)
+        new_bed = new_bed.filter(pl.col("ref_n_frac") <= MAX_REF_N_FRAC)
+        new_cov = annotate.annotate(new_bed, base.dir / "trcompdb_annotation.parquet")
+        n_inf = new_bed.filter(pl.col("motif_source") == "inferred").height
+        perf = new_model.performance
+        print(f"{new_bed.height:,} repeats match no catalogue repeat; genotyping them with the new-repeat model "
+              f"(held-out mean error {perf.get('mean_abs_err_units', float('nan')):.1f} units; calls are LOW_CONF)"
+              + (f"; motifs inferred from the reference for {n_inf:,} (give motif length and motifs in the BED "
+                 "for better results)" if n_inf else ""))
+        skipped = unmatched.clear()
+        if new_bed.height == 0:
+            new_bed = None
+    else:
+        new_bed = None
+        skipped = unmatched
+    reason = ("no model overlaps this repeat with a compatible motif length"
+              + ("" if new_repeats else "; new-repeat model turned off (--no-new-repeats)"))
+    skipped = pl.concat([
+        skipped.select("locus_id", "chrom", "start", "end").with_columns(reason=pl.lit(reason)),
+        gaps.select("locus_id", "chrom", "start", "end").with_columns(
+            reason=pl.lit("reference is mostly N here (assembly gap)"))])
+    skipped.write_csv(out / "skipped_repeats.tsv", separator="\t")
+    if skipped.height:
+        print(f"{skipped.height:,} of {bed.height:,} repeats are skipped (see {out / 'skipped_repeats.tsv'})")
+
     by_set = {name: g["model_locus_id"].unique().to_list()
               for (name,), g in matched.group_by("model_set")}
     set_obj = {s.name: s for s in sets}
     work = paths.cache_dir() / "features"
-    results, sample_info = [], {}
+    results, new_results, sample_info = [], [], {}
     for smp in samples:
         paired = checks.check_short_reads(smp, fasta)
         aln = smp.alignment
@@ -136,34 +190,45 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
             aln = align.align_sample(smp, fasta, paths.cache_dir() / "alignments", threads)
         checks.check_alignment_reference(aln, fasta)
         aligner = conditions.aligner(aln, str(fasta))
-        for name, lids in by_set.items():
-            ms = set_obj[name]
-            # extract at the catalogue repeat with the model set's own motifs, so features match
-            # how the model was built
-            tg = bedmod.to_targets(ms.loci.filter(pl.col("locus_id").is_in(lids)))
+        jobs = [(set_obj[name], bedmod.to_targets(set_obj[name].loci.filter(pl.col("locus_id").is_in(lids))), False)
+                for name, lids in by_set.items()]
+        if new_bed is not None:
+            jobs.append((base, bedmod.to_targets(new_bed), True))
+        for ms, tg, is_new in jobs:
+            # catalogue repeats are extracted at the catalogue coordinates with the model set's own
+            # motifs, so features match how the model was built
             feat = extract.extract_sample(smp.sample_id, aln, str(fasta), tg, paired, work, workers)
             prof = conditions.profile(extract.sample_nuisance(smp.sample_id, aln, tg, work), aligner)
             sflags = conditions.check(prof, smp.sample_id, conditions.load(ms.dir))
             sample_info[smp.sample_id] = dict(profile=prof, flags=sflags, paired=paired)
-            if sflags:
-                print(f"[{smp.sample_id}] outside the conditions model set '{name}' was trained on: "
+            if sflags and not is_new:
+                print(f"[{smp.sample_id}] outside the conditions model set '{ms.name}' was trained on: "
                       f"{', '.join(sflags)}; its calls are LOW_CONF at best (see VALIDATION.md)")
-            results.append(predict_rows(feat, ms, not paired, sflags).select(OUT_COLUMNS))
-    calls = pl.concat(results).rename({"locus_id": "model_locus_id"}).drop("chrom", "start", "end")
-    # report under the user's coordinates; the catalogue repeat that was genotyped is model_locus_id
-    res = (matched.select("locus_id", "model_set", "model_locus_id", "match")
-           .join(bed.select("locus_id", "chrom", "start", "end"), on="locus_id")
-           .join(calls, on=["model_set", "model_locus_id"])
-           .select(OUT_COLUMNS + ["model_locus_id", "match"])
-           .sort("sample_id", "chrom", "start")
+            if is_new:
+                new_results.append(predict_new_rows(feat, new_bed, new_cov, new_model, ms, not paired, sflags))
+            else:
+                results.append(predict_rows(feat, ms, not paired, sflags).select(OUT_COLUMNS))
+    parts = []
+    if results:
+        calls = pl.concat(results).rename({"locus_id": "model_locus_id"}).drop("chrom", "start", "end")
+        # report under the user's coordinates; the catalogue repeat that was genotyped is model_locus_id
+        parts.append(matched.select("locus_id", "model_set", "model_locus_id", "match")
+                     .join(bed.select("locus_id", "chrom", "start", "end"), on="locus_id")
+                     .join(calls, on=["model_set", "model_locus_id"])
+                     .select(OUT_COLUMNS + ["model_locus_id", "match"]))
+    parts += new_results
+    if not parts:
+        raise SystemExit("no repeat could be genotyped (see skipped_repeats.tsv)")
+    res = (pl.concat(parts, how="vertical_relaxed").sort("sample_id", "chrom", "start")
            .with_columns(pl.col("start").cast(pl.Int64), pl.col("end").cast(pl.Int64), pl.col("period").cast(pl.Int64)))
     res.write_csv(out / "genotypes.tsv", separator="\t", float_precision=3)
     res.pivot(on="sample_id", index="locus_id", values="est_units").write_csv(
         out / "genotypes_matrix.tsv", separator="\t", float_precision=3)
     (out / "run_info.json").write_text(json.dumps(dict(
         vntrlen_version=__version__, reference=str(fasta), reference_fingerprint=fp,
-        bed=bed_path or "shipped default", n_repeats_genotyped=matched.height,
-        n_repeats_matched_by_overlap=n_overlap, n_repeats_skipped=skipped.height,
+        bed=bed_path or "shipped default", n_repeats_in_bed=bed.height,
+        n_repeats_catalogue=matched.height, n_repeats_matched_by_overlap=n_overlap,
+        n_repeats_new=0 if new_bed is None else new_bed.height, n_repeats_skipped=skipped.height,
         samples=[s.sample_id for s in samples], model_sets=sorted(by_set),
         sample_conditions=sample_info), indent=2, default=str))
     print(f"wrote {out / 'genotypes.tsv'} ({res.height:,} rows)")

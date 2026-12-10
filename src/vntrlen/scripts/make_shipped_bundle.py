@@ -54,6 +54,30 @@ def write_conditions(d: Path) -> dict:
     return c
 
 
+def export_new_repeat_model(d: Path) -> None:
+    """The research pipeline's novel-locus model, for repeats outside the catalogue.
+    Trained on the training repeats x training people with reference-derivable inputs only
+    (read signals, sample profile, BED/reference/TRCompDB annotation; no population data);
+    its 90% intervals were calibrated on held-out repeats, per quintile of raw interval width.
+    Evaluated on held-out repeats x test people (evaluation.json, quadrant test_novel_locus)."""
+    g = joblib.load(W / "model" / "global_model.joblib")
+    n = g["novel"]
+    nd = d / "stack" / "new_repeat"
+    nd.mkdir(parents=True, exist_ok=True)
+    for key in ("point", "q_lo", "q_hi"):
+        n[key].model.get_booster().save_model(str(nd / f"{key}.json"))
+    ev = json.loads((W / "model" / "evaluation.json").read_text())["quadrants"]["test_novel_locus"]["model"]
+    meta = dict(features=n["features"], anchor="2 x reference units (span / period), at least 1",
+                conformal_shift=float(n["conformal_shift"]),
+                conformal_shift_by_group={str(k): float(v) for k, v in n["conformal_shift_by_group"].items()},
+                width_edges=[float(x) for x in n["width_edges"]],
+                performance=dict(source="held-out repeats x 52 test people (test_novel_locus)",
+                                 mean_abs_err_units=ev["mean_abs_err_units"], within_1_unit=ev["frac_within_1u"],
+                                 ci90_coverage=ev["interval_coverage_90"]))
+    (nd / "new_repeat.json").write_text(json.dumps(meta, indent=1))
+    print(f"new-repeat model: {len(meta['features'])} inputs; held-out performance {meta['performance']}")
+
+
 def repack(d: Path, fp: str, out: Path) -> Path:
     tgz = out / "vntrlen-shipped-GRCh38-v1.tar.gz"
     with tarfile.open(tgz, "w:gz") as tf:
@@ -66,15 +90,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--jobs", type=int, default=24)
-    ap.add_argument("--conditions-only", action="store_true",
-                    help="only (re)write conditions.json into an existing bundle and repack it")
+    ap.add_argument("--patch", action="store_true",
+                    help="only (re)write conditions.json and the new-repeat model into an existing bundle, "
+                         "and repack it (no refitting)")
     args = ap.parse_args()
     cfg = load_config(None)
     fasta = Path("/data/GitHub_Repos/VNTR_Genotyping/data/Benchmark/ref/GRCh38_full_analysis_set_plus_decoy_hla.fa")
     fp = checks.reference_fingerprint(fasta)
     d = args.out / fp / SET
-    if args.conditions_only:
+    if args.patch:
         write_conditions(d)
+        export_new_repeat_model(d)
         repack(d, fp, args.out)
         return
     (d / "stack").mkdir(parents=True, exist_ok=True)
@@ -231,6 +257,7 @@ def main():
                          performance_people=52, truth="vamos v3.0 (TRCompDB) long-read genotypes",
                          trcompdb_annotation="TRCompDB mutation-rate table v3.0 (Gu & Chaisson)")
     write_conditions(d)
+    export_new_repeat_model(d)
     repack(d, fp, args.out)
 
 

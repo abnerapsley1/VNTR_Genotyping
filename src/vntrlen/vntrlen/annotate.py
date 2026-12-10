@@ -43,7 +43,9 @@ def bed_covariates(bed: pl.DataFrame) -> pl.DataFrame:
     for r in bed.iter_rows(named=True):
         motifs = r["motifs"].split(",")
         lens = [len(m) for m in motifs]
-        span = r["end"] - r["start"]
+        # as in training: the research covariates measured span as vamos END - POS (POS 1-based,
+        # END inclusive), one less than the BED length end - start
+        span = r["end"] - r["start"] - 1
         mean = sum(lens) / len(lens)
         rows.append(dict(
             locus_id=r["locus_id"], cov_period=float(r["period"]), cov_array_span_bp=float(span),
@@ -88,8 +90,8 @@ def trcompdb_lookup(bed: pl.DataFrame, table: Path | None) -> pl.DataFrame:
 
 def annotate(bed: pl.DataFrame, trcompdb: Path | None = None, user_table: Path | None = None) -> pl.DataFrame:
     cov = bed_covariates(bed).join(trcompdb_lookup(bed, trcompdb), on="locus_id", how="left")
-    cov = cov.with_columns(cov_is_segdup=pl.when(pl.col("cov_mr_segdup_identity").is_null()).then(None)
-                           .when(pl.col("cov_mr_segdup_identity") >= 0).then(1.0).otherwise(0.0))
+    # as in training: 1 inside a segmental duplication, else 0 (also when no TRCompDB record is found)
+    cov = cov.with_columns(cov_is_segdup=pl.when(pl.col("cov_mr_segdup_identity") >= 0).then(1.0).otherwise(0.0))
     if user_table:
         u = pl.read_csv(user_table, separator="\t", infer_schema_length=0)
         if "locus_id" not in u.columns:

@@ -45,6 +45,9 @@ def main(argv: list[str] | None = None) -> None:
     g = sub.add_parser("genotype", help="combined repeat length per sample and repeat")
     _common(g)
     g.add_argument("--model-set", help="use only this model set (default: newest user set, else shipped)")
+    g.add_argument("--no-new-repeats", action="store_true",
+                   help="skip BED repeats that match no catalogue repeat instead of genotyping them with the "
+                        "(less accurate) new-repeat model")
 
     b = sub.add_parser("build", help="build models for your own repeats from samples with ground truth")
     _common(b, bed_required=True)
@@ -69,7 +72,7 @@ def main(argv: list[str] | None = None) -> None:
         if args.cmd == "genotype":
             from . import genotype
             genotype.run(args.reference, args.bed, _samples(args), args.out, args.model_set,
-                         args.workers, args.threads)
+                         args.workers, args.threads, new_repeats=not args.no_new_repeats)
         elif args.cmd == "build":
             from . import build
             build.run(args.reference, args.bed, _samples(args), args.truth, args.out, args.name,

@@ -15,6 +15,7 @@ models never saw. "Units" are repeat units; "combined length" is both alleles ad
 | Other platforms / library preps (PCR-plus, MGI, Element, Ultima, 2x250) | Planned (Test 2) | None yet |
 | Other aligners (DRAGEN, minimap2, ...) and FASTQ input | Planned (Test 3) | None yet |
 | PCR-amplified libraries, GC correction | Planned (Test 4) | None yet |
+| Repeats outside the catalogue (new-repeat model) | Tested on held-out repeats (research) + package parity | Mean error 2.5 units; never PASS; intervals too narrow at highly variable repeats |
 | Single-end reads | Not tested | Calls are flagged `single_end_unvalidated` |
 | Other references (CHM13, hg19) | Not supported | Refused; realign to GRCh38 |
 | Exome / targeted panels | Not supported | Out of scope |
@@ -130,6 +131,19 @@ fewer than 2 copies in the reference, and for low-complexity repeats (e.g. `TTTT
 long reads of many people. **Consequence:** new repeats should be given with a motif length
 (column 4) and ideally motifs (column 5); calls on inferred motifs are flagged `motif_inferred`.
 Whether an inferred motif hurts accuracy is untested.
+
+**New-repeat model in the package (2026-12-10).** Repeats that match no catalogue repeat are
+genotyped with the research pipeline's novel-repeat model (inputs available for any repeat;
+held-out-repeat performance: mean error 2.5 units, 69% within 1 unit, 90% intervals contain the
+truth 91% of the time, but only 70-80% at the most variable repeats). Its calls are never PASS
+and are flagged `new_repeat_model`. Parity check: 200 repeats held out of the research model's
+training, one test person (HG00513), run through the package path: 199/200 point estimates
+identical, the last within 0.3 units; intervals identical except where the package's rule that an
+interval always contains the rounded estimate widens them. Two input definitions in
+`annotate.py` were corrected to match training during this check (array span = BED length - 1,
+as in the vamos-based training covariates; `cov_is_segdup` = 0 when no TRCompDB record).
+Known difference: the research "consensus motif" came from a separate vamos field; the package
+uses the first motif in the BED. New repeats lying over reference gaps (> 50% N) are skipped.
 
 ---
 

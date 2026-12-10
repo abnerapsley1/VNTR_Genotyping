@@ -51,8 +51,18 @@ def test_fill_motifs_from_reference(tmp_path):
     assert f["period"].to_list() == [9, 9]
     assert f["motifs"].to_list() == [motif, motif]
     assert f["motif_source"].to_list() == ["inferred", "bed"]
+    assert f["ref_n_frac"].to_list() == [0.0, 0.0]
     with pytest.raises(ValueError, match="no motif"):
         bedmod.to_targets(b)
+
+
+def test_fill_motifs_marks_reference_gaps(tmp_path):
+    fa = tmp_path / "gap.fa"
+    fa.write_text(">chr1\n" + "N" * 300 + "ACGTTGCA" * 20 + "\n")
+    pysam.faidx(str(fa))
+    f = bedmod.fill_motifs(bedmod.read_bed(_write(tmp_path, "chr1\t0\t200\nchr1\t300\t460\n")), str(fa))
+    assert f["ref_n_frac"].to_list() == [1.0, 0.0]
+    assert f["motifs"][1] == "ACGTTGCA"
 
 
 @pytest.fixture

@@ -95,23 +95,28 @@ def consensus_motif(seq: str, period: int) -> str:
 
 def fill_motifs(bed: pl.DataFrame, fasta) -> pl.DataFrame:
     """Infer period and consensus motif from the reference where the BED gives none.
-    Adds `motif_source`: 'bed' or 'inferred'.  `fasta`: path or open pysam.FastaFile."""
+    Adds `motif_source` ('bed' or 'inferred') and `ref_n_frac` (share of N in the reference
+    over the repeat: an assembly gap cannot be genotyped).  `fasta`: path or pysam.FastaFile."""
     import pysam
     fa = pysam.FastaFile(str(fasta)) if not isinstance(fasta, pysam.FastaFile) else fasta
-    periods, motifs, source = [], [], []
+    periods, motifs, source, nfrac = [], [], [], []
     for r in bed.iter_rows(named=True):
+        try:
+            seq = fa.fetch(r["chrom"], r["start"], r["end"]).upper()
+        except (KeyError, ValueError):
+            seq = ""
+        nfrac.append(seq.count("N") / len(seq) if seq else 1.0)
         if r["motifs"]:
             periods.append(r["period"] or len(r["motifs"].split(",")[0]))
             motifs.append(r["motifs"])
             source.append("bed")
             continue
-        seq = fa.fetch(r["chrom"], r["start"], r["end"])
         p = r["period"] or infer_period(seq)
         periods.append(p)
         motifs.append(consensus_motif(seq, p))
         source.append("inferred")
     return bed.with_columns(period=pl.Series(periods, dtype=pl.Int64), motifs=pl.Series(motifs, dtype=pl.Utf8),
-                            motif_source=pl.Series(source, dtype=pl.Utf8))
+                            motif_source=pl.Series(source, dtype=pl.Utf8), ref_n_frac=pl.Series(nfrac))
 
 
 def to_targets(bed: pl.DataFrame) -> list[dict]:
