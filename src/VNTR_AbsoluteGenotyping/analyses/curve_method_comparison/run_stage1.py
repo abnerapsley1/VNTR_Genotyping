@@ -72,6 +72,8 @@ def _curve(entry_fn, Xtr, ytr, Xev):
 def fit_predict(method: str, Xtr: np.ndarray, ytr: np.ndarray, Xev: np.ndarray, hp: dict | None = None):
     """Estimates for the rows of Xev from a model of `method` fitted on (Xtr, ytr)."""
     n = len(Xev)
+    if n == 0:
+        return np.empty(0)
     if np.std(ytr) == 0:                          # everyone has the same length here
         return np.full(n, ytr[0])
     if method == "mean":
