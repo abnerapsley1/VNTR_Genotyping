@@ -17,7 +17,9 @@ models never saw. "Units" are repeat units; "combined length" is both alleles ad
 | PCR-amplified libraries, GC correction | Planned (Test 4) | None yet |
 | Repeats outside the catalogue (new-repeat model) | Tested on held-out repeats (research) + package parity | Mean error 2.5 units; never PASS; intervals too narrow at highly variable repeats |
 | Single-end reads | Not tested | Calls are flagged `single_end_unvalidated` |
-| Other references (CHM13, hg19) | Not supported | Refused; realign to GRCh38 |
+| Reads aligned to other GRCh38 versions (no-alt, GIAB v3, with patches/alts) | Accepted, not yet tested (Test 2 E, F) | None yet; not yet flagged |
+| Reads aligned to other builds (CHM13, hg19) | Not supported | Refused; realign to GRCh38 |
+| BED and output in hg19 or CHM13 coordinates (`--coords`) | Checked (feature check) | 99% of catalogue repeats convert; calls identical to GRCh38 runs |
 | Exome / targeted panels | Not supported | Out of scope |
 
 Until a condition is tested, results outside the first row should be treated as unvalidated.
@@ -157,6 +159,37 @@ intervals and tiers 100% identical). Fixed from this check: README install steps
 clone and work in `src/vntrlen` (the top-level `environment.yml` belongs to the research
 pipeline); `--bed` help text no longer says motif columns are required; a progress line is
 printed per sample.
+
+**BED and output in other builds' coordinates, `--coords hg19|CHM13` (2026-12-11).** Repeats are
+converted with chain files (UCSC hg38<->hg19; T2T consortium GRCh38<->CHM13 v2.0). Ordinary liftOver
+requires most of an interval to align, which fails for VNTRs whose copy number differs between
+builds; vntrlen instead anchors each end of a repeat on aligned flanking sequence. Checks on all
+60,504 catalogue repeats:
+
+| | converted | same length (within 10%) | length differs | not converted | there-and-back overlaps the original by half |
+|---|---|---|---|---|---|
+| GRCh38 -> hg19 | 99.0% | 98.6% | 0.4% | 1.0% | 99.6% |
+| GRCh38 -> CHM13 | 99.1% | 84.4% | 14.7% | 0.9% | 99.8% |
+
+- Sequence check (UCSC sequence service): for 160 random converted repeats (40 per build and
+  status), the 50 bp flanking each side of the converted repeat were compared with the GRCh38
+  flanks. Of 160, 152 matched >=90% on first pass. The 8 failures: 5 anchored on scraps of
+  alignment near centromeres or in segmental duplications, removed by requiring >=200 aligned bp
+  within 1 kb on each side (no good conversion in the sample had less); 3 were correct on
+  inspection (repetitive flanks arranged differently; a 40 bp offset in a segmental duplication;
+  a chrY region that is N-masked in our reference).
+- End to end: 300 random repeats in one test person (HG00513), BED converted to hg19 or CHM13 and
+  run with `--coords`: every repeat that matched a catalogue repeat got the same call as in the
+  GRCh38 run (estimate, interval, tier). hg19: 296/298 matched; the 2 misses are in the falsely
+  duplicated start of GRCh38 chr21, where the round trip lands on the other copy, so they went to
+  the new-repeat model. CHM13: 299/299 after adding the rule that a converted repeat lying
+  wholly inside a catalogued repeat (with compatible motif length) matches it; without it, a
+  repeat with fewer copies in CHM13 covered too little of the GRCh38 repeat to match.
+- Code: `vntrlen/liftover.py`, unit tests `tests/test_liftover.py`.
+
+Side finding: 61 catalogue repeats lie in sequence that is N-masked in the 1000 Genomes GRCh38
+reference (53 in the chrY region identical to chrX, whose reads map to chrX). They can never
+have reads; their calls should come out NA (to be checked).
 
 ---
 

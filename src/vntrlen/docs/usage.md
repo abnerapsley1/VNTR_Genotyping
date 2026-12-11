@@ -14,7 +14,8 @@ vntrlen models   install [--bundle vntrlen-shipped-GRCh38-v1.tar.gz]
 
 Common options: `--workers` (processes for read extraction, default 8), `--threads` (alignment of
 FASTQ input, default 8). `genotype` also takes `--model-set NAME` (use only this model set) and
-`--no-new-repeats` (skip repeats outside the catalogue instead of using the general model).
+`--no-new-repeats` (skip repeats outside the catalogue instead of using the general model) and
+`--coords GRCh38|hg19|CHM13` (build of the BED and of the output coordinates, below).
 
 Models, downloaded references and a feature cache live in `$VNTRLEN_HOME` (default `~/.vntrlen`).
 
@@ -49,6 +50,17 @@ their motif is not given it is inferred from the reference, which agrees with lo
 motifs only about half the time, so give columns 4 and 5 for new repeats where you can. Repeats
 lying over reference gaps (mostly `N`) are skipped.
 
+**Other coordinate builds (`--coords hg19` or `--coords CHM13`).** The models are GRCh38 models,
+so each BED repeat is converted to GRCh38 (UCSC chain for hg19, T2T consortium chain for CHM13 v2.0;
+downloaded once into `$VNTRLEN_HOME/liftover`), matched and genotyped there, and reported under
+your original coordinates. Without a BED, the catalogue is converted to the requested build for
+output. VNTRs often have a different number of copies in two builds, so each end of a repeat is
+anchored on aligned flanking sequence (at least 200 aligned bp within 1 kb on each side) rather
+than requiring the repeat itself to align; a converted repeat that lies wholly inside a catalogued
+repeat with a compatible motif length also counts as a match. About 1% of repeats cannot be
+converted (centromeres, segmental duplications) and are listed in `skipped_repeats.tsv`. Names
+with or without `chr` are accepted. This converts coordinates only: reads must be aligned to GRCh38.
+
 **Truth file** (for `build`; tab-separated, with header):
 
 | Column | |
@@ -73,6 +85,8 @@ lying over reference gaps (mostly `N`) are skipped.
 | `model_set`, `model_version` | model set used |
 | `model_locus_id` | catalogued repeat whose model was used (empty for new repeats) |
 | `match` | `exact`, `overlap` or `new` |
+| `grch38_locus_id` | with `--coords hg19/CHM13`: the repeat's GRCh38 coordinates (where it was genotyped) |
+| `lift_status` | with `--coords hg19/CHM13`: `ok`, or `resized` when the two builds' reference copies of the repeat differ in length by more than 10% (normal for VNTRs; the call is unaffected) |
 
 Other files: `genotypes_matrix.tsv` (repeats x samples, `est_units`), `skipped_repeats.tsv`
 (repeats not genotyped, with the reason), `run_info.json` (inputs, versions, repeat counts, and for

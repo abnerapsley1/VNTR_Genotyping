@@ -48,6 +48,9 @@ def main(argv: list[str] | None = None) -> None:
     g.add_argument("--no-new-repeats", action="store_true",
                    help="skip BED repeats that match no catalogue repeat instead of genotyping them with the "
                         "(less accurate) new-repeat model")
+    g.add_argument("--coords", default="GRCh38",
+                   help="genome build of the BED and of the output coordinates: GRCh38 (default), hg19/GRCh37 "
+                        "or CHM13. Reads must still be aligned to GRCh38; only coordinates are converted")
 
     b = sub.add_parser("build", help="build models for your own repeats from samples with ground truth")
     _common(b, bed_required=True)
@@ -72,7 +75,7 @@ def main(argv: list[str] | None = None) -> None:
         if args.cmd == "genotype":
             from . import genotype
             genotype.run(args.reference, args.bed, _samples(args), args.out, args.model_set,
-                         args.workers, args.threads, new_repeats=not args.no_new_repeats)
+                         args.workers, args.threads, new_repeats=not args.no_new_repeats, coords=args.coords)
         elif args.cmd == "build":
             from . import build
             build.run(args.reference, args.bed, _samples(args), args.truth, args.out, args.name,

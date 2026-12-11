@@ -14,5 +14,23 @@
     "version": "0.1.0",
     "url": null,
     "sha256": null
+  },
+  "liftover": {
+    "GRCh38->hg19": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/liftOver/hg38ToHg19.over.chain.gz",
+      "source": "UCSC"
+    },
+    "hg19->GRCh38": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz",
+      "source": "UCSC"
+    },
+    "GRCh38->CHM13": {
+      "url": "https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/CHM13/assemblies/chain/v1_nflo/grch38-chm13v2.chain",
+      "source": "T2T consortium (CHM13 v2.0)"
+    },
+    "CHM13->GRCh38": {
+      "url": "https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/CHM13/assemblies/chain/v1_nflo/chm13v2-grch38.chain",
+      "source": "T2T consortium (CHM13 v2.0)"
+    }
   }
 }

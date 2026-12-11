@@ -9,6 +9,10 @@ Outputs in --out:
   genotypes_matrix.tsv     repeats x samples, point estimates in repeat units
   skipped_repeats.tsv      BED repeats that could not be genotyped, with the reason
   run_info.json            inputs, reference fingerprint, model sets, sample conditions, versions
+
+--coords hg19|CHM13: the BED is read in that build and converted to GRCh38 (the models' build) for
+matching; results are reported back in that build (liftover.py).  Without a BED, the catalogue is
+converted to that build for output.  Repeats that cannot be converted are skipped, with the reason.
 """
 from __future__ import annotations
 
@@ -19,7 +23,7 @@ import numpy as np
 import polars as pl
 
 from . import (__version__, align, annotate, bed as bedmod, checks, conditions, curves, download, extract,
-               newrepeat, paths, stack, store)
+               liftover, newrepeat, paths, stack, store)
 
 MAX_REF_N_FRAC = 0.5   # new repeats over reference gaps are skipped
 OUT_COLUMNS = ["sample_id", "locus_id", "chrom", "start", "end", "period", "est_units", "est_bp",
@@ -120,9 +124,37 @@ def predict_new_rows(feat: pl.DataFrame, new_bed: pl.DataFrame, new_cov: pl.Data
         model_locus_id=pl.lit(None, dtype=pl.Utf8), match=pl.lit("new")).select(OUT_COLUMNS + ["model_locus_id", "match"])
 
 
+def _to_output_coords(bed: pl.DataFrame, bed_given: bool, coords: str
+                      ) -> tuple[pl.DataFrame, pl.DataFrame | None, pl.DataFrame]:
+    """(bed in GRCh38, report table, repeats that could not be converted).
+
+    report maps each internal locus_id to its output id and coordinates (None: GRCh38 output).
+    With a BED in another build, the BED's own coordinates are kept for output; without a BED,
+    the GRCh38 catalogue is converted to that build."""
+    if coords == "GRCh38":
+        return bed, None, bed.clear()
+    lifted = liftover.lift_table(bed, coords, "GRCh38") if bed_given else liftover.lift_table(bed, "GRCh38", coords)
+    failed = lifted.filter(pl.col("lift_chrom").is_null())
+    ok = lifted.filter(pl.col("lift_chrom").is_not_null())
+    if bed_given:   # internal ids stay the user's; coordinates become GRCh38
+        report = ok.select("locus_id", out_locus_id=pl.col("locus_id"), out_chrom=pl.col("chrom"),
+                           out_start=pl.col("start"), out_end=pl.col("end"), lift_status=pl.col("lift_status"))
+        bed38 = ok.drop("chrom", "start", "end").rename(
+            {"lift_chrom": "chrom", "lift_start": "start", "lift_end": "end"})
+    else:
+        report = ok.select("locus_id", out_chrom=pl.col("lift_chrom"), out_start=pl.col("lift_start"),
+                           out_end=pl.col("lift_end"), lift_status=pl.col("lift_status")).with_columns(
+            out_locus_id=pl.col("out_chrom") + ":" + (pl.col("out_start") + 1).cast(pl.Utf8) + "-"
+            + pl.col("out_end").cast(pl.Utf8))
+        bed38 = ok
+    bed38 = bed38.select([c for c in bed.columns])
+    return bed38, report, failed.select(bed.columns)
+
+
 def run(reference: str | None, bed_path: str | None, samples: list, out: Path, model_set: str | None = None,
-        workers: int = 8, threads: int = 8, new_repeats: bool = True) -> pl.DataFrame:
+        workers: int = 8, threads: int = 8, new_repeats: bool = True, coords: str = "GRCh38") -> pl.DataFrame:
     out.mkdir(parents=True, exist_ok=True)
+    coords = liftover.canonical_build(coords)
     installed = store.all_sets()
     if not installed:
         raise SystemExit("no models installed. For the shipped GRCh38 models run: vntrlen models install")
@@ -140,7 +172,12 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
         if not shipped:
             raise SystemExit("no BED given and no shipped model set for this reference")
         bed = shipped[0].loci.select(list(bedmod.SCHEMA) + ["locus_id"])
-    m = store.match(fp, bed, model_set)
+    n_input = bed.height
+    bed, report, not_lifted = _to_output_coords(bed, bool(bed_path), coords)
+    if not_lifted.height:
+        print(f"{not_lifted.height:,} repeats could not be converted between {coords} and GRCh38 "
+              "(see skipped_repeats.tsv)")
+    m = store.match(fp, bed, model_set, contained_ok=report is not None)
     matched = m.filter(pl.col("match") != "none")
     unmatched = bed.join(m.filter(pl.col("match") == "none").select("locus_id"), on="locus_id")
     n_overlap = m.filter(pl.col("match") == "overlap").height
@@ -174,9 +211,16 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
         skipped.select("locus_id", "chrom", "start", "end").with_columns(reason=pl.lit(reason)),
         gaps.select("locus_id", "chrom", "start", "end").with_columns(
             reason=pl.lit("reference is mostly N here (assembly gap)"))])
+    if report is not None:   # report skipped repeats in the output build too
+        skipped = (skipped.join(report, on="locus_id", how="left")
+                   .select(locus_id=pl.col("out_locus_id"), chrom=pl.col("out_chrom"), start=pl.col("out_start"),
+                           end=pl.col("out_end"), reason=pl.col("reason")))
+        skipped = pl.concat([skipped, not_lifted.select("locus_id", "chrom", "start", "end").with_columns(
+            reason=pl.lit(f"could not be converted between {coords} and GRCh38 "
+                          "(no aligned sequence anchors both sides)"))], how="vertical_relaxed")
     skipped.write_csv(out / "skipped_repeats.tsv", separator="\t")
     if skipped.height:
-        print(f"{skipped.height:,} of {bed.height:,} repeats are skipped (see {out / 'skipped_repeats.tsv'})")
+        print(f"{skipped.height:,} of {n_input:,} repeats are skipped (see {out / 'skipped_repeats.tsv'})")
 
     by_set = {name: g["model_locus_id"].unique().to_list()
               for (name,), g in matched.group_by("model_set")}
@@ -221,14 +265,23 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
     parts += new_results
     if not parts:
         raise SystemExit("no repeat could be genotyped (see skipped_repeats.tsv)")
-    res = (pl.concat(parts, how="vertical_relaxed").sort("sample_id", "chrom", "start")
+    res = pl.concat(parts, how="vertical_relaxed")
+    if report is not None:   # GRCh38 coordinates -> the requested build
+        res = (res.with_columns(grch38_locus_id=pl.col("chrom") + ":" + (pl.col("start") + 1).cast(pl.Utf8) + "-"
+                                + pl.col("end").cast(pl.Utf8))
+               .join(report, on="locus_id", how="left")
+               .with_columns(locus_id=pl.col("out_locus_id"), chrom=pl.col("out_chrom"), start=pl.col("out_start"),
+                             end=pl.col("out_end"))
+               .select(OUT_COLUMNS + ["model_locus_id", "match", "grch38_locus_id", "lift_status"]))
+    res = (res.sort("sample_id", "chrom", "start")
            .with_columns(pl.col("start").cast(pl.Int64), pl.col("end").cast(pl.Int64), pl.col("period").cast(pl.Int64)))
     res.write_csv(out / "genotypes.tsv", separator="\t", float_precision=3)
     res.pivot(on="sample_id", index="locus_id", values="est_units").write_csv(
         out / "genotypes_matrix.tsv", separator="\t", float_precision=3)
     (out / "run_info.json").write_text(json.dumps(dict(
         vntrlen_version=__version__, reference=str(fasta), reference_fingerprint=fp,
-        bed=bed_path or "shipped default", n_repeats_in_bed=bed.height,
+        bed=bed_path or "shipped default", coords=coords, n_repeats_in_bed=n_input,
+        n_repeats_not_converted=not_lifted.height,
         n_repeats_catalogue=matched.height, n_repeats_matched_by_overlap=n_overlap,
         n_repeats_new=0 if new_bed is None else new_bed.height, n_repeats_skipped=skipped.height,
         samples=[s.sample_id for s in samples], model_sets=sorted(by_set),

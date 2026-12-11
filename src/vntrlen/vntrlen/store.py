@@ -88,13 +88,16 @@ def _period_ok(p_user, p_cat) -> bool:
     return p_user is None or abs(p_user - p_cat) <= max(1.0, PERIOD_TOLERANCE * p_cat)
 
 
-def match(reference_fp: str, bed: pl.DataFrame, model_set: str | None = None) -> pl.DataFrame:
+def match(reference_fp: str, bed: pl.DataFrame, model_set: str | None = None,
+          contained_ok: bool = False) -> pl.DataFrame:
     """For each BED repeat, the model that will genotype it.
 
     A repeat matches a catalogue repeat of a model set when they overlap by at least half
     the length of the longer one and their motif lengths agree (within 10%, or 1 bp; a BED
     without motif length matches on overlap alone).  The best-overlapping match in the
-    highest-priority set wins (user sets, newest first, then shipped).
+    highest-priority set wins (user sets, newest first, then shipped).  With contained_ok (used
+    for coordinates converted from another build, where a repeat with fewer copies there covers
+    only part of the GRCh38 repeat), a repeat lying wholly inside a catalogue repeat also matches.
 
     Returns one row per BED repeat: locus_id, model_set (null if none), model_locus_id,
     match ('exact', 'overlap' or 'none'), overlap (reciprocal fraction)."""
@@ -103,7 +106,8 @@ def match(reference_fp: str, bed: pl.DataFrame, model_set: str | None = None) ->
     best: dict[str, tuple] = {}
     for s in sets:
         cat = s.loci.select("locus_id", "chrom", "start", "end", "period").sort("chrom", "start")
-        exact = set(cat["locus_id"].to_list())
+        exact = {(c, st, en): l for l, c, st, en in cat.select("locus_id", "chrom", "start", "end").iter_rows()}
+        cat_period = dict(zip(cat["locus_id"].to_list(), cat["period"].to_list()))
         by_chrom = {}
         for (chrom,), g in cat.group_by("chrom"):
             by_chrom[chrom] = (g["start"].to_numpy(), g["end"].to_numpy(), g["period"].to_numpy(),
@@ -112,8 +116,9 @@ def match(reference_fp: str, bed: pl.DataFrame, model_set: str | None = None) ->
             lid = r["locus_id"]
             if lid in best:
                 continue
-            if lid in exact:
-                best[lid] = (s.name, lid, "exact", 1.0)
+            hit = exact.get((r["chrom"], r["start"], r["end"]))
+            if hit is not None and _period_ok(r["period"], float(cat_period[hit])):
+                best[lid] = (s.name, hit, "exact", 1.0)
                 continue
             c = by_chrom.get(r["chrom"])
             if c is None:
@@ -127,7 +132,8 @@ def match(reference_fp: str, bed: pl.DataFrame, model_set: str | None = None) ->
                 if ov <= 0 or not _period_ok(r["period"], float(periods[j])):
                     continue
                 frac = ov / max(ends[j] - starts[j], r["end"] - r["start"])
-                if frac >= MIN_RECIPROCAL_OVERLAP and (top is None or frac > top[1]):
+                inside = contained_ok and ov == r["end"] - r["start"]
+                if (frac >= MIN_RECIPROCAL_OVERLAP or inside) and (top is None or frac > top[1]):
                     top = (ids[j], frac)
             if top:
                 best[lid] = (s.name, top[0], "overlap", float(top[1]))

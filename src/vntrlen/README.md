@@ -48,6 +48,7 @@ with `--workers 30`.
 | **Reads** | yes | BAM/CRAM files (`--reads`), or a sample sheet (`--samples sheet.tsv`) for FASTQ input or your own sample IDs |
 | **Reference** | no | GRCh38 FASTA the reads were aligned to (`--reference`); default: the 1000 Genomes GRCh38 analysis set |
 | **Repeats** | no | BED of the repeats you want (`--bed`); default: all catalogued VNTRs |
+| **Coordinates** | no | genome build of your BED and of the output (`--coords GRCh38`, `hg19` or `CHM13`); default GRCh38 |
 
 - **Reads** must be short-read, whole-genome data aligned to GRCh38. Data aligned to another
   build (CHM13, hg19) is refused before anything runs; realign it or give the FASTQ files.
@@ -56,6 +57,10 @@ with `--workers 30`.
   coordinates from other catalogues work. Repeats that match nothing are genotyped with a
   general model that is less accurate (about 2.5 units off on average); for these, give the motif
   length and motifs (BED columns 4 and 5).
+- **Coordinates**: with `--coords hg19` or `--coords CHM13`, your BED is read in that build and the
+  results are reported in it (repeats are converted to GRCh38 internally; about 1% cannot be
+  converted and are listed in `skipped_repeats.tsv`). The reads themselves must still be aligned to
+  GRCh38.
 
 Formats: [docs/usage.md](docs/usage.md).
 
@@ -87,7 +92,8 @@ Also: `genotypes_matrix.tsv` (repeats x samples), `skipped_repeats.tsv` (with re
 ## Limitations
 
 - Combined length only; the two alleles are not reported separately.
-- GRCh38 only. Short reads only. Exome and targeted panels are refused.
+- Reads must be aligned to GRCh38 (output coordinates can be hg19 or CHM13, see `--coords`).
+  Short reads only. Exome and targeted panels are refused.
 - On chrX and chrY the "both alleles" length assumes two copies; calls for males there should be
   treated with care.
 - Lower depth, other platforms, PCR-amplified libraries and other aligners are being tested
