@@ -6,6 +6,17 @@ found, and what that lets us claim. Newest results update the summary below.
 Accuracy is measured against long-read genotypes (vamos, TRCompDB v3.0) of people the
 models never saw. "Units" are repeat units; "combined length" is both alleles added together.
 
+**What the truth is.** TRCompDB ran vamos on haplotype-resolved *assemblies* built from long
+reads (HPRC hifiasm, HGSVC Verkko and others; 416 people), not on the raw reads: each VCF column
+is one person's pair of assembled haplotypes (e.g. `HPRC-phase2__HG002_pat/..._mat`). Each
+haplotype's repeat is read directly off its assembly, so the truth is exact where the assembly
+is right. Two consequences. (1) Assembly errors become truth errors, and they are most likely in
+the longest, most complex repeats. (2) A call is scored only where both of the person's
+haplotypes were called, so repeats that did not assemble in that person drop out: on average
+58,526 of 60,504 repeats per test person (95-99%) are scored, and the most variable repeats
+drop out more often (93% scored, vs 97% for stable ones). Accuracy figures therefore describe
+repeats that assemble well, and may flatter performance at the hardest ones.
+
 ## What we can claim today
 
 | Condition | Status | Claim |
