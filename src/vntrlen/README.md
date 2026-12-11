@@ -43,36 +43,80 @@ vntrlen genotype --reads sample1.cram sample2.cram --out results/
 That genotypes all 60,504 catalogued VNTRs. A 30x CRAM took 5-10 minutes on a 32-core server
 with `--workers 30`.
 
-## Inputs
+## Inputs (`vntrlen genotype`)
 
-| Input | Required? | What to give |
-|---|---|---|
-| **Reads** | yes | BAM/CRAM files (`--reads`), or a sample sheet (`--samples sheet.tsv`) for FASTQ input or your own sample IDs |
-| **Reference** | no | GRCh38 FASTA the reads were aligned to (`--reference`); default: the 1000 Genomes GRCh38 analysis set |
-| **Repeats** | no | BED of the repeats you want (`--bed`); default: all catalogued VNTRs |
-| **Coordinates** | no | genome build of your BED and of the output (`--coords GRCh38`, `hg19` or `CHM13`); default GRCh38 |
+Only two things are required: the reads and an output folder.
 
-- **Reads** must be short-read, whole-genome data aligned to GRCh38. Any version of GRCh38 is
-  accepted, with chromosomes named `chr1` or `1`. vntrlen reads the file header to see which version
+| Option | Required? | What to give | Default |
+|---|---|---|---|
+| `--reads FILE ...` | **exactly one of these two** | BAM/CRAM files | |
+| `--samples SHEET` | | a sample sheet: needed for FASTQ input or your own sample IDs | |
+| `--out DIR` | **yes** | output folder | |
+| `--bed FILE` | no | the repeats you want | all catalogued VNTRs |
+| `--coords BUILD` | no | genome build of your BED and of the output: `GRCh38`, `hg19` or `CHM13` | `GRCh38` |
+| `--reference FASTA` | no | the GRCh38 FASTA the reads are aligned to | 1000 Genomes GRCh38 analysis set (downloaded on first use) |
+| `--cram-reference FASTA` | only when told | the FASTA your CRAMs were made with | not needed |
+| `--realign` | no | realign BAM/CRAM files aligned to hg19 or CHM13 | off (such files are refused) |
+| `--no-new-repeats` | no | skip BED repeats that match no catalogued VNTR | they are called with a general model |
+| `--model-set NAME` | no | use only this model set | your newest model set, else the shipped one |
+| `--workers N` | no | processes for reading the files | 8 |
+| `--threads N` | no | threads for alignment (FASTQ input, `--realign`) | 8 |
+
+### Reads
+
+Short-read whole-genome data only: exomes, targeted panels and long reads (PacBio, ONT) are refused.
+
+- **BAM/CRAM (`--reads`)**: aligned to GRCh38, with chromosomes named `chr1` or `1`. Sample IDs
+  come from the file's `@RG SM` tag, else the file name. This is the tested route.
+- **Sample sheet (`--samples`)**: tab-separated with a header. Columns: `sample_id` plus either
+  `alignment` (a BAM/CRAM path) or `fastq1` and, for paired-end data, `fastq2`. Rows can mix both
+  kinds. Relative paths are read from the sheet's folder.
+- **FASTQ**: vntrlen aligns the reads to GRCh38 itself with BWA-MEM, the same way the 1000
+  Genomes training data were aligned (ALT-aware: it fetches the reference's `.alt` file). This
+  takes about 4 hours per 30-40x genome with `--threads 30`. The first time it also builds the BWA
+  index (about an hour, 5 GB). Needs `bwa` and `samtools` (both in the conda environment). The
+  aligned CRAM is kept in `$VNTRLEN_HOME/cache/alignments` (about 15 GB per genome) so a rerun
+  skips alignment; delete it when done. Accuracy after vntrlen's own alignment is still being
+  validated.
+- **GRCh38 versions**: any version is accepted. vntrlen reads the file header to see which version
   it is. If it is not the 1000 Genomes analysis set the models were trained on (for example a
   version without ALT contigs, or with regions masked differently), the calls are flagged
-  `reference_version_untested` until that is tested. A CRAM made with a version whose sequence
-  differs also needs that FASTA (`--cram-reference`); vntrlen says when. Data aligned to another
-  build (CHM13, hg19) is refused before anything runs, unless you add `--realign`: vntrlen then
-  realigns the reads to GRCh38 itself (about 4 hours per 30-40x genome on 30 cores; a CRAM also needs
-  `--cram-reference`, the FASTA it was made with). Those calls are flagged `realigned_from:<build>`
-  until this is validated.
-- **Repeats**: only `chrom`, `start`, `end` are required. Each repeat is matched to a catalogued
-  VNTR when they overlap by at least half and have a similar motif length (within 10%, if you give one), so
-  coordinates from other catalogues work. Repeats that match nothing are genotyped with a
-  general model that is less accurate (about 2.5 units off on average); for these, give the motif
-  length and motifs (BED columns 4 and 5).
-- **Coordinates**: with `--coords hg19` or `--coords CHM13`, your BED is read in that build and the
-  results are reported in it (repeats are converted to GRCh38 internally; about 1% cannot be
-  converted and are listed in `skipped_repeats.tsv`). The reads themselves must still be aligned to
-  GRCh38.
+  `reference_version_untested`. A CRAM made with a version whose sequence differs also needs
+  that FASTA (`--cram-reference`); vntrlen says when.
+- **Other builds (hg19, CHM13)**: refused before anything runs, unless you add `--realign`.
+  vntrlen then takes the reads out of the file and aligns them to GRCh38 as for FASTQ (about 4
+  hours per genome; a CRAM also needs `--cram-reference`, the FASTA it was made with). These
+  calls are flagged `realigned_from:<build>` until this is validated.
+- **Sequencing conditions**: vntrlen measures each sample's depth, read length, fragment size,
+  GC coverage, aligner and sequencer model, and flags samples unlike the training data
+  (see "Confidence" and "Limitations").
 
-Formats: [docs/usage.md](docs/usage.md).
+### Repeats (`--bed`)
+
+Tab-separated, no header, standard BED coordinates (0-based start). Only the first three
+columns are required:
+
+| Column | |
+|---|---|
+| 1-3 `chrom`, `start`, `end` | required |
+| 4 motif length (bp) | optional (`.` or absent) |
+| 5 motifs | optional; comma-separated sequences |
+| 6 name | optional |
+
+Each repeat is matched to a catalogued VNTR when they overlap by at least half and have a
+similar motif length (within 10%, if you give one), so coordinates from other catalogues work.
+Repeats that match nothing are genotyped with a general model that is less accurate (about 2.5
+units off on average, never PASS); for these, give the motif length and motifs (columns 4 and
+5), or skip them with `--no-new-repeats`. Repeats over reference gaps are skipped.
+
+### Coordinates (`--coords`)
+
+With `--coords hg19` or `--coords CHM13`, your BED is read in that build and the results are
+reported in it (repeats are converted to GRCh38 internally; about 1% cannot be converted and are
+listed in `skipped_repeats.tsv`). The reads themselves must still be aligned to GRCh38, or use
+`--realign`.
+
+Full formats: [docs/usage.md](docs/usage.md).
 
 ## Output
 

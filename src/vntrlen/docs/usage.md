@@ -44,7 +44,7 @@ Models, downloaded references and a feature cache live in `$VNTRLEN_HOME` (defau
 |---|---|
 | `sample_id` | required |
 | `alignment` | BAM/CRAM path; or instead |
-| `fastq1`, `fastq2` | FASTQ (read 1, read 2 for paired-end); aligned with BWA-MEM to the reference |
+| `fastq1`, `fastq2` | FASTQ (read 1, read 2 for paired-end); aligned with BWA-MEM to the reference, ALT-aware like the training data (the reference's `.alt` file is fetched, or must sit next to your own FASTA if it has ALT contigs); about 4 hours per 30-40x genome with 30 threads |
 | `family_id` | optional; used by `build` to keep relatives in the same cross-validation fold |
 
 Relative paths are resolved from the sheet's folder. With `--reads`, sample IDs come from the
