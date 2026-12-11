@@ -31,7 +31,11 @@ sys.path.insert(0, str(ROOT))
 RES, FIG, W2 = HERE / "results", HERE / "figures", HERE / "work_stage2"
 MDIR = ROOT / "work" / "model"
 sys.path.insert(0, str(HERE))
-from evaluate_stage1 import EDGES, LABELS, LOCI, within_locus_r  # noqa: E402
+from evaluate_stage1 import EDGES, LABELS, LOCI, N_BOOT, within_locus_r  # noqa: E402
+from scipy.stats import wilcoxon  # noqa: E402
+
+BASE = "ridge_iso"            # the current method, retrained the same way as the others
+OUTLIER_LOCUS = "chr9:94312723-94313525"   # REPORT.md: one call that dominates the pooled r
 
 
 def fit(methods: list[str]) -> None:
@@ -61,6 +65,14 @@ def fit(methods: list[str]) -> None:
         print(f"[{m}] done ({time.time() - t0:.0f}s)", flush=True)
 
 
+def _package_interval(d: pl.DataFrame) -> pl.DataFrame:
+    """The research pipeline's stored intervals can cross (lower bound above upper) where the
+    calibration shift narrows a very narrow interval; vntrlen's stack.interval widens each interval to
+    contain the rounded estimate.  The same rule is applied here to every method alike."""
+    pt = pl.col("y_pred").round(0)
+    return d.with_columns(y_lo=pl.min_horizontal("y_lo", pt), y_hi=pl.max_horizontal("y_hi", pt))
+
+
 def _metrics(d: pl.DataFrame) -> dict:
     err = (d["y_pred"] - d["combined_units"]).abs()
     cover = (d["combined_units"] >= d["y_lo"]) & (d["combined_units"] <= d["y_hi"])
@@ -80,6 +92,9 @@ def score() -> None:
     data = {k: pl.read_parquet(f, columns=cols).filter((pl.col("path") == "known") & (pl.col("sample_fold") == "test")
                                                       & pl.col("y_pred").is_finite() & pl.col("combined_units").is_finite())
             for k, f in runs.items()}
+    for k, d in data.items():
+        print(f"{k}: {(d['y_lo'] > d['y_hi']).sum():,} of {d.height:,} stored intervals crossed")
+    data = {k: _package_interval(d) for k, d in data.items()}
     common = None                                        # same calls for every method
     for d in data.values():
         keys = d.select("locus_id", "sample_id")
@@ -94,6 +109,8 @@ def score() -> None:
             if sub.height:
                 rows_s.append(dict(method=k, spread=g, **_metrics(sub)))
     tab, tab_s = pl.DataFrame(rows), pl.DataFrame(rows_s)
+    paired(data, common)
+    figure(tab_s)
     tab.write_csv(RES / "stage2_metrics.tsv", separator="\t", float_precision=4)
     tab_s.write_csv(RES / "stage2_by_spread.tsv", separator="\t", float_precision=4)
     pl.Config.set_tbl_rows(100)
@@ -102,6 +119,64 @@ def score() -> None:
     print(tab.with_columns(pl.col(pl.Float64).round(3)))
     print(tab_s.pivot(on="method", index="spread", values="mean_abs_err").with_columns(pl.col(pl.Float64).round(3)))
     print(tab_s.pivot(on="method", index="spread", values="coverage90").with_columns(pl.col(pl.Float64).round(3)))
+
+
+def paired(data: dict, common: pl.DataFrame) -> None:
+    """Per-person difference in mean absolute error against BASE (negative = better), with a
+    bootstrap CI over people, a Wilcoxon signed-rank test, and the pooled r with and without the
+    one repeat whose single extreme call dominates it."""
+    err = None
+    for k, d in data.items():
+        e = d.join(common, on=["locus_id", "sample_id"]).select(
+            "locus_id", "sample_id", (pl.col("y_pred") - pl.col("combined_units")).abs().alias(k))
+        err = e if err is None else err.join(e, on=["locus_id", "sample_id"])
+    per = err.group_by("sample_id").agg(pl.exclude("locus_id").mean()).sort("sample_id")
+    per_locus = err.group_by("locus_id").agg(pl.exclude("sample_id").mean())
+    rng = np.random.default_rng(0)
+    rows = []
+    for k, d in data.items():
+        d = d.join(common, on=["locus_id", "sample_id"]).rename({"y_pred": "est", "combined_units": "truth"})
+        row = dict(method=k, within_locus_r=within_locus_r(d, "est"),
+                   within_locus_r_without_outlier=within_locus_r(
+                       d.filter(pl.col("locus_id") != OUTLIER_LOCUS), "est"))
+        if k != BASE:
+            diff = (per[k] - per[BASE]).to_numpy()
+            boot = [diff[rng.integers(0, diff.size, diff.size)].mean() for _ in range(N_BOOT)]
+            lo, hi = np.percentile(boot, [2.5, 97.5])
+            dl = per_locus[k] - per_locus[BASE]
+            row.update(n_people=diff.size, mean_err_diff=diff.mean(), ci95_lo=lo, ci95_hi=hi,
+                       people_better=(diff < 0).mean(), wilcoxon_p=wilcoxon(diff).pvalue,
+                       repeats_better=(dl < 0).mean(), repeats_worse=(dl > 0).mean())
+        rows.append(row)
+    tab = pl.DataFrame(rows)
+    tab.write_csv(RES / "stage2_paired.tsv", separator="\t", float_precision=6)
+    print(tab.with_columns(pl.col(pl.Float64).round(4)))
+
+
+def figure(tab_s: pl.DataFrame) -> None:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    FIG.mkdir(exist_ok=True)
+    base = tab_s.filter(pl.col("method") == BASE).select("spread", b="mean_abs_err")
+    fig, ax = plt.subplots(figsize=(6, 4))
+    x = np.arange(len(LABELS))
+    for m in tab_s["method"].unique(maintain_order=True):
+        r = tab_s.filter(pl.col("method") == m).join(base, on="spread").with_columns(
+            rel=pl.col("mean_abs_err") / pl.col("b"))
+        vals = [r.filter(pl.col("spread") == g)["rel"].item() if g in r["spread"].to_list() else np.nan
+                for g in LABELS]
+        ax.plot(x, vals, marker="o", lw=2.5 if m == BASE else 1.2, label=m,
+                color="black" if m == BASE else None, ls="--" if m == "production" else "-")
+    ax.set_xticks(x, LABELS)
+    ax.set_xlabel("spread of lengths among training people (units)")
+    ax.set_ylabel(f"mean absolute error relative to {BASE}")
+    ax.set_title("end to end (stage 1 + global model), test people")
+    ax.grid(alpha=0.3)
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(FIG / "stage2_error_by_spread.png", dpi=200)
+    print(f"wrote {FIG / 'stage2_error_by_spread.png'}")
 
 
 def main() -> None:
