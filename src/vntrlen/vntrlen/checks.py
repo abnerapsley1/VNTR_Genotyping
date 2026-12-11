@@ -12,7 +12,7 @@ import pysam
 from . import contigs as ctg, paths
 
 LONG_READ_PLATFORMS = ("PACBIO", "ONT", "NANOPORE", "OXFORD")
-MAX_SHORT_READ_LEN = 300
+MAX_SHORT_READ_LEN = 1000   # long reads are kb-scale; Ultima single-end reads have a median of ~310 bp
 
 
 class InputError(Exception):
