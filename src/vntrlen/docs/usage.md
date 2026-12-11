@@ -121,7 +121,7 @@ sequencing conditions. Otherwise the call is `LOW_CONF`; `NA` means no estimate.
 | `signal_outside_training_range` | this sample's read signal is outside what the repeat's model has seen |
 | `new_repeat_model` | repeat outside the catalogue; general model (mean error ~2.5 units on held-out repeats) |
 | `motif_inferred` | motif inferred from the reference (new repeats without BED columns 4-5) |
-| `single_end_unvalidated` | single-end data; the models were trained on paired-end data |
+| `single_end_unvalidated` | single-end data; the models were trained on paired-end data (Ultima single-end data tested poorly; calls are never PASS) |
 | `depth_below_validated:NNx` | sample depth below the lowest tested depth |
 | `read_length_untested:NNbp` | read length more than 2 bp from the training data's (150 bp) |
 | `fragment_size_untested:NNbp` | fragment-size median outside the training range |

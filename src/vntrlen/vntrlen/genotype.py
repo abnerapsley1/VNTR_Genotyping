@@ -91,7 +91,7 @@ def predict_rows(feat: pl.DataFrame, ms: store.ModelSet, single_end: bool,
     na = pl.col("tier") == "NA"
     df = df.with_columns([pl.when(na).then(None).otherwise(pl.col(c)).alias(c) for c in
                           ("est_units", "est_bp", "ci90_lo_units", "ci90_hi_units", "ci90_lo_bp", "ci90_hi_bp")])
-    if sample_flags:   # sequenced outside the training conditions: accuracy not shown to hold
+    if sample_flags or single_end:   # outside the training conditions: accuracy not shown to hold
         df = df.with_columns(tier=pl.when(pl.col("tier") == "PASS").then(pl.lit("LOW_CONF")).otherwise(pl.col("tier")))
     flags = []
     for oob, t in zip(df["curve_outside_range"].to_list(), df["tier"].to_list()):

@@ -14,11 +14,13 @@ models never saw. "Units" are repeat units; "combined length" is both alleles ad
 | Lower read depth (5-20x) | **Tested** (Test 1) | Usable down to 15x: mean error 0.99 units at 20x, 1.08 at 15x; 90% intervals contain the truth 93-94% overall, 88-91% at variable repeats. Below 15x calls are flagged `depth_below_validated` and lose PASS |
 | NovaSeq 6000 PCR-free from another lab | **Tested** (Test 2) | Mean error 1.0-1.1 units; 90% intervals contain the truth 92-93% |
 | PCR-plus libraries; HiSeq X | Tested (Test 2), flagged | PCR-plus: error +20%, intervals 91%. HiSeq X: error +30-58%, estimates run long at variable repeats, intervals 88-93% overall but 69-80% at variable repeats |
-| Other platforms (MGI, Element, Ultima, 2x250, NovaSeq X) | Planned (Test 2, remaining) | None yet |
+| Element AVITI | Tested (Test 2 E), flagged | Error doubles (2.2 units); estimates run short at variable repeats; intervals 90% overall, 51-64% at the most variable repeats |
+| Ultima UG100 | Tested (Test 2 D), flagged | Not usable: error 4.1 units, intervals 67% |
+| Other platforms (MGI, 2x250, NovaSeq X) | In progress (Test 2) | None yet |
 | Other aligners (DRAGEN, minimap2, ...) and FASTQ input | Planned (Test 3) | None yet |
 | PCR-amplified libraries, GC correction | Planned (Test 4) | None yet |
 | Repeats outside the catalogue (new-repeat model) | Tested on held-out repeats (research) + package parity | Mean error 2.5 units; never PASS; intervals too narrow at highly variable repeats |
-| Single-end reads | Not tested | Calls are flagged `single_end_unvalidated` |
+| Single-end reads | Tested once (Test 2 D, Ultima) | Poor: mean error 4.1 units, intervals 67%. Flagged `single_end_unvalidated`; calls are never PASS |
 | Reads aligned to other GRCh38 versions (no-alt, GIAB v3, with patches/alts) | Accepted and flagged, not yet tested (Test 2 E, F) | None yet; calls flagged `reference_version_untested` |
 | Chromosomes named `1` instead of `chr1` (same GRCh38 sequence) | Checked (feature check) | Calls identical to the `chr1` file |
 | Reads aligned to other builds (CHM13, hg19) | Refused, or realigned with `--realign` (not yet validated) | Realigned calls flagged `realigned_from:<build>` |
@@ -214,10 +216,30 @@ baseline is flagged, and the baselines are not. (These runs used model files wit
 `conditions.json`, so their own output carries no condition flags; the scorer recomputes them
 from each run's measured profile.)
 
+**Other chemistries (2026-12-11).**
+
+| | Data | Mean error (units) | Within 1 unit | 90% interval contains truth | Shift from baseline (units) | Flags (shipped models) |
+|---|---|---|---|---|---|---|
+| D | HG002 Ultima UG100, single-end, 39x | 4.09 | 67% | 67% | -1.18 | single-end, read length (323 bp), GC coverage (0.90) |
+| E | HG005 Element AVITI, PCR-free, 78x thinned to 33x (GIAB GRCh38 no-alt) | 2.15 | 84% | 90% | -1.17 | reference version, GC coverage (0.79) |
+
+- **Ultima (D)** is not usable with these models. It is worse at every kind of repeat, including
+  stable ones (0.89 units vs 0.09 at baseline), and its intervals contain the truth only 67% of
+  the time. It was first refused outright: vntrlen took reads with a median length over 300 bp
+  for long reads, and Ultima's single-end reads have a median of about 310 bp. The limit is now
+  1,000 bp. Single-end calls were flagged but could still be PASS; they now never are.
+- **Element (E)** matches baseline at stable repeats but runs short at variable ones (error
+  14 units at repeats spreading 20-99 units vs 6 at baseline; intervals 51-64% there). Two
+  things change at once (chemistry and reference version), so this data cannot say which
+  matters. Its GC coverage pattern is flatter than any training sample's (ratio 0.79 vs
+  1.05-1.34), which Test 4's GC correction may address. Element read names are not
+  Illumina-style, so no instrument flag; the GC and reference flags catch it.
+
 **Claim.** NovaSeq 6000 PCR-free data from another lab: accuracy close to Test 0 (error
 1.0-1.1 units, intervals 92-93%). NovaSeq PCR-plus: usable (error +20%), flagged. HiSeq X: usable
 for stable repeats, but at variable repeats estimates run long and intervals are too narrow;
-flagged. Remaining Test 2 datasets (Ultima, Element, MGI, 2x250, NovaSeq X) are below.
+flagged. Element: usable at stable repeats, unreliable at variable ones; flagged. Ultima: not
+usable; flagged. Remaining Test 2 datasets (MGI, 2x250, NovaSeq X) are below.
 
 ---
 
