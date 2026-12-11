@@ -106,9 +106,37 @@ the repeat is.
 
 Code: `validation/run_depth.py` (genotyping), `validation/score.py` (scoring).
 
-**Results.** Pending.
+**Results (partial, 2026-12-11: full depth, 10x, 5x; 20x and 15x running).** All 52 people,
+60,504 repeats, 3.04 million calls per depth. "Full" is the shipped scoring, which the package
+reproduces exactly (see Test 0).
 
-**Claim.** Pending.
+| Depth | Mean error (units) | Within 1 unit | 90% interval contains truth | Tracks person-to-person differences (r) |
+|---|---|---|---|---|
+| full (29-62x) | 0.83 | 88% | 94.8% | 0.80 |
+| 10x | 1.23 | 84% | 91.8% | 0.73 |
+| 5x | 1.60 | 81% | 88.7% | 0.67 |
+
+By how variable the repeat is (spread of lengths among people, units):
+
+| Spread | Error full / 10x / 5x | Interval coverage full / 10x / 5x |
+|---|---|---|
+| 0 | 0.06 / 0.10 / 0.15 | 98% / 97% / 95% |
+| 1 | 0.21 / 0.30 / 0.38 | 91% / 86% / 82% |
+| 2-4 | 0.47 / 0.67 / 0.82 | 92% / 89% / 85% |
+| 5-19 | 1.47 / 2.18 / 2.82 | 92% / 87% / 79% |
+| 20-99 | 5.4 / 7.9 / 10.3 | 91% / 87% / 79% |
+| >=100 | 24 / 36 / 47 | 92% / 88% / 82% |
+
+Reading: error grows by about half at 10x and roughly doubles at 5x; estimates stay usable but
+the 90% intervals become too narrow at variable repeats (86-89% at 10x, 79-85% at 5x), as
+expected since they were tuned at ~30x.
+
+Note on the coverage figure: the package's intervals contain the truth 94.8% of the time at full
+depth on these people, more than the 91% reported for the research model, because the package
+rounds interval ends outward to whole units and always includes its own estimate. The README
+should quote the package figure.
+
+**Claim.** Pending the 20x and 15x results.
 
 ---
 
