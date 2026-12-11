@@ -239,7 +239,13 @@ sequence differs asks for `--cram-reference`; other builds are still refused.
 
 Side finding: 61 catalogue repeats lie in sequence that is N-masked in the 1000 Genomes GRCh38
 reference (53 in the chrY region identical to chrX, whose reads map to chrX). They can never
-have reads; their calls should come out NA (to be checked).
+have reads; their calls should come out NA. **Checked 2026-12-11** on HG002 (Test 2 A0): 52 of
+the 61 had no reads and were tier NA, but the file still carried a number in `est_units` (the
+model's value for zero signal) with flags `.`. Fixed: NA calls now have empty estimate and
+interval columns and the flag `no_reads` (the new-repeat model already did this). The other 9 are
+only partly masked, have reads and get ordinary calls. In the Test 1 runs, scored with the old
+code, about 0.1% of calls were NA at every depth (66 of 60,504 at full depth, 3,436 of 3.1 million
+at 10x), so the scores above change by a negligible amount; later scoring uses the fixed code.
 
 ---
 

@@ -87,10 +87,17 @@ def predict_rows(feat: pl.DataFrame, ms: store.ModelSet, single_end: bool,
     df = df.with_columns(est_bp=pl.col("est_units") * bpu, ci90_lo_bp=pl.col("ci90_lo_units") * bpu,
                          ci90_hi_bp=pl.col("ci90_hi_units") * bpu)
     df = tiers(df)
+    # no estimate: blank the numbers so a model guess from zero signal is never read as a call
+    na = pl.col("tier") == "NA"
+    df = df.with_columns([pl.when(na).then(None).otherwise(pl.col(c)).alias(c) for c in
+                          ("est_units", "est_bp", "ci90_lo_units", "ci90_hi_units", "ci90_lo_bp", "ci90_hi_bp")])
     if sample_flags:   # sequenced outside the training conditions: accuracy not shown to hold
         df = df.with_columns(tier=pl.when(pl.col("tier") == "PASS").then(pl.lit("LOW_CONF")).otherwise(pl.col("tier")))
     flags = []
-    for oob in df["curve_outside_range"].to_list():
+    for oob, t in zip(df["curve_outside_range"].to_list(), df["tier"].to_list()):
+        if t == "NA":
+            flags.append("no_reads")
+            continue
         f = list(sample_flags or [])
         if single_end:
             f.append("single_end_unvalidated")

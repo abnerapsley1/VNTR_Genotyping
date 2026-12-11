@@ -128,6 +128,7 @@ sequencing conditions. Otherwise the call is `LOW_CONF`; `NA` means no estimate.
 | `mapping_quality_profile_untested:F` | share of MAPQ-0 reads outside the training range (often a different aligner) |
 | `gc_coverage_untested:R` | GC coverage bias outside the training range (e.g. PCR-amplified library) |
 | `aligner_untested:NAME` | aligner named in the header differs from the training data's (BWA-MEM) |
+| `no_reads` | no usable reads at the repeat (tier `NA`; estimate and interval left empty) |
 | `realigned_from:BUILD` | reads were realigned by vntrlen from another build (`--realign`); not yet validated |
 | `reference_version_untested` | reads aligned to a GRCh38 version other than the 1000 Genomes analysis set (different contigs, or different sequence such as masking); described in `run_info.json` |
 
