@@ -69,8 +69,11 @@ def load_condition(test_dir: Path, cond: str) -> pl.DataFrame | None:
     if not files:
         return None
     cols = ["sample_id", "locus_id", "est_units", "ci90_lo_units", "ci90_hi_units", "tier"]
-    return pl.concat([pl.read_csv(f, separator="\t", columns=cols, schema_overrides={"sample_id": pl.Utf8})
-                      for f in files])
+    df = pl.concat([pl.read_csv(f, separator="\t", columns=cols, schema_overrides={"sample_id": pl.Utf8})
+                    for f in files])
+    # NA calls (no reads) have no estimate; runs made before 2026-12-11 still carried a model value
+    return df.with_columns([pl.when(pl.col("tier") == "NA").then(None).otherwise(pl.col(c)).alias(c)
+                            for c in ("est_units", "ci90_lo_units", "ci90_hi_units")])
 
 
 def main() -> None:
