@@ -327,6 +327,24 @@ only partly masked, have reads and get ordinary calls. In the Test 1 runs, score
 code, about 0.1% of calls were NA at every depth (66 of 60,504 at full depth, 3,436 of 3.1 million
 at 10x), so the scores above change by a negligible amount; later scoring uses the fixed code.
 
+**Realignment (`--realign`), first run: BWA must be ALT-aware (2026-12-11).** Test person
+HG00099's CRAM (38x) was realigned by vntrlen's own BWA-MEM step to the same GRCh38 and
+genotyped. 96% of calls were within 0.5 units of the original alignment's calls and 71% were
+identical, but mean error was 1.70 units against 0.78 for the original, almost all of it from about
+600 repeats (1%), mostly GC-rich repeats near chromosome ends. Some of these were called thousands of
+units long (all LOW_CONF, flag `signal_outside_training_range`). Cause: the reads at
+these repeats had mapping quality 0 after realignment, but 60 in the original. Those regions also
+have an alternative copy in the reference (`_alt` contigs). The 1000 Genomes data were aligned
+ALT-aware, meaning BWA was given the reference's `.alt` file, which marks those contigs as
+alternative copies, so reads keep their primary-chromosome placement. Our reference folder lacked
+that file, so BWA split the reads between the two copies. Check: the 160 read pairs at
+chr11:1,122,929 split 93/66 between chr11 and `chr11_KI270927v1_alt` (all mapping quality 0)
+without the file, and 159/160 on chr11 with mapping quality above 0 with it. **Fixed:** vntrlen
+now downloads the `.alt` file with the reference and refuses to align to a reference with ALT
+contigs unless the file is present (`align.ensure_alt_file`); FASTQ input was affected the same
+way. The realignment took 4.1 hours with 30 threads (not about 1 hour as first documented).
+Rerun with the fix: pending.
+
 ---
 
 ## Planned tests

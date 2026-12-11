@@ -59,7 +59,7 @@ with `--workers 30`.
   `reference_version_untested` until that is tested. A CRAM made with a version whose sequence
   differs also needs that FASTA (`--cram-reference`); vntrlen says when. Data aligned to another
   build (CHM13, hg19) is refused before anything runs, unless you add `--realign`: vntrlen then
-  realigns the reads to GRCh38 itself (about an hour per 30x genome; a CRAM also needs
+  realigns the reads to GRCh38 itself (about 4 hours per 30-40x genome on 30 cores; a CRAM also needs
   `--cram-reference`, the FASTA it was made with). Those calls are flagged `realigned_from:<build>`
   until this is validated.
 - **Repeats**: only `chrom`, `start`, `end` are required. Each repeat is matched to a catalogued

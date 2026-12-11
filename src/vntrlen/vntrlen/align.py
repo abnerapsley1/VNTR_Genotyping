@@ -2,6 +2,11 @@
 
 Requires `bwa` and `samtools` on PATH (both in the conda environment).  The BWA index
 (~1 h, ~5 GB for GRCh38) is built next to the reference the first time it is needed.
+The 1000 Genomes data were aligned ALT-aware: BWA reads <reference>.alt, which tells it that the
+reference's `_alt` contigs are alternative copies of primary-chromosome regions, so reads there
+keep their primary-chromosome placement and mapping quality.  Without that file, reads in those
+regions are split between the two copies with mapping quality 0, which changes the read signals
+at hundreds of repeats (found in Test 3: errors several times larger at the most variable repeats).
 Output: <workdir>/<sample>.cram (+ .crai), coordinate-sorted, duplicates marked.
 BAM/CRAM files aligned to another build can be realigned the same way (realign_sample).
 """
@@ -23,7 +28,25 @@ def _need(tool: str) -> str:
     return p
 
 
+def ensure_alt_file(fasta: str | Path) -> None:
+    """Refuse to align to a reference with _alt contigs unless BWA's .alt file is next to it."""
+    fai = Path(f"{fasta}.fai")
+    has_alt = fai.exists() and any(line.split("\t", 1)[0].endswith("_alt") for line in fai.open())
+    if not has_alt or Path(f"{fasta}.alt").exists():
+        return
+    from . import download
+    for info in download.registry()["references"].values():
+        if Path(info["fasta_url"]).name == Path(fasta).name and info.get("alt_url"):
+            print(f"downloading {Path(fasta).name}.alt (BWA's ALT-contig map) ...", flush=True)
+            download.fetch_parallel(info["alt_url"], Path(f"{fasta}.alt"), n_streams=1)
+            return
+    raise InputError(f"{fasta} has ALT contigs but no {Path(fasta).name}.alt file next to it. BWA needs it to "
+                     "align as the training data were (ALT-aware); without it reads in ALT regions get "
+                     "mapping quality 0 and many repeats are miscalled. Put the reference's .alt file there.")
+
+
 def ensure_bwa_index(fasta: str | Path) -> None:
+    ensure_alt_file(fasta)
     if all(Path(f"{fasta}.{ext}").exists() for ext in ("bwt", "pac", "sa", "ann", "amb")):
         return
     print(f"building BWA index for {fasta} (one-time, about an hour for a human genome) ...", flush=True)
@@ -85,7 +108,7 @@ def realign_sample(sample, fasta: str | Path, workdir: Path, threads: int = 8, p
     else:
         source = f"{samtools} fastq -@ {threads} -F 0x900 {ref}{src}"
         opts = ""
-    print(f"[{sample.sample_id}] realigning {src.name} to GRCh38 (about an hour for a 30x genome "
+    print(f"[{sample.sample_id}] realigning {src.name} to GRCh38 (about 4 hours for a 30x genome "
           f"with {threads} threads; result kept in {workdir}) ...", flush=True)
     _bwa_to_cram(sample.sample_id, "-", source, fasta, out, threads, opts)
     return str(out)

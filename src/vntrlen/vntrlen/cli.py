@@ -56,7 +56,7 @@ def main(argv: list[str] | None = None) -> None:
                         "sequence differs from the models' reference (vntrlen says so), or for --realign")
     g.add_argument("--realign", action="store_true",
                    help="realign BAM/CRAM files aligned to another build (hg19, CHM13) to GRCh38 with BWA-MEM "
-                        "(about an hour per 30x genome); without it such files are refused")
+                        "(about 4 hours per 30-40x genome); without it such files are refused")
 
     b = sub.add_parser("build", help="build models for your own repeats from samples with ground truth")
     _common(b, bed_required=True)

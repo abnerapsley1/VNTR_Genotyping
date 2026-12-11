@@ -128,6 +128,9 @@ def resolve_reference(ref: str | None) -> Path:
         else:
             import pysam
             pysam.faidx(str(dest))
+    alt = Path(f"{dest}.alt")         # BWA's ALT-contig map, needed to align as the training data were
+    if info.get("alt_url") and not alt.exists():
+        fetch_parallel(info["alt_url"], alt, n_streams=1)
     return dest
 
 

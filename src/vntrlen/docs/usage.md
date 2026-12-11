@@ -23,7 +23,7 @@ version whose sequence differs from the models' reference, and vntrlen tells you
 **Other builds (`--realign`).** BAM/CRAM files aligned to hg19, CHM13 or another build are refused
 unless you add `--realign`. vntrlen then takes the reads out of the file (primary records only,
 paired by read name, no FASTQ written) and aligns them to GRCh38 with BWA-MEM the same way as
-FASTQ input. That takes about an hour per 30x genome with 30 threads (`--threads`). The first time,
+FASTQ input. That takes about 4 hours for a 38x genome with 30 threads (`--threads`). The first time,
 it also builds the BWA index of GRCh38 (about an hour, 5 GB). The realigned CRAM is kept in
 `$VNTRLEN_HOME/cache/alignments` (about 15 GB per 30x genome; delete it when done) so a rerun
 skips the step. Calls are flagged `realigned_from:<build>` until realignment is validated.
