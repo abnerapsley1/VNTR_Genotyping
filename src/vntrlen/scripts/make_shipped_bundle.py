@@ -32,6 +32,9 @@ from pipeline.paths import load_config  # noqa: E402
 from pipeline.run.manifest import load_samples  # noqa: E402
 
 SET = "shipped_GRCh38_v1"
+# Lowest depth at which the 90% intervals held (VALIDATION.md, Test 1, 2026-12-11): at 15x every
+# repeat-variability group's intervals contain the truth 88-91% of the time; at 10x the lowest is 86%.
+VALIDATED_MIN_DEPTH = 15.0
 W = RESEARCH / "work"
 MIN_N = 8
 
@@ -48,7 +51,7 @@ def write_conditions(d: Path) -> dict:
     sp = pl.read_parquet(W / "model" / "sample_split.parquet").filter(pl.col("fold") != "test")
     profs = [conditions.profile(json.loads((W / "features" / f"{s}.nuisance.json").read_text()), "bwa-mem")
              for s in sp["sample_id"]]
-    c = conditions.summarize(profs)
+    c = conditions.summarize(profs, VALIDATED_MIN_DEPTH)
     (d / conditions.FILE).write_text(json.dumps(c, indent=1))
     print(f"training conditions ({c['n_people']} people): {c}")
     return c

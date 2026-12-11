@@ -10,8 +10,8 @@ models never saw. "Units" are repeat units; "combined length" is both alleles ad
 
 | Condition | Status | Claim |
 |---|---|---|
-| 1000 Genomes-style data: Illumina NovaSeq, PCR-free, 2x150 bp, BWA-MEM to GRCh38, 29-62x | **Tested** (Test 0) | Mean error 0.83 units over 60,504 repeats; 90% intervals contain the truth 91% of the time; about half the error of danbing-tk |
-| Lower read depth (5-20x) | In progress (Test 1) | None yet |
+| 1000 Genomes-style data: Illumina NovaSeq, PCR-free, 2x150 bp, BWA-MEM to GRCh38, 29-62x | **Tested** (Test 0) | Mean error 0.83 units over 60,504 repeats; 90% intervals contain the truth 95% of the time (91% for the research model); about half the error of danbing-tk |
+| Lower read depth (5-20x) | **Tested** (Test 1) | Usable down to 15x: mean error 0.99 units at 20x, 1.08 at 15x; 90% intervals contain the truth 93-94% overall, 88-91% at variable repeats. Below 15x calls are flagged `depth_below_validated` and lose PASS |
 | Other platforms / library preps (PCR-plus, MGI, Element, Ultima, 2x250) | Planned (Test 2) | None yet |
 | Other aligners (DRAGEN, minimap2, ...) and FASTQ input | Planned (Test 3) | None yet |
 | PCR-amplified libraries, GC correction | Planned (Test 4) | None yet |
@@ -38,8 +38,8 @@ gets a flag on every call (`depth_below_validated`, `read_length_untested`,
 written to `run_info.json`. Samples with median depth below 1x over random genome windows
 (exomes, targeted panels) are refused.
 
-The minimum validated depth is provisionally 26.6x (10% below the lowest training depth); Test 1
-will replace it. When a later test shows a condition is safe, its range in `conditions.json` is
+The minimum validated depth is 15x, set from Test 1 (it was 26.6x, 10% below the lowest
+training depth, until Test 1 finished). When a later test shows a condition is safe, its range in `conditions.json` is
 widened and this table is updated.
 
 ---
@@ -90,7 +90,7 @@ set comes from the same lab as danbing-tk.
 
 ---
 
-## Test 1 — read depth (in progress)
+## Test 1 — read depth
 
 **Question.** How low can read depth go before accuracy or the 90% intervals break down?
 
@@ -107,37 +107,52 @@ the repeat is.
 
 Code: `validation/run_depth.py` (genotyping), `validation/score.py` (scoring).
 
-**Results (partial, 2026-12-11: full depth, 10x, 5x; 20x and 15x running).** All 52 people,
-60,504 repeats, 3.04 million calls per depth. "Full" is the shipped scoring, which the package
-reproduces exactly (see Test 0).
+**Results (2026-12-11).** All 52 people, 60,504 repeats, 3.04 million calls per depth. "Full" is
+the shipped scoring. The package reproduces it: two people (HG00621, HG00733) rerun at full depth
+with the current code gave identical intervals and tiers on all 117,046 calls, and estimates
+within 0.0005 units (rounding). Scores in `validation/work/depth/scores.tsv`.
 
-| Depth | Mean error (units) | Within 1 unit | 90% interval contains truth | Tracks person-to-person differences (r) |
-|---|---|---|---|---|
-| full (29-62x) | 0.83 | 88% | 94.8% | 0.80 |
-| 10x | 1.23 | 84% | 91.8% | 0.73 |
-| 5x | 1.60 | 81% | 88.7% | 0.67 |
+| Depth | Mean error (units) | Within 1 unit | 90% interval contains truth | Tracks person-to-person differences (r) | Interval width (units) |
+|---|---|---|---|---|---|
+| full (29-62x) | 0.83 | 88% | 94.8% | 0.80 | 3.3 |
+| 20x | 0.99 | 86% | 93.9% | 0.78 | 3.8 |
+| 15x | 1.08 | 85% | 93.2% | 0.77 | 4.0 |
+| 10x | 1.23 | 84% | 91.8% | 0.73 | 4.2 |
+| 5x | 1.60 | 81% | 88.7% | 0.67 | 4.5 |
 
 By how variable the repeat is (spread of lengths among people, units):
 
-| Spread | Error full / 10x / 5x | Interval coverage full / 10x / 5x |
+| Spread | Error full / 20x / 15x / 10x / 5x | Interval coverage full / 20x / 15x / 10x / 5x |
 |---|---|---|
-| 0 | 0.06 / 0.10 / 0.15 | 98% / 97% / 95% |
-| 1 | 0.21 / 0.30 / 0.38 | 91% / 86% / 82% |
-| 2-4 | 0.47 / 0.67 / 0.82 | 92% / 89% / 85% |
-| 5-19 | 1.47 / 2.18 / 2.82 | 92% / 87% / 79% |
-| 20-99 | 5.4 / 7.9 / 10.3 | 91% / 87% / 79% |
-| >=100 | 24 / 36 / 47 | 92% / 88% / 82% |
+| 0 | 0.06 / 0.08 / 0.09 / 0.10 / 0.15 | 98% / 98% / 97% / 97% / 95% |
+| 1 | 0.21 / 0.25 / 0.27 / 0.30 / 0.38 | 91% / 89% / 88% / 86% / 82% |
+| 2-4 | 0.47 / 0.55 / 0.59 / 0.67 / 0.82 | 92% / 91% / 90% / 89% / 85% |
+| 5-19 | 1.47 / 1.74 / 1.90 / 2.18 / 2.82 | 92% / 91% / 90% / 87% / 79% |
+| 20-99 | 5.4 / 6.4 / 6.9 / 7.9 / 10.3 | 91% / 91% / 90% / 87% / 79% |
+| >=100 | 24 / 29 / 31 / 36 / 47 | 92% / 91% / 91% / 88% / 82% |
 
-Reading: error grows by about half at 10x and roughly doubles at 5x; estimates stay usable but
-the 90% intervals become too narrow at variable repeats (86-89% at 10x, 79-85% at 5x), as
-expected since they were tuned at ~30x.
+Reading: error rises steadily as depth falls (+19% at 20x, +29% at 15x, +47% at 10x, about
+double at 5x). The models widen their intervals at lower depth, but not quite enough: down to 15x
+every group stays at 88-91%, close to the promised 90%; at 10x the variable repeats drop to
+86-89%, and at 5x to 79-85%. Person-to-person tracking holds well to 15x (r 0.77 vs 0.80).
+
+These runs used model files installed before `conditions.json` existed, so no depth flag was
+applied and the tiers above are the models' own (share PASS: 99% full, 97% at 20x, 95% at 15x,
+91% at 10x, 81% at 5x). With the shipped bundle, samples below the validated depth lose PASS.
 
 Note on the coverage figure: the package's intervals contain the truth 94.8% of the time at full
 depth on these people, more than the 91% reported for the research model, because the package
 rounds interval ends outward to whole units and always includes its own estimate. The README
 should quote the package figure.
 
-**Claim.** Pending the 20x and 15x results.
+**Claim.** vntrlen is validated down to 15x (median depth over random genome windows): mean
+error 1.08 units, 90% intervals containing the truth 93% of the time overall and at least 88% in every
+repeat-variability group. `validated_min_depth` in the shipped `conditions.json` is set to 15
+(`scripts/make_shipped_bundle.py`, `VALIDATED_MIN_DEPTH`); samples below it are flagged
+`depth_below_validated:NNx` and their PASS calls become LOW_CONF. Calls at 10x remain useful
+(error +47%, overall coverage 92%), but their intervals are too narrow at variable repeats.
+The thinning test cannot show effects of low depth that thinning does not reproduce (e.g.
+libraries made from less DNA, which have more PCR duplicates); Test 4 covers PCR libraries.
 
 ---
 

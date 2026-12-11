@@ -12,11 +12,13 @@ On 52 people held out from training (1000 Genomes 30x data, long-read genotypes 
 60,504 VNTRs:
 
 - calls are off by **0.83 repeat units** on average, and 88% are within 1 unit;
-- the 90% intervals contain the true length **91%** of the time;
+- the 90% intervals contain the true length **95%** of the time;
 - error is about **half that of danbing-tk** on the same people and repeats.
 
 These numbers hold for data like the training data: Illumina, PCR-free, 2x150 bp reads, ~30x or
-more, aligned with BWA-MEM to GRCh38. vntrlen checks every sample against these conditions and
+more, aligned with BWA-MEM to GRCh38. Down to 15x the calls stay usable: average error rises
+from 0.83 to 1.08 units and the 90% intervals still contain the truth 93% of the time; below 15x
+calls are flagged. vntrlen checks every sample against these conditions and
 flags those outside them (see "Confidence" below). Tests of other conditions, and the full
 results, are in [VALIDATION.md](VALIDATION.md).
 
@@ -94,7 +96,7 @@ Also: `genotypes_matrix.tsv` (repeats x samples), `skipped_repeats.tsv` (with re
 - `LOW_CONF`: any of: wide interval; signal outside the range the repeat's model has seen; a
   repeat outside the catalogue (`new_repeat_model`); or a sample whose depth, read length,
   fragment size, GC coverage or aligner differs from the training data (flags such as
-  `depth_below_validated:15x`, `aligner_untested:dragen`).
+  `depth_below_validated:10x`, `aligner_untested:dragen`).
 - `NA`: no estimate (e.g. no reads).
 
 ## Limitations
@@ -106,8 +108,9 @@ Also: `genotypes_matrix.tsv` (repeats x samples), `skipped_repeats.tsv` (with re
   Short reads only. Exome and targeted panels are refused.
 - On chrX and chrY the "both alleles" length assumes two copies; calls for males there should be
   treated with care.
-- Lower depth, other platforms, PCR-amplified libraries and other aligners are being tested
-  ([VALIDATION.md](VALIDATION.md)); until then such samples are flagged.
+- Depth below 15x is flagged (at 10x the intervals hold 92% overall but only 86-89% at repeats
+  whose length varies between people). Other platforms, PCR-amplified libraries and other
+  aligners are being tested ([VALIDATION.md](VALIDATION.md)); until then such samples are flagged.
 
 ## Build models for your own repeats
 
