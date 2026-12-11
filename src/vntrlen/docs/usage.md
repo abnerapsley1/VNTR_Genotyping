@@ -108,7 +108,7 @@ with or without `chr` are accepted. This converts coordinates only: reads must b
 Other files: `genotypes_matrix.tsv` (repeats x samples, `est_units`), `skipped_repeats.tsv`
 (repeats not genotyped, with the reason), `run_info.json` (inputs, versions, repeat counts, and for
 each sample its measured depth, read length, fragment size, MAPQ-0 share, GC coverage ratio,
-aligner and flags).
+aligner, sequencer model and flags).
 
 ## Tiers and flags
 
@@ -123,11 +123,12 @@ sequencing conditions. Otherwise the call is `LOW_CONF`; `NA` means no estimate.
 | `motif_inferred` | motif inferred from the reference (new repeats without BED columns 4-5) |
 | `single_end_unvalidated` | single-end data; the models were trained on paired-end data |
 | `depth_below_validated:NNx` | sample depth below the lowest tested depth |
-| `read_length_untested:NNbp` | read length other than the training data's |
+| `read_length_untested:NNbp` | read length more than 2 bp from the training data's (150 bp) |
 | `fragment_size_untested:NNbp` | fragment-size median outside the training range |
 | `mapping_quality_profile_untested:F` | share of MAPQ-0 reads outside the training range (often a different aligner) |
 | `gc_coverage_untested:R` | GC coverage bias outside the training range (e.g. PCR-amplified library) |
 | `aligner_untested:NAME` | aligner named in the header differs from the training data's (BWA-MEM) |
+| `instrument_untested:MODEL` | sequencer model, read from the read names (flowcell type), differs from the training data's (NovaSeq 6000); e.g. `hiseq_x`. Reads without Illumina-style names are not flagged |
 | `no_reads` | no usable reads at the repeat (tier `NA`; estimate and interval left empty) |
 | `realigned_from:BUILD` | reads were realigned by vntrlen from another build (`--realign`); not yet validated |
 | `reference_version_untested` | reads aligned to a GRCh38 version other than the 1000 Genomes analysis set (different contigs, or different sequence such as masking); described in `run_info.json` |

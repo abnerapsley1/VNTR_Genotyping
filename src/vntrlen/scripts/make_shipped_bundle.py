@@ -47,9 +47,11 @@ def write_conditions(d: Path) -> dict:
     """Sequencing conditions of the 238 people the models learned from (212 training + 26
     interval-calibration), measured by the same profile code genotyping uses.  All are 1000
     Genomes NYGC CRAMs aligned with BWA-MEM 0.7.15 (header @PG; checked on the 87 CRAMs held
-    locally, the rest come from the same release and pipeline)."""
+    locally, the rest come from the same release and pipeline), sequenced on NovaSeq 6000 (read
+    names: flowcells ending DSXX on all 87 local CRAMs)."""
     sp = pl.read_parquet(W / "model" / "sample_split.parquet").filter(pl.col("fold") != "test")
-    profs = [conditions.profile(json.loads((W / "features" / f"{s}.nuisance.json").read_text()), "bwa-mem")
+    profs = [conditions.profile(json.loads((W / "features" / f"{s}.nuisance.json").read_text()), "bwa-mem",
+                                 "novaseq_6000")
              for s in sp["sample_id"]]
     c = conditions.summarize(profs, VALIDATED_MIN_DEPTH)
     (d / conditions.FILE).write_text(json.dumps(c, indent=1))

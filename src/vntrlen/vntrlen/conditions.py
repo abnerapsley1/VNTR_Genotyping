@@ -2,7 +2,7 @@
 
 Every sample's profile is measured before genotyping (vntrlen.features.nuisance: depth,
 fragment size, read length, share of reads with mapping quality 0, GC coverage pattern)
-and the aligner is read from the BAM/CRAM header.  Each model set stores the range of
+the aligner is read from the BAM/CRAM header, and the sequencer model from the read names.  Each model set stores the range of
 these values over its training people (conditions.json).  A sample outside that range
 gets a flag on every call, and its PASS calls become LOW_CONF: the accuracy reported
 for the models has not been shown to hold for it.  See VALIDATION.md for which
@@ -14,6 +14,8 @@ genome windows, as for exomes and targeted panels) is refused.
 from __future__ import annotations
 
 import json
+import re
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -31,6 +33,17 @@ MIN_WGS_DEPTH = 1.0
 INSERT_TOL = 0.10          # fragment-size median may be 10% outside the training range
 GC_TOL = 0.05              # GC-rich/GC-average coverage ratio may be 0.05 outside the range
 MAPQ0_TOL = 1.5            # share of MAPQ-0 reads may be up to 1.5x the training range
+READ_LENGTH_TOL = 2        # bp outside the range (2x151 is the same chemistry as 2x150)
+
+# Illumina read names are <instrument>:<run>:<flowcell>:<lane>:<tile>:<x>:<y>.  The flowcell's
+# last characters name its type, which is the most reliable sign of the sequencer model; the
+# instrument ID's prefix is the fallback.  Reads renamed on archiving (e.g. SRR123.1) give 'unknown'.
+_FLOWCELL = [(r"D[MRS]X[XY2-9]$", "novaseq_6000"), (r"CC[XY][XY2-9]$", "hiseq_x"),
+             (r"BB[XY][XY2-9]$", "hiseq_3000_4000"), (r"(AC|AD|BC|AN|BD)X[XY2-9]$", "hiseq_2000_2500"),
+             (r"(BG|AF)X[XY2-9]$", "nextseq_500")]
+_INSTRUMENT = [(r"^LH\d", "novaseq_x"), (r"^(ST-)?E\d", "hiseq_x"), (r"^[KJ]\d", "hiseq_3000_4000"),
+               (r"^(D|SN|C)\d", "hiseq_2000_2500"), (r"^(NB|NS)\d", "nextseq_500"), (r"^VH\d", "nextseq_2000"),
+               (r"^M\d", "miseq"), (r"^(SNA|A)\d", "novaseq_6000")]
 
 
 def gc_ratio(curve: dict | None) -> float | None:
@@ -60,11 +73,46 @@ def aligner(path: str, fasta: str | None = None) -> str:
     return "unknown"
 
 
-def profile(nuis: dict, aligner_name: str) -> dict:
+def instrument_of(name: str) -> str | None:
+    """Sequencer model from one Illumina read name, or None."""
+    f = name.split(":")
+    if len(f) < 5:
+        return None
+    for pat, label in _FLOWCELL:
+        if re.search(pat, f[2]):
+            return label
+    for pat, label in _INSTRUMENT:
+        if re.match(pat, f[0]):
+            return label
+    return None
+
+
+def instrument(path: str, fasta: str | None = None, n: int = 2000) -> str:
+    """Sequencer model of most of the first n primary reads, or 'unknown'."""
+    counts: Counter = Counter()
+    seen = 0
+    try:
+        with pysam.AlignmentFile(path, "rc" if path.endswith(".cram") else "rb",
+                                 reference_filename=fasta, check_sq=False) as a:
+            for r in a.fetch(until_eof=True):
+                if r.is_secondary or r.is_supplementary:
+                    continue
+                counts[instrument_of(r.query_name)] += 1
+                seen += 1
+                if seen >= n:
+                    break
+    except (ValueError, OSError):
+        return "unknown"
+    label, k = max(((lab, c) for lab, c in counts.items() if lab), key=lambda x: x[1], default=(None, 0))
+    return label if label and k >= 0.5 * seen else "unknown"
+
+
+def profile(nuis: dict, aligner_name: str, instrument_name: str = "unknown") -> dict:
     """The values compared with the training range, for one sample."""
     return dict(depth=nuis.get("depth_median"), read_length=nuis.get("read_length_mode"),
                 insert_median=nuis.get("insert_median"), mapq0_frac=nuis.get("mapq0_frac_global"),
-                gc_ratio=gc_ratio(nuis.get("gc_depth_curve")), aligner=aligner_name)
+                gc_ratio=gc_ratio(nuis.get("gc_depth_curve")), aligner=aligner_name,
+                instrument=instrument_name)
 
 
 def summarize(profiles: list[dict], validated_min_depth: float | None = None) -> dict:
@@ -75,6 +123,7 @@ def summarize(profiles: list[dict], validated_min_depth: float | None = None) ->
         if v.size:
             out[k] = [float(v.min()), float(v.max())]
     out["aligners"] = sorted({p["aligner"] for p in profiles if p.get("aligner") not in (None, "unknown")})
+    out["instruments"] = sorted({p["instrument"] for p in profiles if p.get("instrument") not in (None, "unknown")})
     # lowest depth at which accuracy has been shown to hold; until a depth test says
     # otherwise, 10% below the lowest training depth
     out["validated_min_depth"] = validated_min_depth or (round(0.9 * out["depth"][0], 1) if "depth" in out else None)
@@ -99,7 +148,7 @@ def check(p: dict, sample_id: str, train: dict | None) -> list[str]:
     if p.get("depth") is not None and vmin and p["depth"] < vmin:
         flags.append(f"depth_below_validated:{p['depth']:.0f}x")
     rl = train.get("read_length")
-    if p.get("read_length") and rl and not rl[0] <= p["read_length"] <= rl[1]:
+    if p.get("read_length") and rl and not rl[0] - READ_LENGTH_TOL <= p["read_length"] <= rl[1] + READ_LENGTH_TOL:
         flags.append(f"read_length_untested:{p['read_length']}bp")
     ins = train.get("insert_median")
     if p.get("insert_median") and ins and not (1 - INSERT_TOL) * ins[0] <= p["insert_median"] <= (1 + INSERT_TOL) * ins[1]:
@@ -113,4 +162,7 @@ def check(p: dict, sample_id: str, train: dict | None) -> list[str]:
     al = train.get("aligners") or []
     if al and p.get("aligner") not in (None, "unknown") and p["aligner"] not in al:
         flags.append(f"aligner_untested:{p['aligner']}")
+    ins_ok = train.get("instruments") or []
+    if ins_ok and p.get("instrument") not in (None, "unknown") and p["instrument"] not in ins_ok:
+        flags.append(f"instrument_untested:{p['instrument']}")
     return flags

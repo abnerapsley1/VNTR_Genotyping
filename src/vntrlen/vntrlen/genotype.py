@@ -261,6 +261,7 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
             print(f"[{smp.sample_id}] reads aligned to {ref_info['summary']}. The models were trained on the "
                   "1000 Genomes GRCh38 analysis set; calls are LOW_CONF at best (see VALIDATION.md)")
         aligner = conditions.aligner(aln, str(fasta))
+        seq_model = conditions.instrument(aln, decode_ref or str(fasta))
         jobs = [(set_obj[name], bedmod.to_targets(set_obj[name].loci.filter(pl.col("locus_id").is_in(lids))), False)
                 for name, lids in by_set.items()]
         if new_bed is not None:
@@ -270,7 +271,7 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
             # motifs, so features match how the model was built
             feat = extract.extract_sample(smp.sample_id, aln, str(fasta), tg, paired, work, workers,
                                           decode_ref=decode_ref)
-            prof = conditions.profile(extract.sample_nuisance(smp.sample_id, aln, tg, work), aligner)
+            prof = conditions.profile(extract.sample_nuisance(smp.sample_id, aln, tg, work), aligner, seq_model)
             cflags = conditions.check(prof, smp.sample_id, conditions.load(ms.dir))
             sflags = ref_flags + cflags
             sample_info[smp.sample_id] = dict(profile=prof, flags=sflags, paired=paired, reference=ref_info)

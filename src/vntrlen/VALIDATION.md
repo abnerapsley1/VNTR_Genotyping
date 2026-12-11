@@ -12,7 +12,9 @@ models never saw. "Units" are repeat units; "combined length" is both alleles ad
 |---|---|---|
 | 1000 Genomes-style data: Illumina NovaSeq, PCR-free, 2x150 bp, BWA-MEM to GRCh38, 29-62x | **Tested** (Test 0) | Mean error 0.83 units over 60,504 repeats; 90% intervals contain the truth 95% of the time (91% for the research model); about half the error of danbing-tk |
 | Lower read depth (5-20x) | **Tested** (Test 1) | Usable down to 15x: mean error 0.99 units at 20x, 1.08 at 15x; 90% intervals contain the truth 93-94% overall, 88-91% at variable repeats. Below 15x calls are flagged `depth_below_validated` and lose PASS |
-| Other platforms / library preps (PCR-plus, MGI, Element, Ultima, 2x250) | Planned (Test 2) | None yet |
+| NovaSeq 6000 PCR-free from another lab | **Tested** (Test 2) | Mean error 1.0-1.1 units; 90% intervals contain the truth 92-93% |
+| PCR-plus libraries; HiSeq X | Tested (Test 2), flagged | PCR-plus: error +20%, intervals 91%. HiSeq X: error +30-58%, estimates run long at variable repeats, intervals 88-93% overall but 69-80% at variable repeats |
+| Other platforms (MGI, Element, Ultima, 2x250, NovaSeq X) | Planned (Test 2, remaining) | None yet |
 | Other aligners (DRAGEN, minimap2, ...) and FASTQ input | Planned (Test 3) | None yet |
 | PCR-amplified libraries, GC correction | Planned (Test 4) | None yet |
 | Repeats outside the catalogue (new-repeat model) | Tested on held-out repeats (research) + package parity | Mean error 2.5 units; never PASS; intervals too narrow at highly variable repeats |
@@ -30,11 +32,12 @@ Until a condition is tested, results outside the first row should be treated as 
 Each model set stores the sequencing conditions of the people it learned from
 (`conditions.json`; for the shipped models, 238 people: depth 29.6-56x, 150 bp reads,
 fragment-size median 395-463 bp, 2.6-3.7% of reads with mapping quality 0, GC-rich/GC-average
-coverage ratio 1.05-1.34, all aligned with BWA-MEM). Before genotyping, vntrlen measures the same
-values for each sample and reads the aligner from the BAM/CRAM header. A sample outside the range
+coverage ratio 1.05-1.34, all NovaSeq 6000 aligned with BWA-MEM). Before genotyping, vntrlen
+measures the same values for each sample, reads the aligner from the BAM/CRAM header and the
+sequencer model from the read names. A sample outside the range
 gets a flag on every call (`depth_below_validated`, `read_length_untested`,
 `fragment_size_untested`, `mapping_quality_profile_untested`, `gc_coverage_untested`,
-`aligner_untested`), and its PASS calls become LOW_CONF. The flags and measured values are also
+`aligner_untested`, `instrument_untested`), and its PASS calls become LOW_CONF. The flags and measured values are also
 written to `run_info.json`. Samples with median depth below 1x over random genome windows
 (exomes, targeted panels) are refused.
 
@@ -154,6 +157,68 @@ repeat-variability group. `validated_min_depth` in the shipped `conditions.json`
 The thinning test cannot show effects of low depth that thinning does not reproduce (e.g.
 libraries made from less DNA, which have more PCR duplicates); Test 4 covers PCR libraries.
 
+## Test 2 — same person, different sequencing (first part: NovaSeq/HiSeq X x PCR-free/PCR-plus)
+
+**Question.** Does accuracy hold for data from other instruments and library preps, and does
+vntrlen flag the data where it does not?
+
+**Why.** All training data is NovaSeq 6000, PCR-free, from one lab (NYGC). Many cohorts used
+HiSeq X and/or PCR-amplified libraries.
+
+**Setup (2026-12-11).** Two people never used in training, HG002 and HG005, each with four 30x
+datasets from one lab (Google, GRCh38 analysis set, BWA-MEM) in a 2x2 design: NovaSeq 6000 or
+HiSeq X, PCR-free or PCR-plus. NovaSeq PCR-free (A0, C0) is the baseline; each other dataset
+changes the PCR step, the instrument, or both. Truth: long-read genotypes (HPRC assemblies).
+Scored as in Test 1, plus how far each person's calls move from their baseline calls.
+Code: `validation/run_platform.py`, `validation/score_platform.py`; scores in
+`validation/work/platform/scores.tsv`.
+
+**Results.** About 57,700 repeats with truth per person.
+
+| | Data | Mean error (units) | Within 1 unit | 90% interval contains truth | Shift from baseline (units) | Flags (shipped models) |
+|---|---|---|---|---|---|---|
+| A0 | HG002 NovaSeq, PCR-free (baseline) | 1.00 | 85% | 92% | | none |
+| A1 | HG002 NovaSeq, PCR-plus | 1.23 | 83% | 91% | -0.06 | fragment size |
+| A2 | HG002 HiSeq X, PCR-free | 1.58 | 80% | 88% | +0.94 | fragment size, instrument |
+| A3 | HG002 HiSeq X, PCR-plus | 1.43 | 86% | 93% | +0.33 | instrument |
+| C0 | HG005 NovaSeq, PCR-free (baseline) | 1.08 | 86% | 93% | | none |
+| C1 | HG005 NovaSeq, PCR-plus | 1.26 | 84% | 91% | -0.26 | fragment size |
+| C2 | HG005 HiSeq X, PCR-free | 1.40 | 81% | 89% | +0.64 | fragment size, instrument |
+| C3 | HG005 HiSeq X, PCR-plus | 1.52 | 84% | 92% | +0.30 | instrument |
+
+At the most variable repeats (spread of 20 or more units among people), 90% intervals contain
+the truth 88-90% of the time at baseline, 83-84% with PCR-plus, and 69-80% on HiSeq X.
+
+Reading:
+- **Baseline.** On data like the training data but from another lab, the error is 1.00 and
+  1.08 units. That is at the top of the range seen for the 52 test people (0.71-1.01, mean
+  0.83). Intervals still hold (92-93%).
+- **PCR-plus** (NovaSeq) adds about 20% error. Calls are not shifted on average, and intervals
+  hold overall (91%) but are too narrow at variable repeats.
+- **HiSeq X** adds 30-58% error, almost all of it at variable repeats, where estimates come out
+  longer than the truth (shift +0.3 to +0.9 units on average). Intervals there drop to 69-80%.
+  Stable repeats are as accurate as at baseline.
+- Compared with the baseline, each other dataset moves a person's calls by more than 0.5 units
+  at 25-32% of repeats. Most of this is at variable repeats; we have no same-library replicate to
+  show how much is ordinary run-to-run noise.
+
+**Flags.** Before this test, vntrlen read the training conditions as 2x150 reads exactly and
+had no instrument check, so it flagged the baselines (2x151 reads) and left HiSeq X PCR-plus
+unflagged (its fragment size and GC profile fall inside the training range). Changed
+2026-12-11: read length may differ by 2 bp, and the sequencer model is now read from the read
+names (Illumina flowcell type, e.g. `...DSXX` NovaSeq 6000, `...CCXX` HiSeq X; all 87 local
+training CRAMs are NovaSeq 6000). Samples from another sequencer get
+`instrument_untested:MODEL`; reads renamed on archiving (e.g. `SRR...`) give no flag. The table
+shows the flags of the shipped models with these changes: every dataset less accurate than its
+baseline is flagged, and the baselines are not. (These runs used model files without
+`conditions.json`, so their own output carries no condition flags; the scorer recomputes them
+from each run's measured profile.)
+
+**Claim.** NovaSeq 6000 PCR-free data from another lab: accuracy close to Test 0 (error
+1.0-1.1 units, intervals 92-93%). NovaSeq PCR-plus: usable (error +20%), flagged. HiSeq X: usable
+for stable repeats, but at variable repeats estimates run long and intervals are too narrow;
+flagged. Remaining Test 2 datasets (Ultima, Element, MGI, 2x250, NovaSeq X) are below.
+
 ---
 
 ## Feature checks (input handling)
@@ -266,7 +331,7 @@ at 10x), so the scores above change by a negligible amount; later scoring uses t
 
 ## Planned tests
 
-- **Test 2 — same person, different sequencing.** HG002 and HG005 (long-read truth, never
+- **Test 2 — same person, different sequencing (remaining datasets D-H; A-C done, above).** HG002 and HG005 (long-read truth, never
   used in training) and test person HG00514, with public data from other platforms and library
   preps. Data located 2026-12-10; most are indexed BAM/CRAM on public servers, so only the reads
   near the catalogue repeats (about 5% of each file) need downloading. Shortlist, chosen so that

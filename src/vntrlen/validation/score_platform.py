@@ -10,6 +10,9 @@ training conditions):
   diff_mean_abs     mean |estimate - baseline estimate|
   same_within_0_5   share of repeats whose estimates differ by <= 0.5 unit
   flags             sample-level condition flags vntrlen raised (from run_info.json)
+  flags_shipped     the condition flags the shipped bundle's conditions.json gives the measured
+                    sample profile (the validation home may hold model files installed before
+                    conditions.json existed, in which case `flags` lacks them)
 
     python src/vntrlen/validation/score_platform.py platform        # work/platform/<id>.tsv
     python src/vntrlen/validation/score_platform.py realign         # work/realign/realigned/<sample>.tsv
@@ -26,11 +29,15 @@ import polars as pl
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent))
 import score  # noqa: E402
+from vntrlen import conditions  # noqa: E402
 from run_platform import DATASETS  # noqa: E402
 
 GT = HERE.parents[1] / "VNTR_AbsoluteGenotyping" / "work" / "ground_truth" / "gt_long.parquet"
 BASELINE = {"HG002": "A0", "HG005": "C0"}
+REF = HERE.parents[2] / "data" / "Benchmark" / "ref" / "GRCh38_full_analysis_set_plus_decoy_hla.fa"
+SHIPPED_CONDITIONS = HERE.parents[2] / "data" / "vntrlen_bundle" / "52ec291b8f70" / "shipped_GRCh38_v1"
 
 
 def truth(people: set[str]) -> pl.DataFrame:
@@ -77,14 +84,21 @@ def main() -> None:
     _, loci = score.truth_and_loci()
     rows = []
     for k, d in data.items():
-        flags = ""
+        flags = shipped = ""
         info = (folder / f"{k}.run_info.json") if a.test == "platform" else None
         if info and info.exists():
             sc = json.loads(info.read_text()).get("sample_conditions", {})
             flags = ",".join(f for v in sc.values() for f in v.get("flags", [])) or "."
+            train = conditions.load(SHIPPED_CONDITIONS)
+            reads = folder / "reads" / f"{k}.cram"
+            for v in sc.values():          # runs made before the sequencer check: read it from the kept reads
+                if "instrument" not in v.get("profile", {}) and reads.exists():
+                    v["profile"]["instrument"] = conditions.instrument(str(reads), str(REF))
+            shipped = ",".join(f for sid, v in sc.items()
+                               for f in conditions.check(v.get("profile", {}), sid, train)) or "."
         dd = d.join(tr, on=["sample_id", "locus_id"]).filter(pl.col("est_units").is_finite()).join(
             loci, on="locus_id", how="left")
-        extra = dict(dataset=k, what=what[k], flags=flags)
+        extra = dict(dataset=k, what=what[k], flags=flags, flags_shipped=shipped)
         b = base_of.get(k)
         if b and b in data and b != k:
             j = d.join(data[b], on=["sample_id", "locus_id"], suffix="_b").filter(

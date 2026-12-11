@@ -95,7 +95,7 @@ Also: `genotypes_matrix.tsv` (repeats x samples), `skipped_repeats.tsv` (with re
 - `PASS`: catalogued repeat, interval no wider than the estimate, sample within the tested conditions.
 - `LOW_CONF`: any of: wide interval; signal outside the range the repeat's model has seen; a
   repeat outside the catalogue (`new_repeat_model`); or a sample whose depth, read length,
-  fragment size, GC coverage or aligner differs from the training data (flags such as
+  fragment size, GC coverage, aligner or sequencer model differs from the training data (flags such as
   `depth_below_validated:10x`, `aligner_untested:dragen`).
 - `NA`: no estimate (e.g. no reads).
 
@@ -109,8 +109,8 @@ Also: `genotypes_matrix.tsv` (repeats x samples), `skipped_repeats.tsv` (with re
 - On chrX and chrY the "both alleles" length assumes two copies; calls for males there should be
   treated with care.
 - Depth below 15x is flagged (at 10x the intervals hold 92% overall but only 86-89% at repeats
-  whose length varies between people). Other platforms, PCR-amplified libraries and other
-  aligners are being tested ([VALIDATION.md](VALIDATION.md)); until then such samples are flagged.
+  whose length varies between people). PCR-plus libraries (error +20%) and HiSeq X data (error +30-58%, intervals too
+  narrow at variable repeats) are flagged (Test 2). Other platforms and aligners are being tested ([VALIDATION.md](VALIDATION.md)); until then such samples are flagged.
 
 ## Build models for your own repeats
 
