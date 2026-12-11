@@ -1,0 +1,109 @@
+"""Score Test 2 (same person, different sequencing) and the --realign check.
+
+Truth: vamos combined length (both haplotypes called) from the long-read assemblies, for any
+person in gt_long (HG002, HG005, HG00514 and the test people), the same definition as score.py.
+
+For each dataset: accuracy against truth (score.metrics), overall and by repeat variability,
+and agreement with the person's baseline dataset (same person, NovaSeq PCR-free, the
+training conditions):
+  shift_mean        mean (estimate - baseline estimate), units: a systematic shift
+  diff_mean_abs     mean |estimate - baseline estimate|
+  same_within_0_5   share of repeats whose estimates differ by <= 0.5 unit
+  flags             sample-level condition flags vntrlen raised (from run_info.json)
+
+    python src/vntrlen/validation/score_platform.py platform        # work/platform/<id>.tsv
+    python src/vntrlen/validation/score_platform.py realign         # work/realign/realigned/<sample>.tsv
+-> scores.tsv in that folder (+ printed table)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import polars as pl
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import score  # noqa: E402
+from run_platform import DATASETS  # noqa: E402
+
+GT = HERE.parents[1] / "VNTR_AbsoluteGenotyping" / "work" / "ground_truth" / "gt_long.parquet"
+BASELINE = {"HG002": "A0", "HG005": "C0"}
+
+
+def truth(people: set[str]) -> pl.DataFrame:
+    g = pl.scan_parquet(GT).filter(pl.col("n_haps_called") == 2).with_columns(
+        sample_id=pl.col("vamos_sample").str.split("__").list.get(1).str.replace(r"_(mat|pat|h1|h2)$", ""))
+    return (g.filter(pl.col("sample_id").is_in(list(people)))
+            .select("sample_id", "locus_id", truth=pl.col("combined_units").cast(pl.Float64)).collect()
+            .unique(["sample_id", "locus_id"]))
+
+
+def calls(path: Path) -> pl.DataFrame:
+    d = pl.read_csv(path, separator="\t", columns=["sample_id", "locus_id", "est_units", "ci90_lo_units",
+                                                   "ci90_hi_units", "tier"],
+                    schema_overrides={"sample_id": pl.Utf8, "tier": pl.Utf8}, null_values=[""])
+    return d.with_columns([pl.when(pl.col("tier") == "NA").then(None).otherwise(pl.col(c)).cast(pl.Float64)
+                           .alias(c) for c in ("est_units", "ci90_lo_units", "ci90_hi_units")])
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("test", choices=["platform", "realign"])
+    a = ap.parse_args()
+    if a.test == "platform":
+        folder = score.WORK / "platform"
+        files = {p.stem: p for p in sorted(folder.glob("*.tsv")) if p.stem in DATASETS}
+        what = {k: DATASETS[k][1] for k in files}
+        base_of = {k: BASELINE.get(DATASETS[k][0]) for k in files}
+    else:
+        folder = score.WORK / "realign"
+        files = {f"{p.stem}_realigned": p for p in sorted((folder / "realigned").glob("*.tsv"))}
+        what = {k: "realigned by vntrlen" for k in files}
+        base_of = {k: None for k in files}
+    data = {k: calls(p) for k, p in files.items()}
+    if a.test == "realign":   # baseline: the shipped test scoring of the original alignment
+        ref, _ = score.truth_and_loci()
+        for k in list(files):
+            sid = k.removesuffix("_realigned")
+            data[f"{sid}_original"] = ref.filter(pl.col("sample_id") == sid).select(
+                "sample_id", "locus_id", "est_units", "ci90_lo_units", "ci90_hi_units", "tier")
+            what[f"{sid}_original"] = "original 1000 Genomes alignment (shipped test scoring)"
+            base_of[k], base_of[f"{sid}_original"] = f"{sid}_original", None
+    people = {s for d in data.values() for s in d["sample_id"].unique().to_list()}
+    tr = truth(people)
+    _, loci = score.truth_and_loci()
+    rows = []
+    for k, d in data.items():
+        flags = ""
+        info = (folder / f"{k}.run_info.json") if a.test == "platform" else None
+        if info and info.exists():
+            sc = json.loads(info.read_text()).get("sample_conditions", {})
+            flags = ",".join(f for v in sc.values() for f in v.get("flags", [])) or "."
+        dd = d.join(tr, on=["sample_id", "locus_id"]).filter(pl.col("est_units").is_finite()).join(
+            loci, on="locus_id", how="left")
+        extra = dict(dataset=k, what=what[k], flags=flags)
+        b = base_of.get(k)
+        if b and b in data and b != k:
+            j = d.join(data[b], on=["sample_id", "locus_id"], suffix="_b").filter(
+                pl.col("est_units").is_finite() & pl.col("est_units_b").is_finite())
+            diff = j["est_units"] - j["est_units_b"]
+            extra.update(shift_mean=diff.mean(), diff_mean_abs=diff.abs().mean(),
+                         same_within_0_5=(diff.abs() <= 0.5).mean())
+        for g in ["all"] + score.LABELS:
+            sub = dd if g == "all" else dd.filter(pl.col("spread") == g)
+            if sub.height:
+                rows.append(dict(extra, spread=g, **score.metrics(sub)) if g == "all"
+                            else dict(dataset=k, what=what[k], spread=g, **score.metrics(sub)))
+    out = pl.DataFrame(rows, infer_schema_length=None)
+    out.write_csv(folder / "scores.tsv", separator="\t", float_precision=4)
+    pl.Config.set_tbl_rows(200)
+    pl.Config.set_tbl_width_chars(250)
+    pl.Config.set_fmt_str_lengths(40)
+    print(out.filter(pl.col("spread") == "all").drop("spread", "n_people").with_columns(pl.col(pl.Float64).round(3)))
+
+
+if __name__ == "__main__":
+    main()

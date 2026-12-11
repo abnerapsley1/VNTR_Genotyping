@@ -52,7 +52,7 @@ def _bwa_to_cram(sample_id: str, reads: str, source_cmd: str, fasta, out: Path, 
     cmd = (f"{source_cmd + ' | ' if source_cmd else ''}"
            f"{bwa} mem -t {threads} -K 100000000 -Y {bwa_opts}-R '{rg}' {fasta} {reads} | "
            f"{samtools} fixmate -m -u -@ {threads} - - | "
-           f"{samtools} sort -u -@ {threads} -T {tmp} - | "
+           f"{samtools} sort -l 1 -m 2G -@ {threads} -T {tmp} - | "   # compressed temp files
            f"{samtools} markdup -@ {threads} --reference {fasta} -O cram - {out}.part")
     subprocess.run(["bash", "-o", "pipefail", "-c", cmd], check=True)
     Path(f"{out}.part").rename(out)
@@ -78,7 +78,8 @@ def realign_sample(sample, fasta: str | Path, workdir: Path, threads: int = 8, p
     ref = f"--reference {source_reference} " if source_reference else ""
     # 0x900: drop secondary/supplementary records so each read is given to BWA once
     if paired:
-        source = (f"{samtools} collate -u -O -@ {threads} {ref}{src} {out}.collate | "
+        # -f: mates are paired in memory as they come (little temporary disk); primary records only
+        source = (f"{samtools} collate -f -r 2000000 -u -O -@ {threads} {ref}{src} {out}.collate | "
                   f"{samtools} fastq -@ {threads} -F 0x900 -0 /dev/null -s /dev/null -")
         opts = "-p "        # interleaved pairs
     else:
