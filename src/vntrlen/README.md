@@ -50,7 +50,12 @@ with `--workers 30`.
 | **Repeats** | no | BED of the repeats you want (`--bed`); default: all catalogued VNTRs |
 | **Coordinates** | no | genome build of your BED and of the output (`--coords GRCh38`, `hg19` or `CHM13`); default GRCh38 |
 
-- **Reads** must be short-read, whole-genome data aligned to GRCh38. Data aligned to another
+- **Reads** must be short-read, whole-genome data aligned to GRCh38. Any version of GRCh38 is
+  accepted, with chromosomes named `chr1` or `1`. vntrlen reads the file header to see which version
+  it is. If it is not the 1000 Genomes analysis set the models were trained on (for example a
+  version without ALT contigs, or with regions masked differently), the calls are flagged
+  `reference_version_untested` until that is tested. A CRAM made with a version whose sequence
+  differs also needs that FASTA (`--cram-reference`); vntrlen says when. Data aligned to another
   build (CHM13, hg19) is refused before anything runs; realign it or give the FASTQ files.
 - **Repeats**: only `chrom`, `start`, `end` are required. Each repeat is matched to a catalogued
   VNTR when they overlap by at least half and have a similar motif length (within 10%, if you give one), so
@@ -93,6 +98,7 @@ Also: `genotypes_matrix.tsv` (repeats x samples), `skipped_repeats.tsv` (with re
 
 - Combined length only; the two alleles are not reported separately.
 - Reads must be aligned to GRCh38 (output coordinates can be hg19 or CHM13, see `--coords`).
+  Versions of GRCh38 other than the 1000 Genomes analysis set are accepted but flagged.
   Short reads only. Exome and targeted panels are refused.
 - On chrX and chrY the "both alleles" length assumes two copies; calls for males there should be
   treated with care.

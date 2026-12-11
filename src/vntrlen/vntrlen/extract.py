@@ -18,6 +18,7 @@ from pathlib import Path
 import polars as pl
 import pysam
 
+from . import contigs
 from .features.nuisance import estimate_sample_nuisance
 from .features.schema import FEATURE_COLUMNS, STRING_COLUMNS, empty_row, row_from_signals
 from .features.signals import extract_locus_signals
@@ -80,25 +81,18 @@ def _open(path: str, fasta: str):
     return _Downsampled(aln, *ds) if ds else aln
 
 
-def _resolve(aln, chrom: str) -> str | None:
-    refs = set(aln.references)
-    for c in (chrom, chrom[3:] if chrom.startswith("chr") else f"chr{chrom}"):
-        if c in refs:
-            return c
-    return None
-
-
-def _winit(path, fasta, nuis):
-    global _ALN, _FASTA, _NUIS
-    _ALN = _open(path, fasta)
-    _FASTA = pysam.FastaFile(str(fasta))
+def _winit(path, fasta, nuis, decode_ref=None):
+    global _ALN, _NAMES, _FASTA, _NUIS
+    _ALN = _open(path, decode_ref or fasta)
+    _NAMES = contigs.ContigNames(_ALN.references)   # the alignment's spelling ('1' or 'chr1')
+    _FASTA = contigs.NamedFasta(fasta)
     _NUIS = nuis
 
 
 def _work(chunk):
     rows = []
     for lc in chunk:
-        c = _resolve(_ALN, lc["chrom"])
+        c = _NAMES.get(lc["chrom"])
         if c is None:
             rows.append(empty_row(_NUIS["sample_id"], lc["locus_id"], f"contig_absent:{lc['chrom']}"))
             continue
@@ -127,7 +121,7 @@ def sample_nuisance(sample_id: str, alignment: str, targets: list[dict], workdir
 
 
 def extract_sample(sample_id: str, alignment: str, fasta: str, targets: list[dict],
-                   paired: bool, workdir: Path, workers: int = 8) -> pl.DataFrame:
+                   paired: bool, workdir: Path, workers: int = 8, decode_ref: str | None = None) -> pl.DataFrame:
     """Return one row per target repeat with the model's read-level features,
     plus nuis_* sample-profile columns.  Cached in workdir by input identity."""
     workdir.mkdir(parents=True, exist_ok=True)
@@ -136,8 +130,8 @@ def extract_sample(sample_id: str, alignment: str, fasta: str, targets: list[dic
     if out.exists():
         return pl.read_parquet(out)
     t0 = time.time()
-    with _open(alignment, fasta) as aln:
-        nuis = estimate_sample_nuisance(aln, sample_id, fasta=pysam.FastaFile(str(fasta)))
+    with _open(alignment, decode_ref or fasta) as aln:
+        nuis = estimate_sample_nuisance(aln, sample_id, fasta=contigs.NamedFasta(fasta))
     nuis["sample_id"] = sample_id
     if not paired:
         for k in PAIR_NUISANCE:
@@ -145,7 +139,7 @@ def extract_sample(sample_id: str, alignment: str, fasta: str, targets: list[dic
     k = max(1, math.ceil(len(targets) / (workers * 8)))
     chunks = [targets[i:i + k] for i in range(0, len(targets), k)]
     rows = []
-    with ProcessPoolExecutor(workers, initializer=_winit, initargs=(alignment, fasta, nuis)) as ex:
+    with ProcessPoolExecutor(workers, initializer=_winit, initargs=(alignment, fasta, nuis, decode_ref)) as ex:
         for part in ex.map(_work, chunks):
             rows.extend(part)
     df = pl.DataFrame(rows, schema={c: (pl.Utf8 if c in STRING_COLUMNS else pl.Float64)

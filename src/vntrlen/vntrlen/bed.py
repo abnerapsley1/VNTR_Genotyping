@@ -18,6 +18,8 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 
+from . import contigs
+
 SCHEMA = {"chrom": pl.Utf8, "start": pl.Int64, "end": pl.Int64, "period": pl.Int64,
           "motifs": pl.Utf8, "name": pl.Utf8}
 MAX_INFER_PERIOD = 1000
@@ -32,7 +34,7 @@ def _missing(v: str | None) -> bool:
 
 
 def read_bed(path: str | Path) -> pl.DataFrame:
-    rows = []
+    rows, ids = [], []
     with open(path) as fh:
         for n, line in enumerate(fh, 1):
             if not line.strip() or line.startswith(("#", "track", "browser")):
@@ -58,9 +60,11 @@ def read_bed(path: str | Path) -> pl.DataFrame:
                 period = len(motifs.split(",")[0])
             name = f[5] if len(f) > 5 and not _missing(f[5]) else None
             rows.append((chrom, s, e, period, motifs, name))
+            ids.append(locus_id(chrom, s, e))   # the user's spelling ('1' or 'chr1')
     df = pl.DataFrame(rows, schema=SCHEMA, orient="row")
-    df = df.with_columns(locus_id=(pl.col("chrom") + ":" + (pl.col("start") + 1).cast(pl.Utf8)
-                                   + "-" + pl.col("end").cast(pl.Utf8)))
+    # chromosomes are spelled 'chr1' internally (the models' reference); IDs keep the user's spelling
+    df = df.with_columns(chrom=pl.col("chrom").map_elements(contigs.canonical, return_dtype=pl.Utf8),
+                         locus_id=pl.Series(ids, dtype=pl.Utf8))
     dup = df.filter(pl.col("locus_id").is_duplicated())
     if dup.height:
         raise ValueError(f"{path}: duplicate repeats, e.g. {dup['locus_id'][0]}")
@@ -97,8 +101,7 @@ def fill_motifs(bed: pl.DataFrame, fasta) -> pl.DataFrame:
     """Infer period and consensus motif from the reference where the BED gives none.
     Adds `motif_source` ('bed' or 'inferred') and `ref_n_frac` (share of N in the reference
     over the repeat: an assembly gap cannot be genotyped).  `fasta`: path or pysam.FastaFile."""
-    import pysam
-    fa = pysam.FastaFile(str(fasta)) if not isinstance(fasta, pysam.FastaFile) else fasta
+    fa = contigs.NamedFasta(fasta) if isinstance(fasta, (str, Path)) else fasta
     periods, motifs, source, nfrac = [], [], [], []
     for r in bed.iter_rows(named=True):
         try:

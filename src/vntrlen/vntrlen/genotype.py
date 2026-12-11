@@ -152,7 +152,8 @@ def _to_output_coords(bed: pl.DataFrame, bed_given: bool, coords: str
 
 
 def run(reference: str | None, bed_path: str | None, samples: list, out: Path, model_set: str | None = None,
-        workers: int = 8, threads: int = 8, new_repeats: bool = True, coords: str = "GRCh38") -> pl.DataFrame:
+        workers: int = 8, threads: int = 8, new_repeats: bool = True, coords: str = "GRCh38",
+        cram_reference: str | None = None) -> pl.DataFrame:
     out.mkdir(parents=True, exist_ok=True)
     coords = liftover.canonical_build(coords)
     installed = store.all_sets()
@@ -230,11 +231,17 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
     for i, smp in enumerate(samples, 1):
         print(f"[{smp.sample_id}] sample {i} of {len(samples)}: reading reads at {bed.height - skipped.height:,} "
               f"repeats (a 30x genome takes about 5-10 minutes with 30 workers) ...", flush=True)
-        paired = checks.check_short_reads(smp, fasta)
+        if smp.alignment:   # before reading any reads: a CRAM may need its own reference to decode
+            checks.check_alignment_reference(smp.alignment, fasta, cram_reference)
+        paired = checks.check_short_reads(smp, fasta, cram_reference)
         aln = smp.alignment
         if smp.needs_alignment:
             aln = align.align_sample(smp, fasta, paths.cache_dir() / "alignments", threads)
-        checks.check_alignment_reference(aln, fasta)
+        ref_info = checks.check_alignment_reference(aln, fasta, cram_reference)
+        ref_flags = [] if ref_info["same_as_models"] else ["reference_version_untested"]
+        if ref_flags:
+            print(f"[{smp.sample_id}] reads aligned to {ref_info['summary']}. The models were trained on the "
+                  "1000 Genomes GRCh38 analysis set; calls are LOW_CONF at best (see VALIDATION.md)")
         aligner = conditions.aligner(aln, str(fasta))
         jobs = [(set_obj[name], bedmod.to_targets(set_obj[name].loci.filter(pl.col("locus_id").is_in(lids))), False)
                 for name, lids in by_set.items()]
@@ -243,13 +250,15 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
         for ms, tg, is_new in jobs:
             # catalogue repeats are extracted at the catalogue coordinates with the model set's own
             # motifs, so features match how the model was built
-            feat = extract.extract_sample(smp.sample_id, aln, str(fasta), tg, paired, work, workers)
+            feat = extract.extract_sample(smp.sample_id, aln, str(fasta), tg, paired, work, workers,
+                                          decode_ref=cram_reference)
             prof = conditions.profile(extract.sample_nuisance(smp.sample_id, aln, tg, work), aligner)
-            sflags = conditions.check(prof, smp.sample_id, conditions.load(ms.dir))
-            sample_info[smp.sample_id] = dict(profile=prof, flags=sflags, paired=paired)
-            if sflags and not is_new:
+            cflags = conditions.check(prof, smp.sample_id, conditions.load(ms.dir))
+            sflags = ref_flags + cflags
+            sample_info[smp.sample_id] = dict(profile=prof, flags=sflags, paired=paired, reference=ref_info)
+            if cflags and not is_new:
                 print(f"[{smp.sample_id}] outside the conditions model set '{ms.name}' was trained on: "
-                      f"{', '.join(sflags)}; its calls are LOW_CONF at best (see VALIDATION.md)")
+                      f"{', '.join(cflags)}; its calls are LOW_CONF at best (see VALIDATION.md)")
             if is_new:
                 new_results.append(predict_new_rows(feat, new_bed, new_cov, new_model, ms, not paired, sflags))
             else:

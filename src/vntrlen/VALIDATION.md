@@ -17,7 +17,8 @@ models never saw. "Units" are repeat units; "combined length" is both alleles ad
 | PCR-amplified libraries, GC correction | Planned (Test 4) | None yet |
 | Repeats outside the catalogue (new-repeat model) | Tested on held-out repeats (research) + package parity | Mean error 2.5 units; never PASS; intervals too narrow at highly variable repeats |
 | Single-end reads | Not tested | Calls are flagged `single_end_unvalidated` |
-| Reads aligned to other GRCh38 versions (no-alt, GIAB v3, with patches/alts) | Accepted, not yet tested (Test 2 E, F) | None yet; not yet flagged |
+| Reads aligned to other GRCh38 versions (no-alt, GIAB v3, with patches/alts) | Accepted and flagged, not yet tested (Test 2 E, F) | None yet; calls flagged `reference_version_untested` |
+| Chromosomes named `1` instead of `chr1` (same GRCh38 sequence) | Checked (feature check) | Calls identical to the `chr1` file |
 | Reads aligned to other builds (CHM13, hg19) | Not supported | Refused; realign to GRCh38 |
 | BED and output in hg19 or CHM13 coordinates (`--coords`) | Checked (feature check) | 99% of catalogue repeats convert; calls identical to GRCh38 runs |
 | Exome / targeted panels | Not supported | Out of scope |

@@ -51,6 +51,9 @@ def main(argv: list[str] | None = None) -> None:
     g.add_argument("--coords", default="GRCh38",
                    help="genome build of the BED and of the output coordinates: GRCh38 (default), hg19/GRCh37 "
                         "or CHM13. Reads must still be aligned to GRCh38; only coordinates are converted")
+    g.add_argument("--cram-reference",
+                   help="FASTA the CRAMs were made with, only needed when it is a GRCh38 version whose "
+                        "sequence differs from the models' reference (vntrlen says so)")
 
     b = sub.add_parser("build", help="build models for your own repeats from samples with ground truth")
     _common(b, bed_required=True)
@@ -75,7 +78,8 @@ def main(argv: list[str] | None = None) -> None:
         if args.cmd == "genotype":
             from . import genotype
             genotype.run(args.reference, args.bed, _samples(args), args.out, args.model_set,
-                         args.workers, args.threads, new_repeats=not args.no_new_repeats, coords=args.coords)
+                         args.workers, args.threads, new_repeats=not args.no_new_repeats, coords=args.coords,
+                         cram_reference=args.cram_reference)
         elif args.cmd == "build":
             from . import build
             build.run(args.reference, args.bed, _samples(args), args.truth, args.out, args.name,

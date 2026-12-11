@@ -42,16 +42,19 @@ def estimate_sample_nuisance(aln, sample_id: str, n_windows: int = 3000,
     n_mapq0 = 0
     gc_pairs: list[tuple[float, float]] = []   # (gc, depth) per window, if fasta
 
+    windows = []
     for _ in range(n_windows):
         pick = rng.uniform(0, total)
         acc = 0
-        chrom, L = contigs[-1]
-        for name, length in contigs:
+        k, (chrom, L) = len(contigs) - 1, contigs[-1]
+        for i, (name, length) in enumerate(contigs):
             if acc + length >= pick:
-                chrom, L = name, length
+                k, chrom, L = i, name, length
                 break
             acc += length
-        start = rng.randint(0, max(1, L - window_bp - 1))
+        windows.append((k, rng.randint(0, max(1, L - window_bp - 1)), chrom))
+    # visit in genome order: a CRAM reloads a chromosome's reference each time the chromosome changes
+    for _, start, chrom in sorted(windows):
         end = start + window_bp
 
         cov = np.zeros(window_bp + 1, dtype=np.int32)
