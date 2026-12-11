@@ -153,13 +153,16 @@ def _to_output_coords(bed: pl.DataFrame, bed_given: bool, coords: str
 
 def run(reference: str | None, bed_path: str | None, samples: list, out: Path, model_set: str | None = None,
         workers: int = 8, threads: int = 8, new_repeats: bool = True, coords: str = "GRCh38",
-        cram_reference: str | None = None) -> pl.DataFrame:
+        cram_reference: str | None = None, realign: bool = False) -> pl.DataFrame:
     out.mkdir(parents=True, exist_ok=True)
     coords = liftover.canonical_build(coords)
     installed = store.all_sets()
     if not installed:
         raise SystemExit("no models installed. For the shipped GRCh38 models run: vntrlen models install")
-    checks.require_build(samples, {s.genome_build for s in installed})   # before any download
+    supported = {s.genome_build for s in installed}
+    src_build = {s.sample_id: checks.alignment_build(s.alignment) for s in samples if s.alignment}
+    if not realign:
+        checks.require_build(samples, supported)   # before any download
     fasta = download.resolve_reference(reference)
     fp = checks.reference_fingerprint(fasta)
     sets = store.all_sets(fp)
@@ -231,14 +234,22 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
     for i, smp in enumerate(samples, 1):
         print(f"[{smp.sample_id}] sample {i} of {len(samples)}: reading reads at {bed.height - skipped.height:,} "
               f"repeats (a 30x genome takes about 5-10 minutes with 30 workers) ...", flush=True)
-        if smp.alignment:   # before reading any reads: a CRAM may need its own reference to decode
+        other_build = src_build.get(smp.sample_id) not in (None, "unknown", *supported)
+        if smp.alignment and not other_build:   # before reading: a CRAM may need its own reference
             checks.check_alignment_reference(smp.alignment, fasta, cram_reference)
         paired = checks.check_short_reads(smp, fasta, cram_reference)
-        aln = smp.alignment
+        aln, decode_ref = smp.alignment, cram_reference
         if smp.needs_alignment:
-            aln = align.align_sample(smp, fasta, paths.cache_dir() / "alignments", threads)
-        ref_info = checks.check_alignment_reference(aln, fasta, cram_reference)
+            aln, decode_ref = align.align_sample(smp, fasta, paths.cache_dir() / "alignments", threads), None
+        elif other_build:      # only reached with --realign
+            aln = align.realign_sample(smp, fasta, paths.cache_dir() / "alignments", threads, paired,
+                                       cram_reference)
+            decode_ref = None
+        ref_info = checks.check_alignment_reference(aln, fasta, decode_ref)
         ref_flags = [] if ref_info["same_as_models"] else ["reference_version_untested"]
+        if other_build:
+            ref_flags.append(f"realigned_from:{src_build[smp.sample_id].split(' ')[0].split('/')[-1]}")
+            ref_info["realigned_from"] = src_build[smp.sample_id]
         if ref_flags:
             print(f"[{smp.sample_id}] reads aligned to {ref_info['summary']}. The models were trained on the "
                   "1000 Genomes GRCh38 analysis set; calls are LOW_CONF at best (see VALIDATION.md)")
@@ -251,7 +262,7 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
             # catalogue repeats are extracted at the catalogue coordinates with the model set's own
             # motifs, so features match how the model was built
             feat = extract.extract_sample(smp.sample_id, aln, str(fasta), tg, paired, work, workers,
-                                          decode_ref=cram_reference)
+                                          decode_ref=decode_ref)
             prof = conditions.profile(extract.sample_nuisance(smp.sample_id, aln, tg, work), aligner)
             cflags = conditions.check(prof, smp.sample_id, conditions.load(ms.dir))
             sflags = ref_flags + cflags

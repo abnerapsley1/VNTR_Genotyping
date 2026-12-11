@@ -22,9 +22,10 @@ class InputError(Exception):
 # chr1 length identifies the common human builds (names with or without "chr")
 CHR1_LENGTH_BUILD = {248956422: "GRCh38", 249250621: "GRCh37/hg19", 248387328: "CHM13 (T2T)",
                      247249719: "hg18/NCBI36"}
-REALIGN_HELP = ("Realign the reads to GRCh38 with BWA-MEM (the models were trained on the 1000 Genomes "
-                "GRCh38 analysis set, GRCh38_full_analysis_set_plus_decoy_hla.fa), or give vntrlen the "
-                "FASTQ files and it will align them.")
+REALIGN_HELP = ("Add --realign and vntrlen realigns the reads to GRCh38 with BWA-MEM (about an hour per "
+                "30x genome; a CRAM also needs --cram-reference, the FASTA it was made with), or give it "
+                "the FASTQ files, or realign them yourself to the 1000 Genomes GRCh38 analysis set "
+                "(GRCh38_full_analysis_set_plus_decoy_hla.fa).")
 
 
 def genome_build(contigs: dict[str, int]) -> str:

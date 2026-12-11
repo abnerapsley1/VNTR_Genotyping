@@ -34,7 +34,7 @@ def test_require_build_refuses_other_builds_with_instructions(tmp_path):
     ok = Sample("ok", alignment=_header_only_bam(tmp_path / "ok.bam", 248956422))
     t2t = Sample("t2t", alignment=_header_only_bam(tmp_path / "t2t.bam", 248387328))
     checks.require_build([ok], {"GRCh38"})
-    with pytest.raises(InputError, match=r"t2t \(CHM13 \(T2T\)\).*Realign the reads to GRCh38"):
+    with pytest.raises(InputError, match=r"t2t \(CHM13 \(T2T\)\).*--realign"):
         checks.require_build([ok, t2t], {"GRCh38"})
 
 

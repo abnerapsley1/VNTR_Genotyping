@@ -56,7 +56,10 @@ with `--workers 30`.
   version without ALT contigs, or with regions masked differently), the calls are flagged
   `reference_version_untested` until that is tested. A CRAM made with a version whose sequence
   differs also needs that FASTA (`--cram-reference`); vntrlen says when. Data aligned to another
-  build (CHM13, hg19) is refused before anything runs; realign it or give the FASTQ files.
+  build (CHM13, hg19) is refused before anything runs, unless you add `--realign`: vntrlen then
+  realigns the reads to GRCh38 itself (about an hour per 30x genome; a CRAM also needs
+  `--cram-reference`, the FASTA it was made with). Those calls are flagged `realigned_from:<build>`
+  until this is validated.
 - **Repeats**: only `chrom`, `start`, `end` are required. Each repeat is matched to a catalogued
   VNTR when they overlap by at least half and have a similar motif length (within 10%, if you give one), so
   coordinates from other catalogues work. Repeats that match nothing are genotyped with a
@@ -98,7 +101,8 @@ Also: `genotypes_matrix.tsv` (repeats x samples), `skipped_repeats.tsv` (with re
 
 - Combined length only; the two alleles are not reported separately.
 - Reads must be aligned to GRCh38 (output coordinates can be hg19 or CHM13, see `--coords`).
-  Versions of GRCh38 other than the 1000 Genomes analysis set are accepted but flagged.
+  Versions of GRCh38 other than the 1000 Genomes analysis set are accepted but flagged; hg19 and
+  CHM13 alignments need `--realign` (slow).
   Short reads only. Exome and targeted panels are refused.
 - On chrX and chrY the "both alleles" length assumes two copies; calls for males there should be
   treated with care.

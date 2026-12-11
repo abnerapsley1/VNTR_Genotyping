@@ -19,7 +19,7 @@ models never saw. "Units" are repeat units; "combined length" is both alleles ad
 | Single-end reads | Not tested | Calls are flagged `single_end_unvalidated` |
 | Reads aligned to other GRCh38 versions (no-alt, GIAB v3, with patches/alts) | Accepted and flagged, not yet tested (Test 2 E, F) | None yet; calls flagged `reference_version_untested` |
 | Chromosomes named `1` instead of `chr1` (same GRCh38 sequence) | Checked (feature check) | Calls identical to the `chr1` file |
-| Reads aligned to other builds (CHM13, hg19) | Not supported | Refused; realign to GRCh38 |
+| Reads aligned to other builds (CHM13, hg19) | Refused, or realigned with `--realign` (not yet validated) | Realigned calls flagged `realigned_from:<build>` |
 | BED and output in hg19 or CHM13 coordinates (`--coords`) | Checked (feature check) | 99% of catalogue repeats convert; calls identical to GRCh38 runs |
 | Exome / targeted panels | Not supported | Out of scope |
 
@@ -216,6 +216,27 @@ builds; vntrlen instead anchors each end of a repeat on aligned flanking sequenc
   repeat with fewer copies in CHM13 covered too little of the GRCh38 repeat to match.
 - Code: `vntrlen/liftover.py`, unit tests `tests/test_liftover.py`.
 
+**Other GRCh38 versions and chromosome names (2026-12-11).** vntrlen now accepts any GRCh38
+version. It compares the BAM/CRAM header with the models' reference by contig name (`chr1` or
+`1`), length and, where the header has them, sequence checksums (M5), and records which version
+the reads were aligned to in `run_info.json`. Anything other than the 1000 Genomes analysis set
+is flagged `reference_version_untested`. Before this, files with `1`-style names were refused;
+had they been let through, a bug would have silently replaced the reference GC content of each
+repeat with the motif's. Check: one HG002 file (Test 2 A0; chr21 plus the 3,000 depth windows)
+as `chr1`-named BAM, `1`-named BAM (with a `21`-style BED) and `1`-named CRAM (encoded against
+a `1`-named copy of the reference, decoded with ours), 300 chr21 repeats:
+
+| File | Calls identical to the `chr1` BAM | Reference reported |
+|---|---|---|
+| `1`-named BAM | 300 of 300 (estimate, interval, tier, flags) | same as the models |
+| `1`-named CRAM | 300 of 300 | same as the models |
+
+All 3.2 million reads in the `1`-named CRAM decoded identically with our `chr1`-named
+reference (htslib matches the names itself). Unit tests (`tests/test_reference_version.py`):
+contigs renamed Ensembl-style (`KI270706.1`) match by checksum; a version missing contigs
+or with a masked chromosome is described and flagged, not refused; a CRAM whose reference
+sequence differs asks for `--cram-reference`; other builds are still refused.
+
 Side finding: 61 catalogue repeats lie in sequence that is N-masked in the 1000 Genomes GRCh38
 reference (53 in the chrY region identical to chrX, whose reads map to chrX). They can never
 have reads; their calls should come out NA (to be checked).
@@ -247,8 +268,9 @@ have reads; their calls should come out NA (to be checked).
   random depth windows vntrlen samples (fixed seed, computed in advance from the file header).
   **Check (2026-12-10):** our local HG00513 CRAM streamed this way (7.6 of 30.3 GB) gave
   calls identical to the whole file on 300 random repeats (estimate, interval, tier), and an
-  identical measured depth, fragment size and GC profile. E and F use other GRCh38 versions,
-  which vntrlen currently refuses.
+  identical measured depth, fragment size and GC profile. E and F use other GRCh38 versions;
+  vntrlen accepts them and flags the calls `reference_version_untested`, and these two datasets
+  test whether that flag can be lifted.
 
   Added baselines: the same Google collection has HG002 and HG005 NovaSeq 6000 **PCR-free**
   sets from the same lab, so each person has a 2x2 design (NovaSeq/HiSeq X x PCR-free/PCR-plus)
@@ -256,6 +278,9 @@ have reads; their calls should come out NA (to be checked).
   changes.
 - **Test 3 — aligner.** Realign test people's reads with other aligners (e.g. DRAGEN,
   minimap2) and from FASTQ with vntrlen's own BWA-MEM step; compare with the original calls.
-  Decides how FASTQ input is supported.
+  Decides how FASTQ input is supported. The same run checks `--realign`: one test person's
+  CRAM realigned by vntrlen (the reads go through exactly the steps they would from an hg19 or
+  CHM13 file) should give calls close to the original alignment's. If they do, the
+  `realigned_from` flag can be lifted.
 - **Test 4 — PCR and GC.** PCR-free vs PCR-plus libraries of the same person (Test 2 data A, C, F); check whether
   applying the per-sample GC-coverage correction removes any difference.

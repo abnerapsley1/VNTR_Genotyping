@@ -53,7 +53,10 @@ def main(argv: list[str] | None = None) -> None:
                         "or CHM13. Reads must still be aligned to GRCh38; only coordinates are converted")
     g.add_argument("--cram-reference",
                    help="FASTA the CRAMs were made with, only needed when it is a GRCh38 version whose "
-                        "sequence differs from the models' reference (vntrlen says so)")
+                        "sequence differs from the models' reference (vntrlen says so), or for --realign")
+    g.add_argument("--realign", action="store_true",
+                   help="realign BAM/CRAM files aligned to another build (hg19, CHM13) to GRCh38 with BWA-MEM "
+                        "(about an hour per 30x genome); without it such files are refused")
 
     b = sub.add_parser("build", help="build models for your own repeats from samples with ground truth")
     _common(b, bed_required=True)
@@ -79,7 +82,7 @@ def main(argv: list[str] | None = None) -> None:
             from . import genotype
             genotype.run(args.reference, args.bed, _samples(args), args.out, args.model_set,
                          args.workers, args.threads, new_repeats=not args.no_new_repeats, coords=args.coords,
-                         cram_reference=args.cram_reference)
+                         cram_reference=args.cram_reference, realign=args.realign)
         elif args.cmd == "build":
             from . import build
             build.run(args.reference, args.bed, _samples(args), args.truth, args.out, args.name,

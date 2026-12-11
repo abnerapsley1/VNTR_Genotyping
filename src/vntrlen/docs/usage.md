@@ -17,7 +17,16 @@ FASTQ input, default 8). `genotype` also takes `--model-set NAME` (use only this
 `--no-new-repeats` (skip repeats outside the catalogue instead of using the general model) and
 `--coords GRCh38|hg19|CHM13` (build of the BED and of the output coordinates, below) and
 `--cram-reference FASTA` (the FASTA your CRAMs were made with; needed only when it is a GRCh38
-version whose sequence differs from the models' reference, and vntrlen tells you so).
+version whose sequence differs from the models' reference, and vntrlen tells you so, or with
+`--realign`) and `--realign` (realign BAM/CRAM files from another build, below).
+
+**Other builds (`--realign`).** BAM/CRAM files aligned to hg19, CHM13 or another build are refused
+unless you add `--realign`. vntrlen then takes the reads out of the file (primary records only,
+paired by read name, no FASTQ written) and aligns them to GRCh38 with BWA-MEM the same way as
+FASTQ input. That takes about an hour per 30x genome with 30 threads (`--threads`). The first time,
+it also builds the BWA index of GRCh38 (about an hour, 5 GB). The realigned CRAM is kept in
+`$VNTRLEN_HOME/cache/alignments` (about 15 GB per 30x genome; delete it when done) so a rerun
+skips the step. Calls are flagged `realigned_from:<build>` until realignment is validated.
 
 **GRCh38 versions.** Reads may be aligned to any version of GRCh38, with chromosomes named `chr1`
 or `1` (BED files may use either too; IDs keep your spelling). vntrlen compares the file header with
@@ -119,6 +128,7 @@ sequencing conditions. Otherwise the call is `LOW_CONF`; `NA` means no estimate.
 | `mapping_quality_profile_untested:F` | share of MAPQ-0 reads outside the training range (often a different aligner) |
 | `gc_coverage_untested:R` | GC coverage bias outside the training range (e.g. PCR-amplified library) |
 | `aligner_untested:NAME` | aligner named in the header differs from the training data's (BWA-MEM) |
+| `realigned_from:BUILD` | reads were realigned by vntrlen from another build (`--realign`); not yet validated |
 | `reference_version_untested` | reads aligned to a GRCh38 version other than the 1000 Genomes analysis set (different contigs, or different sequence such as masking); described in `run_info.json` |
 
 The sample-level flags come from each model set's `conditions.json`, the range of these values
