@@ -1,0 +1,11 @@
+method	cpu_seconds	ms_per_repeat
+ridge_iso	1326.434	23.932
+single_iso	8801.150	158.797
+ridge_lin	405.298	7.313
+ridge_ts	1056.947	19.070
+huber	2764.276	49.875
+rf	38013.358	685.865
+gbm	13578.895	245.000
+knn	371.143	6.696
+svr	725.180	13.084
+mean	15.052	0.272
