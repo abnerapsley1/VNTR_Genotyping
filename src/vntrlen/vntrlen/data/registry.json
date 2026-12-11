@@ -13,8 +13,9 @@
   "model_bundle": {
     "name": "vntrlen-shipped-GRCh38",
     "version": "0.1.0",
-    "url": null,
-    "sha256": null
+    "release": "models-GRCh38-v1",
+    "url": "https://github.com/abnerapsley1/VNTR_Genotyping/releases/download/models-GRCh38-v1/vntrlen-shipped-GRCh38-v1.tar.gz",
+    "sha256": "e8d12a6e3d3efb488e2e9bae42b469d94b5a6d0e6eaa6913e6eb9cea6f2bd772"
   },
   "liftover": {
     "GRCh38->hg19": {

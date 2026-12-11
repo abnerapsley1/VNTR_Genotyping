@@ -36,6 +36,15 @@ than the 1000 Genomes analysis set gets the `reference_version_untested` flag on
 
 Models, downloaded references and a feature cache live in `$VNTRLEN_HOME` (default `~/.vntrlen`).
 
+**Model bundle releases.** The shipped models are one file attached to a GitHub release of this
+repository, tagged `models-GRCh38-v<N>` (now `models-GRCh38-v1`). vntrlen's registry
+(`vntrlen/data/registry.json`, `model_bundle`) holds the file's URL and SHA-256 checksum, so
+`vntrlen models install` downloads and checks it. A new bundle never replaces the old file: it goes
+in a new release (`models-GRCh38-v2`, ...), and the registry of a new vntrlen version points to it,
+so each vntrlen version installs the models it was tested with. To publish one:
+`python scripts/make_shipped_bundle.py --out DIR [--patch]`, then create the release on GitHub with the
+`.tar.gz` attached, then update `url`, `sha256` and `release` in the registry.
+
 ## Input files
 
 **Sample sheet** (tab-separated, with header):

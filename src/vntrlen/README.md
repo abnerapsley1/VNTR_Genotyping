@@ -29,10 +29,24 @@ git clone https://github.com/abnerapsley1/VNTR_Genotyping.git
 cd VNTR_Genotyping/src/vntrlen          # use this folder's environment.yml, not the top-level one
 conda env create -f environment.yml
 conda activate vntrlen
-vntrlen models install --bundle vntrlen-shipped-GRCh38-v1.tar.gz   # bundle file: ask the authors
+vntrlen models install          # downloads the trained models (139 MB) and installs them
 ```
 
-The GRCh38 reference (3.2 GB) is downloaded on first use unless you pass `--reference`.
+The models come as one file, `vntrlen-shipped-GRCh38-v1.tar.gz`, attached to the GitHub release
+[`models-GRCh38-v1`](https://github.com/abnerapsley1/VNTR_Genotyping/releases/tag/models-GRCh38-v1).
+`vntrlen models install` downloads it, checks its checksum and unpacks it into `~/.vntrlen/models`
+(or `$VNTRLEN_HOME/models` if you set `VNTRLEN_HOME`). You do not need to put the file anywhere
+yourself, and it can be deleted afterwards.
+
+Without internet access on the machine that runs vntrlen: download the file from the release page
+on another machine, copy it over, and install it from wherever it is:
+
+```bash
+vntrlen models install --bundle /path/to/vntrlen-shipped-GRCh38-v1.tar.gz
+```
+
+`vntrlen models list` shows what is installed. The GRCh38 reference (3.2 GB) is downloaded on first
+use unless you pass `--reference`.
 
 ## Run
 
