@@ -185,3 +185,9 @@ The new models are used automatically by `vntrlen genotype`. Details: [docs/usag
 
 Models trained on 1000 Genomes high-coverage short reads (NYGC) and vamos long-read genotypes
 (TRCompDB v3.0, Gu & Chaisson). Citation: in preparation.
+
+## License
+
+The vntrlen code is released under the [MIT License](LICENSE). The trained models were built from
+open data that keeps its own terms: 1000 Genomes high-coverage sequencing (open access) and
+TRCompDB (CC-BY-4.0, which asks that it be credited; see "Data and credits").
