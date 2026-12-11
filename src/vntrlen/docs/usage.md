@@ -26,7 +26,9 @@ paired by read name, no FASTQ written) and aligns them to GRCh38 with BWA-MEM th
 FASTQ input. That takes about 4 hours for a 38x genome with 30 threads (`--threads`). The first time,
 it also builds the BWA index of GRCh38 (about an hour, 5 GB). The realigned CRAM is kept in
 `$VNTRLEN_HOME/cache/alignments` (about 15 GB per 30x genome; delete it when done) so a rerun
-skips the step. Calls are flagged `realigned_from:<build>` until realignment is validated.
+skips the step. Realignment was checked on one test person: the calls matched those from the original
+alignment (VALIDATION.md), so realigned calls are not flagged; the source build is recorded in
+`run_info.json`.
 
 **GRCh38 versions.** Reads may be aligned to any version of GRCh38, with chromosomes named `chr1`
 or `1` (BED files may use either too; IDs keep your spelling). vntrlen compares the file header with
@@ -139,7 +141,6 @@ sequencing conditions. Otherwise the call is `LOW_CONF`; `NA` means no estimate.
 | `aligner_untested:NAME` | aligner named in the header differs from the training data's (BWA-MEM) |
 | `instrument_untested:MODEL` | sequencer model, read from the read names (flowcell type), differs from the training data's (NovaSeq 6000); e.g. `hiseq_x`. Reads without Illumina-style names are not flagged |
 | `no_reads` | no usable reads at the repeat (tier `NA`; estimate and interval left empty) |
-| `realigned_from:BUILD` | reads were realigned by vntrlen from another build (`--realign`); not yet validated |
 | `reference_version_untested` | reads aligned to a GRCh38 version other than the 1000 Genomes analysis set (different contigs, or different sequence such as masking); described in `run_info.json` |
 
 The sample-level flags come from each model set's `conditions.json`, the range of these values

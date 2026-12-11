@@ -34,7 +34,7 @@ repeats that assemble well, and may flatter performance at the hardest ones.
 | Single-end reads | Tested once (Test 2 D, Ultima) | Poor: mean error 4.1 units, intervals 67%. Flagged `single_end_unvalidated`; calls are never PASS |
 | Reads aligned to other GRCh38 versions (no-alt, GIAB v3, with patches/alts) | Accepted and flagged, not yet tested (Test 2 E, F) | None yet; calls flagged `reference_version_untested` |
 | Chromosomes named `1` instead of `chr1` (same GRCh38 sequence) | Checked (feature check) | Calls identical to the `chr1` file |
-| Reads aligned to other builds (CHM13, hg19) | Refused, or realigned with `--realign` (not yet validated) | Realigned calls flagged `realigned_from:<build>` |
+| Reads aligned to other builds (CHM13, hg19) | Refused, or realigned with `--realign` (checked on one test person: same accuracy as the original alignment) | Not flagged; source build recorded in run_info.json |
 | BED and output in hg19 or CHM13 coordinates (`--coords`) | Checked (feature check) | 99% of catalogue repeats convert; calls identical to GRCh38 runs |
 | Exome / targeted panels | Not supported | Out of scope |
 
@@ -376,7 +376,23 @@ without the file, and 159/160 on chr11 with mapping quality above 0 with it. **F
 now downloads the `.alt` file with the reference and refuses to align to a reference with ALT
 contigs unless the file is present (`align.ensure_alt_file`); FASTQ input was affected the same
 way. The realignment took 4.1 hours with 30 threads (not about 1 hour as first documented).
-Rerun with the fix: pending.
+
+**Rerun with the fix (2026-12-11).** With the `.alt` file, the realigned calls match the
+original alignment's: 98.4% of calls within 0.5 units of the original calls, mean absolute
+difference 0.06 units, average shift -0.007 units (59,517 scored calls).
+
+| HG00099 | Mean error | Within 1 unit | 90% interval coverage | PASS calls | PASS mean error |
+|---|---|---|---|---|---|
+| Original 1000 Genomes alignment | 0.780 | 88.95% | 95.8% | 98.75% | 0.703 |
+| Realigned by vntrlen | 0.784 | 88.90% | 95.8% | 98.76% | 0.698 |
+
+The two agree within 0.03 units of error at every spread level (largest gap: 24.13 against 23.86
+at spread >=100). Realignment took 4.8 hours this time (machine shared with other jobs).
+**Claim:** `--realign` (and with it the BWA step used for FASTQ input) reproduces the original
+alignment's accuracy, so the `realigned_from` flag was removed; the source build is recorded in
+`run_info.json`. Caveat: one person, and the reads came from a GRCh38 file. Reads from hg19 or
+CHM13 files go through the same steps (all primary reads, mapped or not, taken out and aligned
+again), so we expect the same result, but did not test it directly.
 
 ---
 
@@ -417,7 +433,7 @@ Rerun with the fix: pending.
   minimap2) and from FASTQ with vntrlen's own BWA-MEM step; compare with the original calls.
   Decides how FASTQ input is supported. The same run checks `--realign`: one test person's
   CRAM realigned by vntrlen (the reads go through exactly the steps they would from an hg19 or
-  CHM13 file) should give calls close to the original alignment's. If they do, the
-  `realigned_from` flag can be lifted.
+  CHM13 file) should give calls close to the original alignment's. Done: they did, and the
+  `realigned_from` flag was lifted (see the realignment result above).
 - **Test 4 — PCR and GC.** PCR-free vs PCR-plus libraries of the same person (Test 2 data A, C, F); check whether
   applying the per-sample GC-coverage correction removes any difference.

@@ -99,8 +99,8 @@ Short-read whole-genome data only: exomes, targeted panels and long reads (PacBi
   that FASTA (`--cram-reference`); vntrlen says when.
 - **Other builds (hg19, CHM13)**: refused before anything runs, unless you add `--realign`.
   vntrlen then takes the reads out of the file and aligns them to GRCh38 as for FASTQ (about 4
-  hours per genome; a CRAM also needs `--cram-reference`, the FASTA it was made with). These
-  calls are flagged `realigned_from:<build>` until this is validated.
+  hours per genome; a CRAM also needs `--cram-reference`, the FASTA it was made with). In a
+  check on one test person, the realigned calls matched those from the original alignment.
 - **Sequencing conditions**: vntrlen measures each sample's depth, read length, fragment size,
   GC coverage, aligner and sequencer model, and flags samples unlike the training data
   (see "Confidence" and "Limitations").

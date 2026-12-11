@@ -254,8 +254,7 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
             decode_ref = None
         ref_info = checks.check_alignment_reference(aln, fasta, decode_ref)
         ref_flags = [] if ref_info["same_as_models"] else ["reference_version_untested"]
-        if other_build:
-            ref_flags.append(f"realigned_from:{src_build[smp.sample_id].split(' ')[0].split('/')[-1]}")
+        if other_build:   # validated (VALIDATION.md, realignment): recorded, not flagged
             ref_info["realigned_from"] = src_build[smp.sample_id]
         if ref_flags:
             print(f"[{smp.sample_id}] reads aligned to {ref_info['summary']}. The models were trained on the "
