@@ -28,7 +28,8 @@ repeats that assemble well, and may flatter performance at the hardest ones.
 | Element AVITI | Tested (Test 2 E), flagged | Error doubles (2.2 units); estimates run short at variable repeats; intervals 90% overall, 51-64% at the most variable repeats |
 | Ultima UG100 | Tested (Test 2 D), flagged | Not usable: error 4.1 units, intervals 67% |
 | MGI/BGI DNBSEQ | Tested (Test 2 F), flagged | Error 3.3 units overall, 2.5 away from ALT regions (baseline 0.9); estimates run short at variable repeats; intervals 87% |
-| Other platforms (2x250, NovaSeq X) | In progress (Test 2) | None yet |
+| HiSeq 2500, 2x126 reads | Tested (Test 2 G), flagged | Error 2.9 units vs 0.8 for the same person's NovaSeq data; intervals 83% |
+| NovaSeq X; reads longer than 151 bp | Not yet tested (Test 2 H planned) | None yet; flagged by instrument or read length |
 | Other aligners (DRAGEN, minimap2, ...) and FASTQ input | Planned (Test 3) | None yet |
 | PCR-amplified libraries, GC correction | Planned (Test 4) | None yet |
 | Repeats outside the catalogue (new-repeat model) | Tested on held-out repeats (research) + package parity | Mean error 2.5 units; never PASS; intervals too narrow at highly variable repeats |
@@ -235,6 +236,7 @@ from each run's measured profile.)
 | D | HG002 Ultima UG100, single-end, 39x | 4.09 | 67% | 67% | -1.18 | single-end, read length (323 bp), GC coverage (0.90) |
 | E | HG005 Element AVITI, PCR-free, 78x thinned to 33x (GIAB GRCh38 no-alt) | 2.15 | 84% | 90% | -1.17 | reference version, GC coverage (0.79) |
 | F | HG002 MGI/BGI DNBSEQ, PCR, 100x thinned to 30x (GIAB GRCh38 with alts, not ALT-aware) | 3.26 | 81% | 87% | -1.01 | reference version, fragment size (331 bp), GC coverage (0.85) |
+| G | HG00514 HiSeq 2500, PCR-free, 2x126, 73x (HGSVC, same reference, ALT-aware) | 2.87 | 79% | 83% | +0.52 | read length (126 bp), fragment size (570 bp), GC coverage (0.51) |
 
 - **Ultima (D)** is not usable with these models. It is worse at every kind of repeat, including
   stable ones (0.89 units vs 0.09 at baseline), and its intervals contain the truth only 67% of
@@ -266,6 +268,17 @@ from each run's measured profile.)
   chemistry (and PCR) matters on its own, separately from the alignment problem. Like Element, F
   matches baseline closely at stable repeats (0.18 units) but not at variable ones (25 units at
   spread 20-99 vs 5-6 at baseline; intervals 56% there).
+- **HiSeq 2500, 2x126 (G)** is test person HG00514, so its baseline is the same person's 1000
+  Genomes NovaSeq 6000 data (shipped test scoring): mean error 0.76, intervals 95%. The HGSVC
+  file was listed as 2x250 but its reads are all 126 bp. G is almost 4 times worse (2.87 units)
+  and its intervals hold only 83% (50% at repeats spreading 20-99 units); estimates differ from
+  the baseline's by 2.8 units on average and run 0.5 units long. Shorter reads, longer fragments
+  (570 bp vs about 400-450) and a very different GC coverage pattern (0.51 vs 1.05-1.34) change
+  at once, so the data cannot say which matters; the signals count reads in and around each
+  repeat, and all three change those counts. The alignment is ALT-aware (14% of reads at the
+  check sites with mapping quality 0) and the reference is the training one, so neither explains
+  it. All three sample flags fire, so with the shipped models none of its calls are PASS. (The
+  file was downloaded whole: the server dropped the connection during region-by-region reads.)
 
   **Now detected (2026-12-12).** When the alignment's reference has ALT contigs, vntrlen reads
   200 bp windows at 60 fixed sites inside ALT regions and measures the share of reads with
@@ -279,10 +292,11 @@ from each run's measured profile.)
 1.0-1.1 units, intervals 92-93%). NovaSeq PCR-plus: usable (error +20%), flagged. HiSeq X: usable
 for stable repeats, but at variable repeats estimates run long and intervals are too narrow;
 flagged. Element and MGI/BGI: usable at stable repeats, unreliable at variable ones (estimates
-run short); flagged. Ultima: not usable; flagged. A BAM aligned without ALT-awareness is badly
+run short); flagged. Older Illumina data with short reads (HiSeq 2500, 2x126): error almost 4
+times the same person's NovaSeq data; flagged. Ultima: not usable; flagged. A BAM aligned without ALT-awareness is badly
 wrong at the 5% of repeats near ALT regions (MGI data F); vntrlen now detects this and flags
 those calls.
-Remaining Test 2 datasets (2x250, NovaSeq X) are below.
+The remaining Test 2 dataset (NovaSeq X, H) is below.
 
 ---
 
@@ -430,7 +444,7 @@ again), so we expect the same result, but did not test it directly.
 
 ## Planned tests
 
-- **Test 2 — same person, different sequencing (remaining datasets D-H; A-C done, above).** HG002 and HG005 (long-read truth, never
+- **Test 2 — same person, different sequencing (D-G done, above; H remaining).** HG002 and HG005 (long-read truth, never
   used in training) and test person HG00514, with public data from other platforms and library
   preps. Data located 2026-12-10; most are indexed BAM/CRAM on public servers, so only the reads
   near the catalogue repeats (about 5% of each file) need downloading. Shortlist, chosen so that
@@ -444,7 +458,7 @@ again), so we expect the same result, but did not test it directly.
   | D | HG002 Ultima UG100, ~40x (Ultima, same contig set) | chemistry, single-end |
   | E | HG005 Element AVITI, 78x (GIAB, GRCh38 no-alt) | chemistry; reference variant |
   | F | HG002 MGI/BGI DNBSEQ, PCR, 100x (GIAB; GRCh38 with alts) | platform + PCR; thin to 30x |
-  | G | HG00514 HiSeq 2500, PCR-free, 2x250, ~75x (HGSVC, same reference) | read length |
+  | G | HG00514 HiSeq 2500, PCR-free, ~75x (HGSVC, same reference; listed as 2x250, actually 2x126) | read length |
   | H | HG002 NovaSeq X, 30x (FASTQ only, needs alignment) | newest Illumina |
 
   vntrlen reads each repeat +/- 11 kb, so a streamed file is about 25-30% of the whole file

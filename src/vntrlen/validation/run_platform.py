@@ -58,7 +58,7 @@ DATASETS = {
     "D":  ("HG002", "Ultima UG100, single-end, ~40x", "https://ultimagen-feb-2024-giab.s3.amazonaws.com/Crams/NA24385-Z0027.cram", 1.0),
     "E":  ("HG005", "Element AVITI, PCR-free, 78x -> ~30x (GRCh38 GIAB v3 no-alt)", f"{GIAB}/ChineseTrio/HG005_NA24631_son/Element_AVITI_20240920/HG005_Element-StdInsert_78x_GRCh38-GIABv3.bam", 0.4),
     "F":  ("HG002", "MGI/BGI DNBSEQ, PCR, 100x -> ~30x (GRCh38 with alts)", f"{GIAB}/AshkenazimTrio/HG002_NA24385_son/NIST_BGIseq_2x150bp_100x/GRCh38/HG002_GRCh38_BGIseq-2x150-100x_NIST_20211126.bam", 0.3),
-    "G":  ("HG00514", "HiSeq 2500, PCR-free, 2x250, ~75x (HGSVC; held-out test person)", f"{EBI}/data_collections/hgsv_sv_discovery/data/CHS/HG00514/high_cov_alignment/HG00514.alt_bwamem_GRCh38DH.20150715.CHS.high_coverage.cram", 1.0),
+    "G":  ("HG00514", "HiSeq 2500, PCR-free, 2x126, ~73x (HGSVC; held-out test person)", f"{EBI}/data_collections/hgsv_sv_discovery/data/CHS/HG00514/high_cov_alignment/HG00514.alt_bwamem_GRCh38DH.20150715.CHS.high_coverage.cram", 1.0),
 }
 
 

@@ -71,6 +71,15 @@ def main() -> None:
         what = {k: "realigned by vntrlen" for k in files}
         base_of = {k: None for k in files}
     data = {k: calls(p) for k, p in files.items()}
+    if a.test == "platform":  # a test person's baseline: the shipped test scoring of their 1000 Genomes data
+        ref, _ = score.truth_and_loci()
+        for k in list(files):
+            sid = DATASETS[k][0]
+            if base_of[k] is None and sid in set(ref["sample_id"].unique().to_list()):
+                data[f"{sid}_original"] = ref.filter(pl.col("sample_id") == sid).select(
+                    "sample_id", "locus_id", "est_units", "ci90_lo_units", "ci90_hi_units", "tier")
+                what[f"{sid}_original"] = "1000 Genomes NovaSeq 6000 PCR-free (shipped test scoring)"
+                base_of[k], base_of[f"{sid}_original"] = f"{sid}_original", None
     if a.test == "realign":   # baseline: the shipped test scoring of the original alignment
         ref, _ = score.truth_and_loci()
         for k in list(files):
