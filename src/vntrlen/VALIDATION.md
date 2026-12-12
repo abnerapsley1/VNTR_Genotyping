@@ -27,12 +27,13 @@ repeats that assemble well, and may flatter performance at the hardest ones.
 | PCR-plus libraries; HiSeq X | Tested (Test 2), flagged | PCR-plus: error +20%, intervals 91%. HiSeq X: error +30-58%, estimates run long at variable repeats, intervals 88-93% overall but 69-80% at variable repeats |
 | Element AVITI | Tested (Test 2 E), flagged | Error doubles (2.2 units); estimates run short at variable repeats; intervals 90% overall, 51-64% at the most variable repeats |
 | Ultima UG100 | Tested (Test 2 D), flagged | Not usable: error 4.1 units, intervals 67% |
-| Other platforms (MGI, 2x250, NovaSeq X) | In progress (Test 2) | None yet |
+| MGI/BGI DNBSEQ | Tested (Test 2 F), flagged | Error 3.3 units overall, 2.5 away from ALT regions (baseline 0.9); estimates run short at variable repeats; intervals 87% |
+| Other platforms (2x250, NovaSeq X) | In progress (Test 2) | None yet |
 | Other aligners (DRAGEN, minimap2, ...) and FASTQ input | Planned (Test 3) | None yet |
 | PCR-amplified libraries, GC correction | Planned (Test 4) | None yet |
 | Repeats outside the catalogue (new-repeat model) | Tested on held-out repeats (research) + package parity | Mean error 2.5 units; never PASS; intervals too narrow at highly variable repeats |
 | Single-end reads | Tested once (Test 2 D, Ultima) | Poor: mean error 4.1 units, intervals 67%. Flagged `single_end_unvalidated`; calls are never PASS |
-| Reads aligned to other GRCh38 versions (no-alt, GIAB v3, with patches/alts) | Accepted and flagged, not yet tested (Test 2 E, F) | None yet; calls flagged `reference_version_untested` |
+| Reads aligned to other GRCh38 versions (no-alt, GIAB v3, with patches/alts) | Accepted and flagged; tested only together with a platform change (Test 2 E, F) | Calls flagged `reference_version_untested`. A reference with ALT contigs used without ALT-aware alignment misplaces reads near ALT regions (Test 2 F, realignment check); detected, and those calls flagged `near_alt_not_alt_aware` |
 | Chromosomes named `1` instead of `chr1` (same GRCh38 sequence) | Checked (feature check) | Calls identical to the `chr1` file |
 | Reads aligned to other builds (CHM13, hg19) | Refused, or realigned with `--realign` (checked on one test person: same accuracy as the original alignment) | Not flagged; source build recorded in run_info.json |
 | BED and output in hg19 or CHM13 coordinates (`--coords`) | Checked (feature check) | 99% of catalogue repeats convert; calls identical to GRCh38 runs |
@@ -233,6 +234,7 @@ from each run's measured profile.)
 |---|---|---|---|---|---|---|
 | D | HG002 Ultima UG100, single-end, 39x | 4.09 | 67% | 67% | -1.18 | single-end, read length (323 bp), GC coverage (0.90) |
 | E | HG005 Element AVITI, PCR-free, 78x thinned to 33x (GIAB GRCh38 no-alt) | 2.15 | 84% | 90% | -1.17 | reference version, GC coverage (0.79) |
+| F | HG002 MGI/BGI DNBSEQ, PCR, 100x thinned to 30x (GIAB GRCh38 with alts, not ALT-aware) | 3.26 | 81% | 87% | -1.01 | reference version, fragment size (331 bp), GC coverage (0.85) |
 
 - **Ultima (D)** is not usable with these models. It is worse at every kind of repeat, including
   stable ones (0.89 units vs 0.09 at baseline), and its intervals contain the truth only 67% of
@@ -245,12 +247,42 @@ from each run's measured profile.)
   matters. Its GC coverage pattern is flatter than any training sample's (ratio 0.79 vs
   1.05-1.34), which Test 4's GC correction may address. Element read names are not
   Illumina-style, so no instrument flag; the GC and reference flags catch it.
+- **MGI/BGI (F)** was aligned by its producers without ALT-awareness: at the chr11 site used
+  for the realignment check, all 13 reads have mapping quality 0, against 79 well-mapped reads
+  in the NovaSeq baseline. This is the same problem found in our own realignment (below). To separate the
+  two causes, repeats were split by whether they lie within 1 kb of a region with an alternative
+  copy in the reference (`vntrlen/data/alt_regions.json`, made from the `.alt` file: 182 regions,
+61 Mb; 3,060 of 57,704 scored repeats):
+
+  | | Outside ALT regions: error (bias) | Inside ALT regions: error (bias) |
+  |---|---|---|
+  | A0 NovaSeq PCR-free (baseline) | 0.94 (-0.28) | 2.04 (-0.58) |
+  | A1 NovaSeq PCR-plus | 1.16 (-0.34) | 2.39 (-1.07) |
+  | E Element (no-alt reference) | 2.00 (-1.27) | 4.90 (-3.38) |
+  | F MGI/BGI | 2.51 (-1.62) | 16.66 (+3.76) |
+
+  Inside ALT regions F is far off (16.7 units), as expected from misplaced reads. Outside them
+  it is still 2.7 times the baseline's error and runs short by 1.6 units, like Element. So MGI's
+  chemistry (and PCR) matters on its own, separately from the alignment problem. Like Element, F
+  matches baseline closely at stable repeats (0.18 units) but not at variable ones (25 units at
+  spread 20-99 vs 5-6 at baseline; intervals 56% there).
+
+  **Now detected (2026-12-12).** When the alignment's reference has ALT contigs, vntrlen reads
+  200 bp windows at 60 fixed sites inside ALT regions and measures the share of reads with
+  mapping quality 0: 5% in 1000 Genomes training CRAMs (HG00731, HG02492), 10-11% in the Google
+  NovaSeq/HiSeq X data (A0, C2; bwakit ALT-aware) and 100% in F. Above 50%, calls at repeats in ALT
+  regions are flagged `near_alt_not_alt_aware` and are LOW_CONF at best; other calls are
+  unaffected (`conditions.alt_awareness`; the result is in `run_info.json`). Rerun on F: 3,235 of
+  60,504 calls flagged, estimates unchanged.
 
 **Claim.** NovaSeq 6000 PCR-free data from another lab: accuracy close to Test 0 (error
 1.0-1.1 units, intervals 92-93%). NovaSeq PCR-plus: usable (error +20%), flagged. HiSeq X: usable
 for stable repeats, but at variable repeats estimates run long and intervals are too narrow;
-flagged. Element: usable at stable repeats, unreliable at variable ones; flagged. Ultima: not
-usable; flagged. Remaining Test 2 datasets (MGI, 2x250, NovaSeq X) are below.
+flagged. Element and MGI/BGI: usable at stable repeats, unreliable at variable ones (estimates
+run short); flagged. Ultima: not usable; flagged. A BAM aligned without ALT-awareness is badly
+wrong at the 5% of repeats near ALT regions (MGI data F); vntrlen now detects this and flags
+those calls.
+Remaining Test 2 datasets (2x250, NovaSeq X) are below.
 
 ---
 

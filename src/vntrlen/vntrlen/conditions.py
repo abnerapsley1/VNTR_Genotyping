@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import re
 from collections import Counter
+from importlib import resources
 from pathlib import Path
 
 import numpy as np
@@ -105,6 +106,62 @@ def instrument(path: str, fasta: str | None = None, n: int = 2000) -> str:
         return "unknown"
     label, k = max(((lab, c) for lab, c in counts.items() if lab), key=lambda x: x[1], default=(None, 0))
     return label if label and k >= 0.5 * seen else "unknown"
+
+
+ALT_MAPQ0_MAX = 0.5      # ALT-aware alignments: 5-11% at the check sites; not ALT-aware: 100%
+ALT_MIN_READS = 100
+ALT_FLAG = "near_alt_not_alt_aware"
+
+
+def alt_regions() -> dict:
+    """GRCh38 regions with an ALT contig (padded 1 kb) and the sites used to test ALT-awareness
+    (vntrlen/data/alt_regions.json, made by scripts/make_alt_regions.py)."""
+    return json.loads(resources.files("vntrlen").joinpath("data/alt_regions.json").read_text())
+
+
+def alt_awareness(path: str, fasta: str | None = None, sites: list | None = None) -> dict:
+    """Was this BAM/CRAM aligned ALT-aware?  Only asked when its reference has ALT contigs
+    (names ending '_alt'): without ALT-awareness, reads in those regions are split between the
+    chromosome and the ALT contig with mapping quality 0, and repeats there are called badly
+    (VALIDATION.md, Test 2 F).  Reads 200 bp windows at fixed sites inside ALT regions and
+    returns the share of primary reads with mapping quality 0; `alt_aware` is None when the
+    question does not apply or there are too few reads to tell."""
+    mode = "rc" if path.endswith(".cram") else "rb"
+    try:
+        with pysam.AlignmentFile(path, mode, reference_filename=fasta, check_sq=False) as a:
+            names = list(a.references)
+            if not any(n.endswith("_alt") for n in names):
+                return dict(alt_aware=None, reason="no ALT contigs in the reference")
+            by_canon = {n.removeprefix("chr"): n for n in names}
+            n = z = 0
+            for chrom, pos in (sites if sites is not None else alt_regions()["sites"]):
+                c = by_canon.get(chrom.removeprefix("chr"))
+                if c is None:
+                    continue
+                for r in a.fetch(c, pos - 1, pos + 199):
+                    if r.is_secondary or r.is_supplementary or r.is_unmapped or r.is_duplicate \
+                            or r.is_qcfail:
+                        continue
+                    n += 1
+                    z += r.mapping_quality == 0
+    except (ValueError, OSError) as e:
+        return dict(alt_aware=None, reason=f"could not read: {e}")
+    if n < ALT_MIN_READS:
+        return dict(alt_aware=None, reason=f"too few reads at the check sites ({n})", n_reads=n)
+    share = z / n
+    return dict(alt_aware=share <= ALT_MAPQ0_MAX, mapq0_share=round(share, 3), n_reads=n)
+
+
+def near_alt(df, regions: list | None = None):
+    """For each row of df (chrom, start, end; 0-based), whether it overlaps an ALT region."""
+    import polars as pl
+    reg = pl.DataFrame(regions if regions is not None else alt_regions()["regions"],
+                       schema=["_c", "_s", "_e"], orient="row")
+    key = df.select("chrom", "start", "end").with_row_index("_i").with_columns(
+        _c="chr" + pl.col("chrom").cast(pl.Utf8).str.strip_prefix("chr"))
+    hit = (key.join(reg, on="_c").filter((pl.col("start") < pl.col("_e")) & (pl.col("end") > pl.col("_s")))
+           ["_i"].unique())
+    return pl.Series(np.isin(np.arange(df.height), hit.to_numpy()))
 
 
 def profile(nuis: dict, aligner_name: str, instrument_name: str = "unknown") -> dict:

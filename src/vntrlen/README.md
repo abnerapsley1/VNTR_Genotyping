@@ -168,8 +168,11 @@ Also: `genotypes_matrix.tsv` (repeats x samples), `skipped_repeats.tsv` (with re
   treated with care.
 - Depth below 15x is flagged (at 10x the intervals hold 92% overall but only 86-89% at repeats
   whose length varies between people). PCR-plus libraries (error +20%) and HiSeq X data (error +30-58%, intervals too
-  narrow at variable repeats) are flagged (Test 2), as are Element AVITI (error doubles) and Ultima
-  (not usable: error 4x, single-end). Other platforms and aligners are being tested ([VALIDATION.md](VALIDATION.md)); until then such samples are flagged.
+  narrow at variable repeats) are flagged (Test 2), as are Element AVITI and MGI/BGI DNBSEQ (error doubles or more, estimates run short) and Ultima
+  (not usable: error 4x, single-end). If your reference has ALT contigs (`_alt`), the reads must
+  have been aligned ALT-aware (BWA given the reference's `.alt` file); otherwise calls near those
+  regions are badly wrong. vntrlen checks this and flags those calls
+  (`near_alt_not_alt_aware`). Other platforms and aligners are being tested ([VALIDATION.md](VALIDATION.md)); until then such samples are flagged.
 
 ## Build models for your own repeats
 

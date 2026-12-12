@@ -133,6 +133,7 @@ sequencing conditions. Otherwise the call is `LOW_CONF`; `NA` means no estimate.
 | `new_repeat_model` | repeat outside the catalogue; general model (mean error ~2.5 units on held-out repeats) |
 | `motif_inferred` | motif inferred from the reference (new repeats without BED columns 4-5) |
 | `single_end_unvalidated` | single-end data; the models were trained on paired-end data (Ultima single-end data tested poorly; calls are never PASS) |
+| `near_alt_not_alt_aware` | the reads were aligned without ALT-awareness (the reference has `_alt` contigs but BWA was not given its `.alt` file), and this repeat lies in a region with an ALT copy, where reads are misplaced; never PASS. Realign ALT-aware or give the FASTQ files |
 | `depth_below_validated:NNx` | sample depth below the lowest tested depth |
 | `read_length_untested:NNbp` | read length more than 2 bp from the training data's (150 bp) |
 | `fragment_size_untested:NNbp` | fragment-size median outside the training range |

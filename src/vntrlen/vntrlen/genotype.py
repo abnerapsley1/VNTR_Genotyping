@@ -73,7 +73,7 @@ def add_curve_estimates(feat: pl.DataFrame, loci: pl.DataFrame, single_end: bool
 
 
 def predict_rows(feat: pl.DataFrame, ms: store.ModelSet, single_end: bool,
-                 sample_flags: list[str] | None = None) -> pl.DataFrame:
+                 sample_flags: list[str] | None = None, not_alt_aware: bool = False) -> pl.DataFrame:
     loci = ms.loci
     cov_cols = [c for c in loci.columns if c.startswith("cov_") or c in ("transfer_ood", "bp_per_unit")]
     df = add_curve_estimates(feat, loci, single_end).join(
@@ -93,14 +93,21 @@ def predict_rows(feat: pl.DataFrame, ms: store.ModelSet, single_end: bool,
                           ("est_units", "est_bp", "ci90_lo_units", "ci90_hi_units", "ci90_lo_bp", "ci90_hi_bp")])
     if sample_flags or single_end:   # outside the training conditions: accuracy not shown to hold
         df = df.with_columns(tier=pl.when(pl.col("tier") == "PASS").then(pl.lit("LOW_CONF")).otherwise(pl.col("tier")))
+    # reads aligned without ALT-awareness are misplaced near ALT regions: those calls only
+    alt = conditions.near_alt(df) if not_alt_aware else pl.Series([False] * df.height)
+    if not_alt_aware:
+        df = df.with_columns(tier=pl.when(alt & (pl.col("tier") == "PASS")).then(pl.lit("LOW_CONF"))
+                             .otherwise(pl.col("tier")))
     flags = []
-    for oob, t in zip(df["curve_outside_range"].to_list(), df["tier"].to_list()):
+    for oob, t, near in zip(df["curve_outside_range"].to_list(), df["tier"].to_list(), alt.to_list()):
         if t == "NA":
             flags.append("no_reads")
             continue
         f = list(sample_flags or [])
         if single_end:
             f.append("single_end_unvalidated")
+        if near:
+            f.append(conditions.ALT_FLAG)
         if oob:
             f.append("signal_outside_training_range")
         flags.append(",".join(f) or ".")
@@ -259,6 +266,15 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
         if ref_flags:
             print(f"[{smp.sample_id}] reads aligned to {ref_info['summary']}. The models were trained on the "
                   "1000 Genomes GRCh38 analysis set; calls are LOW_CONF at best (see VALIDATION.md)")
+        alt_check = conditions.alt_awareness(aln, decode_ref or str(fasta))
+        ref_info["alt_awareness"] = alt_check
+        not_alt_aware = alt_check.get("alt_aware") is False
+        if not_alt_aware:
+            print(f"[{smp.sample_id}] the reads were aligned without ALT-awareness (the reference has ALT "
+                  f"contigs but BWA was not given its .alt file: {alt_check['mapq0_share']:.0%} of reads at "
+                  "the check sites have mapping quality 0). Calls near ALT regions (about 5% of repeats) are "
+                  f"flagged {conditions.ALT_FLAG} and are LOW_CONF at best; realign ALT-aware, or give the "
+                  "FASTQ files, to fix this (see VALIDATION.md)")
         aligner = conditions.aligner(aln, str(fasta))
         seq_model = conditions.instrument(aln, decode_ref or str(fasta))
         jobs = [(set_obj[name], bedmod.to_targets(set_obj[name].loci.filter(pl.col("locus_id").is_in(lids))), False)
@@ -280,7 +296,7 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
             if is_new:
                 new_results.append(predict_new_rows(feat, new_bed, new_cov, new_model, ms, not paired, sflags))
             else:
-                results.append(predict_rows(feat, ms, not paired, sflags).select(OUT_COLUMNS))
+                results.append(predict_rows(feat, ms, not paired, sflags, not_alt_aware).select(OUT_COLUMNS))
     parts = []
     if results:
         calls = pl.concat(results).rename({"locus_id": "model_locus_id"}).drop("chrom", "start", "end")

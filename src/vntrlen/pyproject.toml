@@ -28,4 +28,4 @@ vntrlen = "vntrlen.cli:main"
 include = ["vntrlen*"]
 
 [tool.setuptools.package-data]
-vntrlen = ["data/*.json"]
+vntrlen = ["data/*.json"]  # registry.json, alt_regions.json
