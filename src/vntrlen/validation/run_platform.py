@@ -135,6 +135,9 @@ def fetch(did: str) -> Path:
     person, _, url, frac = DATASETS[did]
     reads = OUT / "reads"
     reads.mkdir(parents=True, exist_ok=True)
+    local = reads / "full" / Path(url).name     # a whole-file download, for servers that drop range requests
+    if local.exists() and any(Path(f"{local}.{x}").exists() for x in ("crai", "bai")):
+        url = str(local)
     sq = remote_sq(url)
     cram = same_contigs_as_ref(sq)
     dest = reads / f"{did}.{'cram' if cram else 'bam'}"
