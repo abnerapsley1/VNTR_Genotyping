@@ -15,6 +15,7 @@ training conditions):
                     conditions.json existed, in which case `flags` lacks them)
 
     python src/vntrlen/validation/score_platform.py platform        # work/platform/<id>.tsv
+    python src/vntrlen/validation/score_platform.py platform-gc     # work/platform/gc_corrected/<id>.tsv (Test 4)
     python src/vntrlen/validation/score_platform.py realign         # work/realign/realigned/<sample>.tsv
 -> scores.tsv in that folder (+ printed table)
 """
@@ -58,10 +59,10 @@ def calls(path: Path) -> pl.DataFrame:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("test", choices=["platform", "realign"])
+    ap.add_argument("test", choices=["platform", "platform-gc", "realign"])
     a = ap.parse_args()
-    if a.test == "platform":
-        folder = score.WORK / "platform"
+    if a.test in ("platform", "platform-gc"):   # platform-gc: Test 4, genotyped with --gc-correct
+        folder = score.WORK / "platform" / ("gc_corrected" if a.test == "platform-gc" else "")
         files = {p.stem: p for p in sorted(folder.glob("*.tsv")) if p.stem in DATASETS}
         what = {k: DATASETS[k][1] for k in files}
         base_of = {k: BASELINE.get(DATASETS[k][0]) for k in files}
@@ -71,7 +72,7 @@ def main() -> None:
         what = {k: "realigned by vntrlen" for k in files}
         base_of = {k: None for k in files}
     data = {k: calls(p) for k, p in files.items()}
-    if a.test == "platform":  # a test person's baseline: the shipped test scoring of their 1000 Genomes data
+    if a.test != "realign":  # a test person's baseline: the shipped test scoring of their 1000 Genomes data
         ref, _ = score.truth_and_loci()
         for k in list(files):
             sid = DATASETS[k][0]
@@ -94,12 +95,12 @@ def main() -> None:
     rows = []
     for k, d in data.items():
         flags = shipped = ""
-        info = (folder / f"{k}.run_info.json") if a.test == "platform" else None
+        info = (folder / f"{k}.run_info.json") if a.test != "realign" else None
         if info and info.exists():
             sc = json.loads(info.read_text()).get("sample_conditions", {})
             flags = ",".join(f for v in sc.values() for f in v.get("flags", [])) or "."
             train = conditions.load(SHIPPED_CONDITIONS)
-            reads = folder / "reads" / f"{k}.cram"
+            reads = score.WORK / "platform" / "reads" / f"{k}.cram"
             for v in sc.values():          # runs made before the sequencer check: read it from the kept reads
                 if "instrument" not in v.get("profile", {}) and reads.exists():
                     v["profile"]["instrument"] = conditions.instrument(str(reads), str(REF))

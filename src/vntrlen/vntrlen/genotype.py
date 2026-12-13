@@ -23,6 +23,7 @@ import numpy as np
 import polars as pl
 
 from . import (__version__, align, annotate, bed as bedmod, checks, conditions, curves, download, extract,
+               gccorrect,
                liftover, newrepeat, paths, stack, store)
 
 MAX_REF_N_FRAC = 0.5   # new repeats over reference gaps are skipped
@@ -167,7 +168,7 @@ def _to_output_coords(bed: pl.DataFrame, bed_given: bool, coords: str
 
 def run(reference: str | None, bed_path: str | None, samples: list, out: Path, model_set: str | None = None,
         workers: int = 8, threads: int = 8, new_repeats: bool = True, coords: str = "GRCh38",
-        cram_reference: str | None = None, realign: bool = False) -> pl.DataFrame:
+        cram_reference: str | None = None, realign: bool = False, gc_correct: bool = False) -> pl.DataFrame:
     out.mkdir(parents=True, exist_ok=True)
     coords = liftover.canonical_build(coords)
     installed = store.all_sets()
@@ -286,10 +287,17 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
             # motifs, so features match how the model was built
             feat = extract.extract_sample(smp.sample_id, aln, str(fasta), tg, paired, work, workers,
                                           decode_ref=decode_ref)
-            prof = conditions.profile(extract.sample_nuisance(smp.sample_id, aln, tg, work), aligner, seq_model)
+            nuis = extract.sample_nuisance(smp.sample_id, aln, tg, work)
+            prof = conditions.profile(nuis, aligner, seq_model)
+            if gc_correct:
+                train_curve = gccorrect.load(ms.dir)
+                if train_curve is None:
+                    raise SystemExit(f"--gc-correct: model set '{ms.name}' has no {gccorrect.FILE}")
+                feat = gccorrect.correct(feat, nuis.get("gc_depth_curve"), train_curve)
             cflags = conditions.check(prof, smp.sample_id, conditions.load(ms.dir))
             sflags = ref_flags + cflags
-            sample_info[smp.sample_id] = dict(profile=prof, flags=sflags, paired=paired, reference=ref_info)
+            sample_info[smp.sample_id] = dict(profile=prof, flags=sflags, paired=paired, reference=ref_info,
+                                              gc_corrected=gc_correct)
             if cflags and not is_new:
                 print(f"[{smp.sample_id}] outside the conditions model set '{ms.name}' was trained on: "
                       f"{', '.join(cflags)}; its calls are LOW_CONF at best (see VALIDATION.md)")

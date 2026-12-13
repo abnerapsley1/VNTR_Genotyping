@@ -31,7 +31,7 @@ repeats that assemble well, and may flatter performance at the hardest ones.
 | HiSeq 2500, 2x126 reads | Tested (Test 2 G), flagged | Error 2.9 units vs 0.8 for the same person's NovaSeq data; intervals 83% |
 | NovaSeq X; reads longer than 151 bp | Not tested (no public data with long-read truth found) | Flagged by instrument or read length |
 | Other aligners (DRAGEN, minimap2, ...) and FASTQ input | Planned (Test 3) | None yet |
-| PCR-amplified libraries, GC correction | Planned (Test 4) | None yet |
+| PCR-amplified libraries, GC correction | Tested (Test 4) | PCR-plus effect covered by Test 2. A per-sample GC correction did not help: error rose for 10 of 12 datasets; not used by default |
 | Repeats outside the catalogue (new-repeat model) | Tested on held-out repeats (research) + package parity | Mean error 2.5 units; never PASS; intervals too narrow at highly variable repeats |
 | Single-end reads | Tested once (Test 2 D, Ultima) | Poor: mean error 4.1 units, intervals 67%. Flagged `single_end_unvalidated`; calls are never PASS |
 | Reads aligned to other GRCh38 versions (no-alt, GIAB v3, with patches/alts) | Accepted and flagged; tested only together with a platform change (Test 2 E, F) | Calls flagged `reference_version_untested`. A reference with ALT contigs used without ALT-aware alignment misplaces reads near ALT regions (Test 2 F, realignment check); detected, and those calls flagged `near_alt_not_alt_aware` |
@@ -298,6 +298,45 @@ wrong at the 5% of repeats near ALT regions (MGI data F); vntrlen now detects th
 those calls.
 NovaSeq X (H) was skipped: no public dataset with long-read truth was found (2026-12-12).
 
+## Test 4 — GC-coverage correction (2026-12-13)
+
+**Why.** Some Test 2 datasets (Element, MGI, HiSeq 2500, Ultima) have GC coverage patterns well
+outside the training range. If that explains their errors, rescaling for it should help.
+
+**How.** New experimental option `--gc-correct` (`vntrlen/gccorrect.py`). vntrlen already
+measures each sample's relative depth in 8 GC bins (25-65% GC). The correction compares that curve
+with the training people's average curve (stored as `gc_curve.json` next to the model) and
+multiplies each depth-based signal by the ratio at the repeat's GC content (the repeat-to-flank
+ratios by the ratio of the two). The model itself is unchanged. All 12 Test 2 datasets were
+genotyped again with the option on and scored the same way.
+
+| Dataset | Mean error, uncorrected | Mean error, corrected | 90% intervals, uncorrected -> corrected |
+|---|---|---|---|
+| A0 NovaSeq PCR-free (baseline) | 1.00 | 1.02 | 92% -> 92% |
+| A1 NovaSeq PCR-plus | 1.23 | 1.21 | 91% -> 90% |
+| A2 HiSeq X PCR-free | 1.58 | 1.71 | 88% -> 87% |
+| A3 HiSeq X PCR-plus | 1.43 | 1.61 | 93% -> 92% |
+| C0 NovaSeq PCR-free (baseline) | 1.08 | 1.10 | 93% -> 93% |
+| C1 NovaSeq PCR-plus | 1.26 | 1.23 | 91% -> 91% |
+| C2 HiSeq X PCR-free | 1.40 | 1.49 | 89% -> 89% |
+| C3 HiSeq X PCR-plus | 1.52 | 1.64 | 92% -> 91% |
+| D Ultima | 4.09 | 4.13 | 67% -> 67% |
+| E Element | 2.15 | 2.31 | 90% -> 88% |
+| F MGI/BGI | 3.26 | 3.41 | 87% -> 86% |
+| G HiSeq 2500 2x126 | 2.87 | 3.96 | 83% -> 83% |
+
+**Result.** The correction made things worse almost everywhere. Only NovaSeq PCR-plus improved,
+by 2%. The datasets with the most unusual GC patterns, which it was meant to help, got 1-38%
+worse, mostly at the most variable repeats (G at repeats varying by 100+ units: 111 -> 163). A
+coverage curve from random 2 kb windows does not capture how coverage behaves inside repeat
+arrays, so scaling by it adds noise rather than removing bias. The 8-person check on ordinary
+test people was not run: the baselines (A0, C0) already got slightly worse.
+
+**Claim.** No GC correction is applied. `--gc-correct` stays as an experimental option and is
+not recommended; unusual GC patterns are flagged (`gc_coverage_untested`) instead. The model
+bundle does not include `gc_curve.json`, so the option only works with a model set that has one.
+PCR-plus libraries: see Test 2 (error +20%, flagged).
+
 ---
 
 ## Feature checks (input handling)
@@ -482,4 +521,4 @@ again), so we expect the same result, but did not test it directly.
   CHM13 file) should give calls close to the original alignment's. Done: they did, and the
   `realigned_from` flag was lifted (see the realignment result above).
 - **Test 4 — PCR and GC.** PCR-free vs PCR-plus libraries of the same person (Test 2 data A, C, F); check whether
-  applying the per-sample GC-coverage correction removes any difference.
+  applying the per-sample GC-coverage correction removes any difference. Done: it did not (see Test 4 above).

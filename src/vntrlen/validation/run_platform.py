@@ -169,6 +169,8 @@ def main() -> None:
     ap.add_argument("ids", nargs="*")
     ap.add_argument("--workers", type=int, default=30)
     ap.add_argument("--keep-reads", action="store_true")
+    ap.add_argument("--gc-correct", action="store_true",
+                    help="Test 4: genotype with the GC correction; results in work/platform/gc_corrected/")
     a = ap.parse_args()
     if a.action == "list":
         for k, (p, what, url, frac) in DATASETS.items():
@@ -182,18 +184,20 @@ def main() -> None:
         log.write_text("id\tperson\taction\tseconds\tstatus\n")
     for did in a.ids or list(DATASETS):
         person = DATASETS[did][0]
-        dest = OUT / f"{did}.tsv"
+        res_dir = OUT / "gc_corrected" if a.gc_correct else OUT
+        res_dir.mkdir(exist_ok=True)
+        dest = res_dir / f"{did}.tsv"
         if a.action == "genotype" and dest.exists():
             continue
         t0, status = time.time(), "ok"
         try:
             reads = fetch(did)
             if a.action == "genotype":
-                run_dir = OUT / f"_{did}"
+                run_dir = res_dir / f"_{did}"
                 res = genotype.run(str(REF), None, [Sample(person, alignment=str(reads))],
-                                   run_dir, None, a.workers, 8)
+                                   run_dir, None, a.workers, 8, gc_correct=a.gc_correct)
                 res.write_csv(dest, separator="\t", float_precision=3)
-                (OUT / f"{did}.run_info.json").write_text((run_dir / "run_info.json").read_text())
+                (res_dir / f"{did}.run_info.json").write_text((run_dir / "run_info.json").read_text())
                 for f in run_dir.iterdir():
                     f.unlink()
                 run_dir.rmdir()
