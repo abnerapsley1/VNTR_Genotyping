@@ -29,7 +29,7 @@ repeats that assemble well, and may flatter performance at the hardest ones.
 | Ultima UG100 | Tested (Test 2 D), flagged | Not usable: error 4.1 units, intervals 67% |
 | MGI/BGI DNBSEQ | Tested (Test 2 F), flagged | Error 3.3 units overall, 2.5 away from ALT regions (baseline 0.9); estimates run short at variable repeats; intervals 87% |
 | HiSeq 2500, 2x126 reads | Tested (Test 2 G), flagged | Error 2.9 units vs 0.8 for the same person's NovaSeq data; intervals 83% |
-| NovaSeq X; reads longer than 151 bp | Not yet tested (Test 2 H planned) | None yet; flagged by instrument or read length |
+| NovaSeq X; reads longer than 151 bp | Not tested (no public data with long-read truth found) | Flagged by instrument or read length |
 | Other aligners (DRAGEN, minimap2, ...) and FASTQ input | Planned (Test 3) | None yet |
 | PCR-amplified libraries, GC correction | Planned (Test 4) | None yet |
 | Repeats outside the catalogue (new-repeat model) | Tested on held-out repeats (research) + package parity | Mean error 2.5 units; never PASS; intervals too narrow at highly variable repeats |
@@ -296,7 +296,7 @@ run short); flagged. Older Illumina data with short reads (HiSeq 2500, 2x126): e
 times the same person's NovaSeq data; flagged. Ultima: not usable; flagged. A BAM aligned without ALT-awareness is badly
 wrong at the 5% of repeats near ALT regions (MGI data F); vntrlen now detects this and flags
 those calls.
-The remaining Test 2 dataset (NovaSeq X, H) is below.
+NovaSeq X (H) was skipped: no public dataset with long-read truth was found (2026-12-12).
 
 ---
 
@@ -444,7 +444,7 @@ again), so we expect the same result, but did not test it directly.
 
 ## Planned tests
 
-- **Test 2 — same person, different sequencing (D-G done, above; H remaining).** HG002 and HG005 (long-read truth, never
+- **Test 2 — same person, different sequencing (D-G done, above; H skipped: no public data found).** HG002 and HG005 (long-read truth, never
   used in training) and test person HG00514, with public data from other platforms and library
   preps. Data located 2026-12-10; most are indexed BAM/CRAM on public servers, so only the reads
   near the catalogue repeats (about 5% of each file) need downloading. Shortlist, chosen so that
@@ -459,7 +459,7 @@ again), so we expect the same result, but did not test it directly.
   | E | HG005 Element AVITI, 78x (GIAB, GRCh38 no-alt) | chemistry; reference variant |
   | F | HG002 MGI/BGI DNBSEQ, PCR, 100x (GIAB; GRCh38 with alts) | platform + PCR; thin to 30x |
   | G | HG00514 HiSeq 2500, PCR-free, ~75x (HGSVC, same reference; listed as 2x250, actually 2x126) | read length |
-  | H | HG002 NovaSeq X, 30x (FASTQ only, needs alignment) | newest Illumina |
+  | H | HG002 NovaSeq X, 30x: skipped, no public data found | newest Illumina |
 
   vntrlen reads each repeat +/- 11 kb, so a streamed file is about 25-30% of the whole file
   (not 5% as first estimated); datasets are therefore processed one at a time and the reads
