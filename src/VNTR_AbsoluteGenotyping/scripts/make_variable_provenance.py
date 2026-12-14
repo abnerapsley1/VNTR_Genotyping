@@ -209,10 +209,10 @@ SUPER = {"Read depth": "Short-read derived", "Short-read signal": "Short-read de
          "Long-read panel statistics": "Long-read assembly derived",
          "Repeat annotation (motifs)": "Long-read assembly derived",
          "Truth": "Long-read assembly derived",
-         "Repeat definition": "Reference derived", "Reference sequence": "Reference derived",
-         "Repeat annotation (genome context)": "Reference derived",
+         "Repeat definition": "Reference-anchored annotation", "Reference sequence": "Reference-anchored annotation",
+         "Repeat annotation (genome context)": "Reference-anchored annotation",
          "Model-internal estimate": "Model-derived (combines short-read signals with curves learned from long-read truth)"}
-SUPER_BY_VAR = {"cov_is_segdup": "Reference derived",                  # segmental-duplication annotation
+SUPER_BY_VAR = {"cov_is_segdup": "Reference-anchored annotation",                  # segmental-duplication annotation
                 "cov_reciprocal_overlap": "Long-read assembly derived"}   # fit of the long-read record to the repeat
 
 
