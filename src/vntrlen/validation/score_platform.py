@@ -17,6 +17,7 @@ training conditions):
     python src/vntrlen/validation/score_platform.py platform        # work/platform/<id>.tsv
     python src/vntrlen/validation/score_platform.py platform-gc     # work/platform/gc_corrected/<id>.tsv (Test 4)
     python src/vntrlen/validation/score_platform.py realign         # work/realign/realigned/<sample>.tsv
+    python src/vntrlen/validation/score_platform.py singleend       # work/singleend/<sample>.tsv
     python src/vntrlen/validation/score_platform.py aligners        # work/aligners/<aligner>/<sample>.tsv (Test 3)
                                                                     # (+ rows split near_alt / not_near_alt)
 -> scores.tsv in that folder (+ printed table)
@@ -61,13 +62,18 @@ def calls(path: Path) -> pl.DataFrame:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("test", choices=["platform", "platform-gc", "realign", "aligners"])
+    ap.add_argument("test", choices=["platform", "platform-gc", "realign", "aligners", "singleend"])
     a = ap.parse_args()
     if a.test in ("platform", "platform-gc"):   # platform-gc: Test 4, genotyped with --gc-correct
         folder = score.WORK / "platform" / ("gc_corrected" if a.test == "platform-gc" else "")
         files = {p.stem: p for p in sorted(folder.glob("*.tsv")) if p.stem in DATASETS}
         what = {k: DATASETS[k][1] for k in files}
         base_of = {k: BASELINE.get(DATASETS[k][0]) for k in files}
+    elif a.test == "singleend":
+        folder = score.WORK / "singleend"
+        files = {f"{p.stem}_singleend": p for p in sorted(folder.glob("*.tsv")) if p.stem != "scores"}
+        what = {k: "same reads, pairing removed" for k in files}
+        base_of = {k: None for k in files}
     elif a.test == "aligners":
         folder = score.WORK / "aligners"
         files = {f"{p.stem}_{p.parent.name}": p for p in sorted(folder.glob("*/*.tsv")) if p.parent.name != "fastq"}
@@ -79,7 +85,7 @@ def main() -> None:
         what = {k: "realigned by vntrlen" for k in files}
         base_of = {k: None for k in files}
     data = {k: calls(p) for k, p in files.items()}
-    if a.test not in ("realign", "aligners"):  # a test person's baseline: the shipped test scoring of their 1000 Genomes data
+    if a.test not in ("realign", "aligners", "singleend"):  # a test person's baseline: the shipped test scoring of their 1000 Genomes data
         ref, _ = score.truth_and_loci()
         for k in list(files):
             sid = DATASETS[k][0]
@@ -88,7 +94,7 @@ def main() -> None:
                     "sample_id", "locus_id", "est_units", "ci90_lo_units", "ci90_hi_units", "tier")
                 what[f"{sid}_original"] = "1000 Genomes NovaSeq 6000 PCR-free (shipped test scoring)"
                 base_of[k], base_of[f"{sid}_original"] = f"{sid}_original", None
-    if a.test in ("realign", "aligners"):   # baseline: the shipped test scoring of the original alignment
+    if a.test in ("realign", "aligners", "singleend"):   # baseline: the shipped test scoring of the original alignment
         ref, _ = score.truth_and_loci()
         for k in list(files):
             sid = files[k].stem

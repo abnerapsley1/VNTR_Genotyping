@@ -130,6 +130,10 @@ sequencing conditions. Otherwise the call is `LOW_CONF`; `NA` means no estimate.
 | Flag | Meaning |
 |---|---|
 | `signal_outside_training_range` | this sample's read signal is outside what the repeat's model has seen |
+| `one_copy_chrX` | the sample has one X (a man): this chrX call, outside the pseudoautosomal regions, is the length of that one copy |
+| `chrY_untrained` | the sample has a Y: this chrY call is the length of the one copy; no training data on chrY, so never PASS |
+| `no_chrY_in_sample` | the sample has no Y: no call at this chrY repeat |
+| `sex_chromosome_copies_unclear` | the copies of X or Y could not be read clearly from the data (or too few repeats to measure): this chrX/chrY call is not adjusted and never PASS |
 | `estimate_capped` | the estimate was more than 3 times the longest length seen at this repeat in the long-read panel and was capped there (with its interval); never PASS. Usually a sign of misplaced reads in the flanks |
 | `new_repeat_model` | repeat outside the catalogue; general model (mean error ~2.5 units on held-out repeats) |
 | `motif_inferred` | motif inferred from the reference (new repeats without BED columns 4-5) |

@@ -39,6 +39,7 @@ repeats that assemble well, and may flatter performance at the hardest ones.
 | Chromosomes named `1` instead of `chr1` (same GRCh38 sequence) | Checked (feature check) | Calls identical to the `chr1` file |
 | Reads aligned to other builds (CHM13, hg19) | Refused, or realigned with `--realign` (checked on one test person: same accuracy as the original alignment) | Not flagged; source build recorded in run_info.json |
 | BED and output in hg19 or CHM13 coordinates (`--coords`) | Checked (feature check) | 99% of catalogue repeats convert; calls identical to GRCh38 runs |
+| Sex chromosomes (chrX, chrY) | **Tested** (52 test people), fixed | Women's chrX: error 1.03, intervals 94%. Men's chrX: now the length of the one copy, error 0.78, intervals 92% (before the fix: reported double, error 15). chrY: no calls for women; men's calls are LOW_CONF (no training data; error 1.9, intervals 67%) |
 | Exome / targeted panels | Not supported | Out of scope |
 
 Until a condition is tested, results outside the first row should be treated as unvalidated.
@@ -343,6 +344,45 @@ against the original alignment's calls. DRAGEN is commercial and was not availab
 **Claim.** minimap2 alignments: usable away from ALT regions (error +37%), flagged; calls near ALT
 regions unreliable and flagged. bwa-mem2 (with the `.alt` file): equivalent to BWA-MEM. For best
 results give vntrlen BWA-MEM or bwa-mem2 (ALT-aware) alignments, or FASTQ files. DRAGEN: untested.
+
+## Sex chromosomes (2026-12-14)
+
+**Why.** The models learned "combined length of both copies" from people with two copies. On
+chrX outside the pseudoautosomal regions (PAR), men have one copy, so their long-read truth has one
+haplotype; those calls were left out of training and of Test 0's scoring. chrY has no training data.
+
+**How.** The shipped models were run on all 1,819 chrX and 226 chrY repeats for the 52 test
+people (27 women, 25 men; `validation/score_sexchrom.py`) and scored against every long-read truth,
+including one-haplotype truth.
+
+| | Before the fix | After the fix |
+|---|---|---|
+| Women, chrX outside PAR (46,863 calls) | error 1.03, within 1 unit 87%, intervals 94% | unchanged |
+| Women, chrX PAR (1,667) | error 1.25, intervals 89% | unchanged |
+| Men, chrX outside PAR (43,561) | error 15.2: the estimate was twice the one copy; intervals 1%, yet 93% PASS | error 0.78, within 1 unit 90%, intervals 92% |
+| Men, chrY (3,594) | error 31.2, intervals 5%, 99% PASS | error 1.90, within 1 unit 70%, intervals 67%; never PASS |
+| Women, chrY | 4,287 calls on a chromosome they do not have, mostly PASS | no calls |
+
+**What was wrong.** vntrlen estimated "both copies" everywhere, so for a man's chrX it reported
+about twice the length of his one X (the estimate tracked 2x the truth: error 1.56, intervals 92%),
+and it made confident calls on chrY for women from stray reads.
+
+**Fix (`conditions.sex_chromosomes`, `genotype.sex_adjust`).** vntrlen now reads the copies of X and
+Y from each sample's own reads: the median flank depth (mapping quality 20+) at chrX repeats outside
+PAR, and at chrY repeats, relative to autosomal repeats. Across the 290 model people: one X
+0.46-0.49, two X 0.76-0.96; Y present 0.36 or more, absent 0.004 or less, a clean gap. Then:
+- one X: chrX calls outside PAR (estimate and interval) are halved to the length of the one copy,
+  flagged `one_copy_chrX`;
+- Y present: chrY calls are halved the same way, flagged `chrY_untrained`, and never PASS;
+- no Y: chrY repeats get no call (`no_chrY_in_sample`);
+- in between, or fewer than 20 repeats to measure: calls there are flagged
+  `sex_chromosome_copies_unclear` and never PASS.
+The copies found are written to `run_info.json` (`sex_chromosomes`). For all 52 test people the
+data agreed with the recorded sex. One training person recorded as male (HG02300) has two X
+copies and no Y in the data; vntrlen goes by the data.
+
+**Claim.** chrX calls are as accurate for men (one copy) as for women (both copies). chrY calls
+for men are rough and never PASS. No chrY calls for samples without a Y.
 
 ## Test 4 — GC-coverage correction (2026-12-13)
 

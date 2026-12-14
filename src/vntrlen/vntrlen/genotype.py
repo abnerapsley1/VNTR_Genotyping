@@ -91,6 +91,50 @@ def cap_estimates(df: pl.DataFrame) -> pl.DataFrame:
         capped=hit)
 
 
+NUM_COLS = ("est_units", "est_bp", "ci90_lo_units", "ci90_hi_units", "ci90_lo_bp", "ci90_hi_bp")
+SEX_FLAGS = dict(one_x="one_copy_chrX", y="chrY_untrained", no_y="no_chrY_in_sample",
+                 unclear="sex_chromosome_copies_unclear")
+
+
+def sex_adjust(df: pl.DataFrame, sc: dict | None) -> pl.DataFrame:
+    """Sex chromosomes (conditions.sex_chromosomes): one-copy chrX/chrY calls are halved to the length
+    of that one copy; chrY in a sample without Y gets no call; chrY calls (no training data) and
+    calls where the copy number is unclear are never PASS."""
+    if not sc or df.height == 0:
+        return df
+    chrom = pl.col("chrom").cast(pl.Utf8)
+    if "locus_id" in df.columns:           # chrom can be empty where extraction found no reads
+        chrom = pl.coalesce(chrom, pl.col("locus_id").str.split(":").list.get(0))
+    df = df.with_columns(_chrom=chrom)
+    c = pl.col("_chrom").str.strip_prefix("chr")
+    x = (c == "X") & ~conditions.in_par(df.with_columns(chrom=pl.col("_chrom")))
+    y = c == "Y"
+
+    def flag(cond, name):
+        return pl.when(cond).then(pl.when(pl.col("flags") == ".").then(pl.lit(name))
+                                  .otherwise(pl.col("flags") + "," + name)).otherwise(pl.col("flags"))
+
+    def demote(cond):
+        return pl.when(cond & (pl.col("tier") == "PASS")).then(pl.lit("LOW_CONF")).otherwise(pl.col("tier"))
+
+    called = pl.col("tier") != "NA"
+    if sc.get("x_copies") == 1:
+        df = df.with_columns([pl.when(x).then(pl.col(k) / 2).otherwise(pl.col(k)).alias(k) for k in NUM_COLS])
+        df = df.with_columns(flags=flag(x & called, SEX_FLAGS["one_x"]))
+    elif sc.get("x_copies") is None:
+        df = df.with_columns(tier=demote(x), flags=flag(x & called, SEX_FLAGS["unclear"]))
+    if sc.get("y_present") is False:
+        df = df.with_columns([pl.when(y).then(None).otherwise(pl.col(k)).alias(k) for k in NUM_COLS])
+        df = df.with_columns(tier=pl.when(y).then(pl.lit("NA")).otherwise(pl.col("tier")),
+                             flags=pl.when(y).then(pl.lit(SEX_FLAGS["no_y"])).otherwise(pl.col("flags")))
+    elif sc.get("y_present") is True:
+        df = df.with_columns([pl.when(y).then(pl.col(k) / 2).otherwise(pl.col(k)).alias(k) for k in NUM_COLS])
+        df = df.with_columns(tier=demote(y), flags=flag(y & called, SEX_FLAGS["y"]))
+    else:
+        df = df.with_columns(tier=demote(y), flags=flag(y & called, SEX_FLAGS["unclear"]))
+    return df.drop("_chrom")
+
+
 def predict_rows(feat: pl.DataFrame, ms: store.ModelSet, single_end: bool,
                  sample_flags: list[str] | None = None, not_alt_aware: bool = False) -> pl.DataFrame:
     loci = ms.loci
@@ -306,6 +350,7 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
                 for name, lids in by_set.items()]
         if new_bed is not None:
             jobs.append((base, bedmod.to_targets(new_bed), True))
+        sexchr = None
         for ms, tg, is_new in jobs:
             # catalogue repeats are extracted at the catalogue coordinates with the model set's own
             # motifs, so features match how the model was built
@@ -318,17 +363,21 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
                 if train_curve is None:
                     raise SystemExit(f"--gc-correct: model set '{ms.name}' has no {gccorrect.FILE}")
                 feat = gccorrect.correct(feat, nuis.get("gc_depth_curve"), train_curve)
+            if not is_new or sexchr is None:     # copies of X / Y: from the catalogue repeats when present
+                sexchr = conditions.sex_chromosomes(feat)
             cflags = conditions.check(prof, smp.sample_id, conditions.load(ms.dir))
             sflags = ref_flags + cflags
             sample_info[smp.sample_id] = dict(profile=prof, flags=sflags, paired=paired, reference=ref_info,
-                                              gc_corrected=gc_correct)
+                                              gc_corrected=gc_correct, sex_chromosomes=sexchr)
             if cflags and not is_new:
                 print(f"[{smp.sample_id}] outside the conditions model set '{ms.name}' was trained on: "
                       f"{', '.join(cflags)}; its calls are LOW_CONF at best (see VALIDATION.md)")
             if is_new:
-                new_results.append(predict_new_rows(feat, new_bed, new_cov, new_model, ms, not paired, sflags))
+                new_results.append(sex_adjust(predict_new_rows(feat, new_bed, new_cov, new_model, ms, not paired,
+                                                               sflags), sexchr))
             else:
-                results.append(predict_rows(feat, ms, not paired, sflags, not_alt_aware).select(OUT_COLUMNS))
+                results.append(sex_adjust(predict_rows(feat, ms, not paired, sflags, not_alt_aware), sexchr)
+                               .select(OUT_COLUMNS))
     parts = []
     if results:
         calls = pl.concat(results).rename({"locus_id": "model_locus_id"}).drop("chrom", "start", "end")

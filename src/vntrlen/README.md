@@ -164,8 +164,9 @@ Also: `genotypes_matrix.tsv` (repeats x samples), `skipped_repeats.tsv` (with re
   Versions of GRCh38 other than the 1000 Genomes analysis set are accepted but flagged; hg19 and
   CHM13 alignments need `--realign` (slow).
   Short reads only. Exome and targeted panels are refused.
-- On chrX and chrY the "both alleles" length assumes two copies; calls for males there should be
-  treated with care.
+- Sex chromosomes: the copies of X and Y are read from the data. For a sample with one X, chrX calls
+  (outside the pseudoautosomal regions) are the length of that one copy; chrY calls are rough (no
+  training data) and never PASS, and samples without a Y get no chrY calls.
 - Depth below 15x is flagged (at 10x the intervals hold 92% overall but only 86-89% at repeats
   whose length varies between people). PCR-plus libraries (error +20%) and HiSeq X data (error +30-58%, intervals too
   narrow at variable repeats) are flagged (Test 2), as are Element AVITI and MGI/BGI DNBSEQ (error doubles or more, estimates run short), older HiSeq 2500 2x126 data (error almost 4x) and Ultima

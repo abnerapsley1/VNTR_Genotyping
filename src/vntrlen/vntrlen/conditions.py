@@ -152,6 +152,60 @@ def alt_awareness(path: str, fasta: str | None = None, sites: list | None = None
     return dict(alt_aware=share <= ALT_MAPQ0_MAX, mapq0_share=round(share, 3), n_reads=n)
 
 
+# ---- sex chromosomes --------------------------------------------------------------------
+# The models learned "both copies" from people with two copies.  A man has one X (outside the
+# pseudoautosomal regions, PAR) and one Y, so his raw estimate there is about twice the length of
+# that one copy (VALIDATION.md, sex chromosomes).  Copies are read from the data: the median
+# flank depth (mapping quality >= 20) at chrX / chrY repeats relative to autosomal repeats.
+# 290 people: one X 0.46-0.49, two X 0.76-0.96; Y present >= 0.36, absent <= 0.004.
+PAR_X = [(10_000, 2_781_479), (155_701_382, 156_030_895)]      # GRCh38, 0-based half-open
+X_ONE_MAX, X_TWO_MIN = 0.6, 0.7
+Y_ABSENT_MAX, Y_PRESENT_MIN = 0.05, 0.15
+SEX_MIN_REPEATS = 20
+
+
+def _bare(chrom):
+    import polars as pl
+    return chrom.cast(pl.Utf8).str.strip_prefix("chr")
+
+
+def in_par(df):
+    """Boolean expression: the row (chrom, start, end; 0-based) overlaps an X pseudoautosomal region."""
+    import polars as pl
+    hit = pl.lit(False)
+    for s, e in PAR_X:
+        hit = hit | ((pl.col("end") > s) & (pl.col("start") < e))
+    return (_bare(pl.col("chrom")) == "X") & hit
+
+
+def sex_chromosomes(feat) -> dict:
+    """Copies of chrX (outside PAR) and presence of chrY, from extracted features.
+
+    x_copies: 1, 2 or None (unclear / too few repeats); y_present: True, False or None."""
+    import polars as pl
+    if feat.height == 0 or "flank_depth_d20_w2000" not in feat.columns:
+        return dict(x_copies=None, y_present=None, x_ratio=None, y_ratio=None, n_x=0, n_y=0)
+    d = feat.select(pl.col("chrom"), start=pl.col("array_start0"), end=pl.col("array_end0"),
+                    dep=pl.col("flank_depth_d20_w2000").cast(pl.Float64))
+    c = _bare(pl.col("chrom"))
+    auto = d.filter(~c.is_in(["X", "Y", "M", "MT"]) & ~pl.col("chrom").cast(pl.Utf8).str.contains("_"))["dep"]
+    x = d.filter((c == "X") & ~in_par(d))["dep"]
+    y = d.filter(c == "Y")["dep"]
+    a = auto.median() if auto.len() >= SEX_MIN_REPEATS else None
+    out = dict(n_x=int(x.len()), n_y=int(y.len()), x_ratio=None, y_ratio=None, x_copies=None, y_present=None)
+    if not a or a <= 0:
+        return out
+    if x.len() >= SEX_MIN_REPEATS:
+        r = float(x.median()) / a
+        out["x_ratio"] = round(r, 4)
+        out["x_copies"] = 1 if r < X_ONE_MAX else 2 if r > X_TWO_MIN else None
+    if y.len() >= SEX_MIN_REPEATS:
+        r = float(y.median()) / a
+        out["y_ratio"] = round(r, 4)
+        out["y_present"] = True if r > Y_PRESENT_MIN else False if r < Y_ABSENT_MAX else None
+    return out
+
+
 def near_alt(df, regions: list | None = None):
     """For each row of df (chrom, start, end; 0-based), whether it overlaps an ALT region."""
     import polars as pl
