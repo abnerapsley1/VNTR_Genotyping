@@ -27,6 +27,11 @@ from . import (__version__, align, annotate, bed as bedmod, checks, conditions, 
                liftover, newrepeat, paths, stack, store)
 
 MAX_REF_N_FRAC = 0.5   # new repeats over reference gaps are skipped
+# estimates are capped at this multiple of the longest length the long-read panel has at the repeat:
+# a near-zero denominator in a depth ratio (e.g. flanks the aligner left at mapping quality 0) can
+# otherwise extrapolate to absurd lengths.  At 3x no call of the 52 test people changes (VALIDATION.md, Test 3).
+CAP_FACTOR = 3.0
+CAP_FLAG = "estimate_capped"
 OUT_COLUMNS = ["sample_id", "locus_id", "chrom", "start", "end", "period", "est_units", "est_bp",
                "ci90_lo_units", "ci90_hi_units", "ci90_lo_bp", "ci90_hi_bp", "tier", "flags",
                "model_set", "model_version"]
@@ -73,6 +78,19 @@ def add_curve_estimates(feat: pl.DataFrame, loci: pl.DataFrame, single_end: bool
                              curve_outside_range=pl.Series(out))
 
 
+def cap_estimates(df: pl.DataFrame) -> pl.DataFrame:
+    """Cap est_units (and the interval) at CAP_FACTOR x the panel's longest length; adds `capped`."""
+    if "cov_max_combined_units" not in df.columns:
+        return df.with_columns(capped=pl.lit(False))
+    cap = pl.col("cov_max_combined_units").cast(pl.Float64) * CAP_FACTOR
+    hit = (cap.is_finite() & (cap > 0) & (pl.col("est_units") > cap)).fill_null(False)
+    return df.with_columns(
+        est_units=pl.when(hit).then(cap).otherwise(pl.col("est_units")),
+        ci90_lo_units=pl.when(hit).then(pl.min_horizontal("ci90_lo_units", cap)).otherwise(pl.col("ci90_lo_units")),
+        ci90_hi_units=pl.when(hit).then(cap).otherwise(pl.col("ci90_hi_units")),
+        capped=hit)
+
+
 def predict_rows(feat: pl.DataFrame, ms: store.ModelSet, single_end: bool,
                  sample_flags: list[str] | None = None, not_alt_aware: bool = False) -> pl.DataFrame:
     loci = ms.loci
@@ -84,10 +102,13 @@ def predict_rows(feat: pl.DataFrame, ms: store.ModelSet, single_end: bool,
     df = stack.add_transfer(df, st)
     t_all, shifts = ms.conformal()
     df = stack.predict(df, st, t_all, shifts)
+    df = cap_estimates(df)
     bpu = pl.col("bp_per_unit")
     df = df.with_columns(est_bp=pl.col("est_units") * bpu, ci90_lo_bp=pl.col("ci90_lo_units") * bpu,
                          ci90_hi_bp=pl.col("ci90_hi_units") * bpu)
     df = tiers(df)
+    df = df.with_columns(tier=pl.when(pl.col("capped") & (pl.col("tier") == "PASS")).then(pl.lit("LOW_CONF"))
+                         .otherwise(pl.col("tier")))
     # no estimate: blank the numbers so a model guess from zero signal is never read as a call
     na = pl.col("tier") == "NA"
     df = df.with_columns([pl.when(na).then(None).otherwise(pl.col(c)).alias(c) for c in
@@ -100,7 +121,8 @@ def predict_rows(feat: pl.DataFrame, ms: store.ModelSet, single_end: bool,
         df = df.with_columns(tier=pl.when(alt & (pl.col("tier") == "PASS")).then(pl.lit("LOW_CONF"))
                              .otherwise(pl.col("tier")))
     flags = []
-    for oob, t, near in zip(df["curve_outside_range"].to_list(), df["tier"].to_list(), alt.to_list()):
+    for oob, t, near, cap in zip(df["curve_outside_range"].to_list(), df["tier"].to_list(), alt.to_list(),
+                                 df["capped"].to_list()):
         if t == "NA":
             flags.append("no_reads")
             continue
@@ -111,6 +133,8 @@ def predict_rows(feat: pl.DataFrame, ms: store.ModelSet, single_end: bool,
             f.append(conditions.ALT_FLAG)
         if oob:
             f.append("signal_outside_training_range")
+        if cap:
+            f.append(CAP_FLAG)
         flags.append(",".join(f) or ".")
     return df.with_columns(flags=pl.Series(flags), model_set=pl.lit(ms.name),
                            model_version=pl.lit(ms.manifest.get("version", "?")))
@@ -272,7 +296,7 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
         not_alt_aware = alt_check.get("alt_aware") is False
         if not_alt_aware:
             print(f"[{smp.sample_id}] the reads were aligned without ALT-awareness (the reference has ALT "
-                  f"contigs but BWA was not given its .alt file: {alt_check['mapq0_share']:.0%} of reads at "
+                  f"contigs but the aligner did not use its .alt file, e.g. BWA without it, or minimap2: {alt_check['mapq0_share']:.0%} of reads at "
                   "the check sites have mapping quality 0). Calls near ALT regions (about 5% of repeats) are "
                   f"flagged {conditions.ALT_FLAG} and are LOW_CONF at best; realign ALT-aware, or give the "
                   "FASTQ files, to fix this (see VALIDATION.md)")

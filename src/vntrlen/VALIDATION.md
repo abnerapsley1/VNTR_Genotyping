@@ -30,7 +30,7 @@ repeats that assemble well, and may flatter performance at the hardest ones.
 | MGI/BGI DNBSEQ | Tested (Test 2 F), flagged | Error 3.3 units overall, 2.5 away from ALT regions (baseline 0.9); estimates run short at variable repeats; intervals 87% |
 | HiSeq 2500, 2x126 reads | Tested (Test 2 G), flagged | Error 2.9 units vs 0.8 for the same person's NovaSeq data; intervals 83% |
 | NovaSeq X; reads longer than 151 bp | Not tested (no public data with long-read truth found) | Flagged by instrument or read length |
-| Other aligners (DRAGEN, minimap2, ...) and FASTQ input | Planned (Test 3) | None yet |
+| Other aligners: minimap2 | Tested (Test 3), flagged | Away from ALT regions error 1.00 vs 0.73 with BWA-MEM (one person); near ALT regions badly wrong, flagged and LOW_CONF. bwa-mem2: running. DRAGEN: not available to test |
 | PCR-amplified libraries, GC correction | Tested (Test 4) | PCR-plus effect covered by Test 2. A per-sample GC correction did not help: error rose for 10 of 12 datasets; not used by default |
 | Repeats outside the catalogue (new-repeat model) | Tested on held-out repeats (research) + package parity | Mean error 2.5 units; never PASS; intervals too narrow at highly variable repeats |
 | Single-end reads | Tested once (Test 2 D, Ultima) | Poor: mean error 4.1 units, intervals 67%. Flagged `single_end_unvalidated`; calls are never PASS |
@@ -297,6 +297,48 @@ times the same person's NovaSeq data; flagged. Ultima: not usable; flagged. A BA
 wrong at the 5% of repeats near ALT regions (MGI data F); vntrlen now detects this and flags
 those calls.
 NovaSeq X (H) was skipped: no public dataset with long-read truth was found (2026-12-12).
+
+## Test 3 — other aligners (2026-12-14, minimap2 done, bwa-mem2 running)
+
+**Why.** All training data was aligned with BWA-MEM (ALT-aware). Users may have minimap2,
+bwa-mem2 or DRAGEN alignments.
+
+**How.** Test person HG00099's 1000 Genomes CRAM was turned back into paired FASTQ (all primary
+reads) and aligned again to the same GRCh38 reference with each aligner's default short-read
+settings (`validation/run_aligners.sh`): minimap2 2.31 `-ax sr`; bwa-mem2 2.2.1 with the `.alt`
+file. Then duplicate marking, CRAM, and vntrlen on the result; scored against long-read truth and
+against the original alignment's calls. DRAGEN is commercial and was not available.
+
+| | Original (BWA-MEM, ALT-aware) | minimap2 |
+|---|---|---|
+| Mean error, all repeats | 0.78 | 2.24 |
+| Away from ALT regions (56,468 repeats) | 0.73 | 1.00 |
+| Near ALT regions (3,049) | 1.65 | 25.2 |
+| Within 1 unit | 89% | 87% |
+| 90% intervals contain the truth | 96% | 93% |
+| PASS calls (error among them) | 99% (0.70) | 92% (0.84) |
+| Repeats varying by 20-99 units / 100+ units | 4.9 / 23.9 | 15.3 / 90.3 |
+| Same estimate as original (within 0.5 unit) | | 89% |
+
+- minimap2 is not ALT-aware: reads in regions that have ALT contigs get mapping quality 0. vntrlen
+  detects this (98% of reads at the check sites at mapping quality 0), and every call near an
+  ALT region is flagged `near_alt_not_alt_aware` and LOW_CONF. The shipped conditions also flag
+  `aligner_untested:minimap2`, so no call is PASS on the strict reading.
+- Away from ALT regions, minimap2 calls are usable but about 37% less accurate, mostly at the
+  most variable repeats. Typical calls do not move (median difference 0.00).
+- **Bug found and fixed: unbounded estimates.** In the first run about 100 calls near ALT regions
+  had absurd estimates (up to 305,000 units; mean error 13.3). minimap2 left the flanks of these
+  repeats at mapping quality 0, so the flank depth used as a denominator was near zero (0.002 vs
+  36 in the original), and the depth ratios exploded (up to 3,367 vs 0.57). The curve's straight-line
+  extrapolation turned that into lengths thousands of times too long. Estimates are now capped
+  at 3x the longest length the long-read panel has at that repeat, flagged `estimate_capped`
+  and LOW_CONF at best (`genotype.cap_estimates`). At 3x, none of the 3.04 million calls of the
+  52 test people changes (Test 0 numbers unchanged); a 2x cap would change 4. The table above is
+  with the cap (109 calls capped); without it the mean error was 13.3.
+
+**Claim.** minimap2 alignments: usable away from ALT regions (error +37%), flagged; calls near ALT
+regions unreliable and flagged. For best results give vntrlen BWA-MEM (ALT-aware) alignments or
+FASTQ files. bwa-mem2: result pending. DRAGEN: untested.
 
 ## Test 4 — GC-coverage correction (2026-12-13)
 

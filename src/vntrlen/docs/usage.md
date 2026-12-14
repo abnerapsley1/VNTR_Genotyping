@@ -130,10 +130,11 @@ sequencing conditions. Otherwise the call is `LOW_CONF`; `NA` means no estimate.
 | Flag | Meaning |
 |---|---|
 | `signal_outside_training_range` | this sample's read signal is outside what the repeat's model has seen |
+| `estimate_capped` | the estimate was more than 3 times the longest length seen at this repeat in the long-read panel and was capped there (with its interval); never PASS. Usually a sign of misplaced reads in the flanks |
 | `new_repeat_model` | repeat outside the catalogue; general model (mean error ~2.5 units on held-out repeats) |
 | `motif_inferred` | motif inferred from the reference (new repeats without BED columns 4-5) |
 | `single_end_unvalidated` | single-end data; the models were trained on paired-end data (Ultima single-end data tested poorly; calls are never PASS) |
-| `near_alt_not_alt_aware` | the reads were aligned without ALT-awareness (the reference has `_alt` contigs but BWA was not given its `.alt` file), and this repeat lies in a region with an ALT copy, where reads are misplaced; never PASS. Realign ALT-aware or give the FASTQ files |
+| `near_alt_not_alt_aware` | the reads were aligned without ALT-awareness (the reference has `_alt` contigs but the aligner did not use its `.alt` file: BWA without it, or minimap2), and this repeat lies in a region with an ALT copy, where reads are misplaced; never PASS. Realign ALT-aware or give the FASTQ files |
 | `depth_below_validated:NNx` | sample depth below the lowest tested depth |
 | `read_length_untested:NNbp` | read length more than 2 bp from the training data's (150 bp) |
 | `fragment_size_untested:NNbp` | fragment-size median outside the training range |

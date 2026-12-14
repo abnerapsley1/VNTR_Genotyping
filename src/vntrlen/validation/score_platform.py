@@ -17,6 +17,8 @@ training conditions):
     python src/vntrlen/validation/score_platform.py platform        # work/platform/<id>.tsv
     python src/vntrlen/validation/score_platform.py platform-gc     # work/platform/gc_corrected/<id>.tsv (Test 4)
     python src/vntrlen/validation/score_platform.py realign         # work/realign/realigned/<sample>.tsv
+    python src/vntrlen/validation/score_platform.py aligners        # work/aligners/<aligner>/<sample>.tsv (Test 3)
+                                                                    # (+ rows split near_alt / not_near_alt)
 -> scores.tsv in that folder (+ printed table)
 """
 from __future__ import annotations
@@ -59,20 +61,25 @@ def calls(path: Path) -> pl.DataFrame:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("test", choices=["platform", "platform-gc", "realign"])
+    ap.add_argument("test", choices=["platform", "platform-gc", "realign", "aligners"])
     a = ap.parse_args()
     if a.test in ("platform", "platform-gc"):   # platform-gc: Test 4, genotyped with --gc-correct
         folder = score.WORK / "platform" / ("gc_corrected" if a.test == "platform-gc" else "")
         files = {p.stem: p for p in sorted(folder.glob("*.tsv")) if p.stem in DATASETS}
         what = {k: DATASETS[k][1] for k in files}
         base_of = {k: BASELINE.get(DATASETS[k][0]) for k in files}
+    elif a.test == "aligners":
+        folder = score.WORK / "aligners"
+        files = {f"{p.stem}_{p.parent.name}": p for p in sorted(folder.glob("*/*.tsv")) if p.parent.name != "fastq"}
+        what = {k: f"FASTQ realigned with {files[k].parent.name}" for k in files}
+        base_of = {k: None for k in files}
     else:
         folder = score.WORK / "realign"
         files = {f"{p.stem}_realigned": p for p in sorted((folder / "realigned").glob("*.tsv"))}
         what = {k: "realigned by vntrlen" for k in files}
         base_of = {k: None for k in files}
     data = {k: calls(p) for k, p in files.items()}
-    if a.test != "realign":  # a test person's baseline: the shipped test scoring of their 1000 Genomes data
+    if a.test not in ("realign", "aligners"):  # a test person's baseline: the shipped test scoring of their 1000 Genomes data
         ref, _ = score.truth_and_loci()
         for k in list(files):
             sid = DATASETS[k][0]
@@ -81,10 +88,10 @@ def main() -> None:
                     "sample_id", "locus_id", "est_units", "ci90_lo_units", "ci90_hi_units", "tier")
                 what[f"{sid}_original"] = "1000 Genomes NovaSeq 6000 PCR-free (shipped test scoring)"
                 base_of[k], base_of[f"{sid}_original"] = f"{sid}_original", None
-    if a.test == "realign":   # baseline: the shipped test scoring of the original alignment
+    if a.test in ("realign", "aligners"):   # baseline: the shipped test scoring of the original alignment
         ref, _ = score.truth_and_loci()
         for k in list(files):
-            sid = k.removesuffix("_realigned")
+            sid = files[k].stem
             data[f"{sid}_original"] = ref.filter(pl.col("sample_id") == sid).select(
                 "sample_id", "locus_id", "est_units", "ci90_lo_units", "ci90_hi_units", "tier")
             what[f"{sid}_original"] = "original 1000 Genomes alignment (shipped test scoring)"
@@ -95,7 +102,8 @@ def main() -> None:
     rows = []
     for k, d in data.items():
         flags = shipped = ""
-        info = (folder / f"{k}.run_info.json") if a.test != "realign" else None
+        info = (None if a.test == "realign" or k not in files else
+                files[k].with_suffix(".run_info.json"))
         if info and info.exists():
             sc = json.loads(info.read_text()).get("sample_conditions", {})
             flags = ",".join(f for v in sc.values() for f in v.get("flags", [])) or "."
@@ -116,8 +124,13 @@ def main() -> None:
             diff = j["est_units"] - j["est_units_b"]
             extra.update(shift_mean=diff.mean(), diff_mean_abs=diff.abs().mean(),
                          same_within_0_5=(diff.abs() <= 0.5).mean())
-        for g in ["all"] + score.LABELS:
-            sub = dd if g == "all" else dd.filter(pl.col("spread") == g)
+        groups = ["all"] + score.LABELS + (["near_alt", "not_near_alt"] if a.test == "aligners" else [])
+        if a.test == "aligners":
+            pos = dd["locus_id"].str.extract_groups(r"^(?P<chrom>[^:]+):(?P<start>\d+)-(?P<end>\d+)$").struct.unnest()
+            dd = dd.with_columns(near_alt=conditions.near_alt(pos.with_columns(pl.col("start", "end").cast(pl.Int64)).with_columns(pl.col("start") - 1)))
+        for g in groups:
+            sub = (dd if g == "all" else dd.filter(pl.col("near_alt")) if g == "near_alt"
+                   else dd.filter(~pl.col("near_alt")) if g == "not_near_alt" else dd.filter(pl.col("spread") == g))
             if sub.height:
                 rows.append(dict(extra, spread=g, **score.metrics(sub)) if g == "all"
                             else dict(dataset=k, what=what[k], spread=g, **score.metrics(sub)))
