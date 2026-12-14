@@ -34,7 +34,7 @@ repeats that assemble well, and may flatter performance at the hardest ones.
 | Other aligners: minimap2 | Tested (Test 3), flagged | Away from ALT regions error 1.00 vs 0.73 with BWA-MEM (one person); near ALT regions badly wrong, flagged and LOW_CONF. DRAGEN: not available to test |
 | PCR-amplified libraries, GC correction | Tested (Test 4) | PCR-plus effect covered by Test 2. A per-sample GC correction did not help: error rose for 10 of 12 datasets; not used by default |
 | Repeats outside the catalogue (new-repeat model) | Tested on held-out repeats (research) + package parity | Mean error 2.5 units; never PASS; intervals too narrow at highly variable repeats |
-| Single-end reads | Tested once (Test 2 D, Ultima) | Poor: mean error 4.1 units, intervals 67%. Flagged `single_end_unvalidated`; calls are never PASS |
+| Single-end reads | Tested (pairing removed from one test person; Ultima, Test 2 D) | Same reads unpaired: error 2.1 vs 0.78 paired, intervals 78% vs 96%, worse even at repeats that never vary. Flagged `single_end_unvalidated`; calls are never PASS |
 | Reads aligned to other GRCh38 versions (no-alt, GIAB v3, with patches/alts) | Accepted and flagged; tested only together with a platform change (Test 2 E, F) | Calls flagged `reference_version_untested`. A reference with ALT contigs used without ALT-aware alignment misplaces reads near ALT regions (Test 2 F, realignment check); detected, and those calls flagged `near_alt_not_alt_aware` |
 | Chromosomes named `1` instead of `chr1` (same GRCh38 sequence) | Checked (feature check) | Calls identical to the `chr1` file |
 | Reads aligned to other builds (CHM13, hg19) | Refused, or realigned with `--realign` (checked on one test person: same accuracy as the original alignment) | Not flagged; source build recorded in run_info.json |
@@ -383,6 +383,36 @@ copies and no Y in the data; vntrlen goes by the data.
 
 **Claim.** chrX calls are as accurate for men (one copy) as for women (both copies). chrY calls
 for men are rough and never PASS. No chrY calls for samples without a Y.
+
+## Single-end reads (2026-12-14)
+
+**Why.** Single-end data was only tested once, on Ultima (Test 2 D), which is poor for other
+reasons too. This test isolates the effect of losing pair information.
+
+**How.** HG00099's 1000 Genomes reads (NovaSeq, paired, 38x) around the catalogue repeats and the
+depth windows were kept, but every read was made unpaired: pairing flags and mate fields removed,
+the two reads of a pair renamed so they count as separate reads (`validation/run_singleend.py`).
+Depth, read length and alignment are unchanged; only the pairing is lost.
+
+| HG00099 | Paired (original) | Same reads, unpaired |
+|---|---|---|
+| Mean error | 0.78 | 2.11 |
+| Within 1 unit | 89% | 72% |
+| 90% intervals contain the truth | 96% | 78% |
+| Repeats that never vary between people: error / intervals | 0.04 / 99% | 0.86 / 66% |
+| Repeats varying by 20-99 units / 100+ units: error | 4.9 / 23.9 | 9.2 / 38.0 |
+| Same estimate as paired (within 0.5 unit) | | 55% |
+| PASS calls | 99% | 0% (flagged `single_end_unvalidated`) |
+
+vntrlen recognised the file as single-end and used each repeat's single-end curve (8 of the 11
+measurements; the three that need read pairs are dropped). Even so, error nearly triples, and
+the point estimates wander at repeats whose length never changes (e.g. 7.5 for a repeat that is
+always 8 units): the second-stage model was trained only on paired data, so its pair-based inputs
+are missing here.
+
+**Claim.** Single-end data: usable only as a rough guide (error about 2.7 times paired data,
+intervals 78%); every call is LOW_CONF at best. Supporting it properly would need models trained
+on single-end data.
 
 ## Test 4 — GC-coverage correction (2026-12-13)
 
