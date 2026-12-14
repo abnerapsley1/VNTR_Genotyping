@@ -30,7 +30,8 @@ repeats that assemble well, and may flatter performance at the hardest ones.
 | MGI/BGI DNBSEQ | Tested (Test 2 F), flagged | Error 3.3 units overall, 2.5 away from ALT regions (baseline 0.9); estimates run short at variable repeats; intervals 87% |
 | HiSeq 2500, 2x126 reads | Tested (Test 2 G), flagged | Error 2.9 units vs 0.8 for the same person's NovaSeq data; intervals 83% |
 | NovaSeq X; reads longer than 151 bp | Not tested (no public data with long-read truth found) | Flagged by instrument or read length |
-| Other aligners: minimap2 | Tested (Test 3), flagged | Away from ALT regions error 1.00 vs 0.73 with BWA-MEM (one person); near ALT regions badly wrong, flagged and LOW_CONF. bwa-mem2: running. DRAGEN: not available to test |
+| Other aligners: bwa-mem2 | **Tested** (Test 3) | Same as BWA-MEM: error 0.79 vs 0.78, 98% of calls within 0.5 unit of the original (one person) |
+| Other aligners: minimap2 | Tested (Test 3), flagged | Away from ALT regions error 1.00 vs 0.73 with BWA-MEM (one person); near ALT regions badly wrong, flagged and LOW_CONF. DRAGEN: not available to test |
 | PCR-amplified libraries, GC correction | Tested (Test 4) | PCR-plus effect covered by Test 2. A per-sample GC correction did not help: error rose for 10 of 12 datasets; not used by default |
 | Repeats outside the catalogue (new-repeat model) | Tested on held-out repeats (research) + package parity | Mean error 2.5 units; never PASS; intervals too narrow at highly variable repeats |
 | Single-end reads | Tested once (Test 2 D, Ultima) | Poor: mean error 4.1 units, intervals 67%. Flagged `single_end_unvalidated`; calls are never PASS |
@@ -298,7 +299,7 @@ wrong at the 5% of repeats near ALT regions (MGI data F); vntrlen now detects th
 those calls.
 NovaSeq X (H) was skipped: no public dataset with long-read truth was found (2026-12-12).
 
-## Test 3 — other aligners (2026-12-14, minimap2 done, bwa-mem2 running)
+## Test 3 — other aligners (2026-12-14)
 
 **Why.** All training data was aligned with BWA-MEM (ALT-aware). Users may have minimap2,
 bwa-mem2 or DRAGEN alignments.
@@ -309,17 +310,20 @@ settings (`validation/run_aligners.sh`): minimap2 2.31 `-ax sr`; bwa-mem2 2.2.1 
 file. Then duplicate marking, CRAM, and vntrlen on the result; scored against long-read truth and
 against the original alignment's calls. DRAGEN is commercial and was not available.
 
-| | Original (BWA-MEM, ALT-aware) | minimap2 |
-|---|---|---|
-| Mean error, all repeats | 0.78 | 2.24 |
-| Away from ALT regions (56,468 repeats) | 0.73 | 1.00 |
-| Near ALT regions (3,049) | 1.65 | 25.2 |
-| Within 1 unit | 89% | 87% |
-| 90% intervals contain the truth | 96% | 93% |
-| PASS calls (error among them) | 99% (0.70) | 92% (0.84) |
-| Repeats varying by 20-99 units / 100+ units | 4.9 / 23.9 | 15.3 / 90.3 |
-| Same estimate as original (within 0.5 unit) | | 89% |
+| | Original (BWA-MEM, ALT-aware) | bwa-mem2 (ALT-aware) | minimap2 |
+|---|---|---|---|
+| Mean error, all repeats | 0.78 | 0.79 | 2.24 |
+| Away from ALT regions (56,468 repeats) | 0.73 | 0.74 | 1.00 |
+| Near ALT regions (3,049) | 1.65 | 1.66 | 25.2 |
+| Within 1 unit | 89% | 89% | 87% |
+| 90% intervals contain the truth | 96% | 96% | 93% |
+| PASS calls (error among them) | 99% (0.70) | 99% (0.70) | 92% (0.84) |
+| Repeats varying by 20-99 units / 100+ units | 4.9 / 23.9 | 4.9 / 24.6 | 15.3 / 90.3 |
+| Same estimate as original (within 0.5 unit) | | 98% | 89% |
 
+- **bwa-mem2** gives the same calls as BWA-MEM (mean difference 0.06 unit, the same as
+  realigning with BWA-MEM itself, see the realignment check). Its header reads as BWA-MEM, it is
+  detected as ALT-aware (5% of reads at the check sites at mapping quality 0), and no flag is raised.
 - minimap2 is not ALT-aware: reads in regions that have ALT contigs get mapping quality 0. vntrlen
   detects this (98% of reads at the check sites at mapping quality 0), and every call near an
   ALT region is flagged `near_alt_not_alt_aware` and LOW_CONF. The shipped conditions also flag
@@ -337,8 +341,8 @@ against the original alignment's calls. DRAGEN is commercial and was not availab
   with the cap (109 calls capped); without it the mean error was 13.3.
 
 **Claim.** minimap2 alignments: usable away from ALT regions (error +37%), flagged; calls near ALT
-regions unreliable and flagged. For best results give vntrlen BWA-MEM (ALT-aware) alignments or
-FASTQ files. bwa-mem2: result pending. DRAGEN: untested.
+regions unreliable and flagged. bwa-mem2 (with the `.alt` file): equivalent to BWA-MEM. For best
+results give vntrlen BWA-MEM or bwa-mem2 (ALT-aware) alignments, or FASTQ files. DRAGEN: untested.
 
 ## Test 4 — GC-coverage correction (2026-12-13)
 
@@ -561,6 +565,6 @@ again), so we expect the same result, but did not test it directly.
   Decides how FASTQ input is supported. The same run checks `--realign`: one test person's
   CRAM realigned by vntrlen (the reads go through exactly the steps they would from an hg19 or
   CHM13 file) should give calls close to the original alignment's. Done: they did, and the
-  `realigned_from` flag was lifted (see the realignment result above).
+  `realigned_from` flag was lifted (see the realignment result above). Other aligners done: bwa-mem2 matches BWA-MEM, minimap2 is usable away from ALT regions (see Test 3 above); DRAGEN not available.
 - **Test 4 — PCR and GC.** PCR-free vs PCR-plus libraries of the same person (Test 2 data A, C, F); check whether
   applying the per-sample GC-coverage correction removes any difference. Done: it did not (see Test 4 above).
