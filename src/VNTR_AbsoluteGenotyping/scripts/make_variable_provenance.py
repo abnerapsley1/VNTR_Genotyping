@@ -204,6 +204,18 @@ def describe(v: str) -> tuple[str, str, str, str, str]:
     return ("?", "?", "?", "?", "?")
 
 
+SUPER = {"Read depth": "Short-read derived", "Short-read signal": "Short-read derived",
+         "Sample sequencing profile": "Short-read derived",
+         "Long-read panel statistics": "Long-read assembly derived",
+         "Repeat annotation (motifs)": "Long-read assembly derived",
+         "Truth": "Long-read assembly derived",
+         "Repeat definition": "Reference derived", "Reference sequence": "Reference derived",
+         "Repeat annotation (genome context)": "Reference derived",
+         "Model-internal estimate": "Model-derived (combines short-read signals with curves learned from long-read truth)"}
+SUPER_BY_VAR = {"cov_is_segdup": "Reference derived",                  # segmental-duplication annotation
+                "cov_reciprocal_overlap": "Long-read assembly derived"}   # fit of the long-read record to the repeat
+
+
 def main() -> None:
     st = json.loads((SET / "stack" / "stack.json").read_text())
     nr = json.loads((SET / "stack" / "new_repeat" / "new_repeat.json").read_text())
@@ -225,12 +237,12 @@ def main() -> None:
             roles.append("Stage 2 (XGBoost estimate + 90% interval)")
         if v in newr:
             roles.append("New-repeat model")
-        rows.append(dict(variable=v, family=fam, data_source=src, source_file=f, computed_by=code,
+        rows.append(dict(variable=v, superfamily=SUPER_BY_VAR.get(v, SUPER.get(fam, "?")), family=fam, data_source=src, source_file=f, computed_by=code,
                          what_it_measures=desc, used_in="; ".join(roles),
                          per="sample" if v.startswith("nuis_") else
                          "repeat" if v.startswith("cov_") or v in ("period", "array_gc", "flank_gc_w2000") else
                          "person x repeat"))
-    rows.append(dict(variable="combined_units (training target)", family="Truth", data_source=LR,
+    rows.append(dict(variable="combined_units (training target)", superfamily=SUPER["Truth"], family="Truth", data_source=LR,
                      source_file="data/1000Genomes/vamosExpanded_v3.0_GRCh38_oriMotifs.vcf",
                      computed_by="pipeline/ground_truth/parse_vamos.py",
                      what_it_measures="What the model learns to predict: the length of both copies of the repeat added together, in motif units, from the person's long-read assembly. Only people with both haplotypes genotyped.",
@@ -238,7 +250,7 @@ def main() -> None:
     df = pl.DataFrame(rows)
     df.write_csv(OUT)
     print(f"wrote {OUT} ({df.height} rows)")
-    print(df.group_by("family").len().sort("len", descending=True))
+    print(df.group_by("superfamily", "family").len().sort("superfamily", "len", descending=[False, True]))
     bad = df.filter(pl.col("family") == "?")
     if bad.height:
         print("UNDESCRIBED:", bad["variable"].to_list())
