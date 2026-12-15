@@ -30,12 +30,12 @@ repeats that assemble well, and may flatter performance at the hardest ones.
 | MGI/BGI DNBSEQ | Tested (Test 2 F), flagged | Error 3.3 units overall, 2.5 away from ALT regions (baseline 0.9); estimates run short at variable repeats; intervals 87% |
 | HiSeq 2500, 2x126 reads | Tested (Test 2 G), flagged | Error 2.9 units vs 0.8 for the same person's NovaSeq data; intervals 83% |
 | NovaSeq X; reads longer than 151 bp | Not tested (no public data with long-read truth found) | Flagged by instrument or read length |
-| Other aligners: bwa-mem2 | **Tested** (Test 3) | Same as BWA-MEM: error 0.79 vs 0.78, 98% of calls within 0.5 unit of the original (one person) |
-| Other aligners: minimap2 | Tested (Test 3), flagged | Away from ALT regions error 1.00 vs 0.73 with BWA-MEM (one person); near ALT regions badly wrong, flagged and LOW_CONF. DRAGEN: not available to test |
+| Other aligners: bwa-mem2 | **Tested** (Test 3) | Same as BWA-MEM: error 0.79 vs 0.78 and 0.93 vs 0.91, 97-98% of calls within 0.5 unit of the original (two people) |
+| Other aligners: minimap2 | Tested (Test 3), flagged | Away from ALT regions error 1.00 vs 0.73 and 1.15 vs 0.86 with BWA-MEM (two people); near ALT regions badly wrong, flagged and LOW_CONF. DRAGEN: not available to test |
 | PCR-amplified libraries, GC correction | Tested (Test 4) | PCR-plus effect covered by Test 2. A per-sample GC correction did not help: error rose for 10 of 12 datasets; not used by default |
 | Repeats outside the catalogue (new-repeat model) | Tested on held-out repeats (research) + package parity | Mean error 2.5 units; never PASS; intervals too narrow at highly variable repeats |
 | Single-end reads | Tested (pairing removed from one test person; Ultima, Test 2 D) | Same reads unpaired: error 2.1 vs 0.78 paired, intervals 78% vs 96%, worse even at repeats that never vary. Flagged `single_end_unvalidated`; calls are never PASS |
-| Reads aligned to other GRCh38 versions (no-alt, GIAB v3, with patches/alts) | Accepted and flagged; tested only together with a platform change (Test 2 E, F) | Calls flagged `reference_version_untested`. A reference with ALT contigs used without ALT-aware alignment misplaces reads near ALT regions (Test 2 F, realignment check); detected, and those calls flagged `near_alt_not_alt_aware` |
+| Reads aligned to other GRCh38 versions (no-alt, GIAB v3, with patches/alts) | Tested on its own for a primary-chromosomes-only GRCh38 (one person, Test 3); otherwise only together with a platform change (Test 2 E, F) | Primary-only reference: error 0.83 vs 0.79 with the full reference, intervals 96%, 98% of calls within 0.5 unit. Calls flagged `reference_version_untested` (never PASS). A reference with ALT contigs used without ALT-aware alignment misplaces reads near ALT regions (Test 2 F, realignment check); detected, and those calls flagged `near_alt_not_alt_aware` |
 | Chromosomes named `1` instead of `chr1` (same GRCh38 sequence) | Checked (feature check) | Calls identical to the `chr1` file |
 | Reads aligned to other builds (CHM13, hg19) | Refused, or realigned with `--realign` (checked on one test person: same accuracy as the original alignment) | Not flagged; source build recorded in run_info.json |
 | BED and output in hg19 or CHM13 coordinates (`--coords`) | Checked (feature check) | 99% of catalogue repeats convert; calls identical to GRCh38 runs |
@@ -341,7 +341,55 @@ against the original alignment's calls. DRAGEN is commercial and was not availab
   52 test people changes (Test 0 numbers unchanged); a 2x cap would change 4. The table above is
   with the cap (109 calls capped); without it the mean error was 13.3.
 
-**Claim.** minimap2 alignments: usable away from ALT regions (error +37%), flagged; calls near ALT
+**Second person (2026-12-15).** The same steps for test person HG02011 (African Caribbean, male,
+1000 Genomes) give the same picture:
+
+| HG02011 | Original (BWA-MEM, ALT-aware) | bwa-mem2 (ALT-aware) | minimap2 |
+|---|---|---|---|
+| Mean error, all repeats (57,482) | 0.91 | 0.93 | 2.23 |
+| Away from ALT regions (54,523) | 0.86 | 0.88 | 1.15 |
+| Near ALT regions (2,959) | 1.94 | 1.89 | 22.1 |
+| Within 1 unit | 87% | 87% | 85% |
+| 90% intervals contain the truth | 93% | 93% | 90% |
+| PASS calls | 98% | 98% | 92% |
+| Same estimate as original (within 0.5 unit) | | 97% | 88% |
+
+bwa-mem2 is again detected as ALT-aware and raises no flag; minimap2 is again detected as not
+ALT-aware (97% of reads at the check sites at mapping quality 0). Away from ALT regions minimap2
+is 34% less accurate (37% for HG00099). The sex-chromosome check reads one X and a Y for both
+alignments (X 0.47, Y 0.46 of autosomal depth), as expected for this man.
+
+### Other GRCh38 version: primary chromosomes only (2026-12-15)
+
+**Why.** Many labs align to a GRCh38 without ALT, decoy and HLA contigs. Test 2 E and F used
+other GRCh38 versions but also changed the sequencing platform, so the reference effect could not
+be separated.
+
+**How.** HG00099's reads were aligned with bwa-mem2 to the 24 primary chromosomes of the models'
+reference (chr1-22, X, Y; same sequence, 3,342 other contigs removed) and compared with bwa-mem2
+on the full reference, so only the reference changes. vntrlen was given the models' reference
+with `--cram-reference` pointing to the primary-only file; it recognised the reference as
+another GRCh38 version (24 of the models' 3,366 contigs, sequences identical) and flagged every
+call `reference_version_untested`.
+
+| HG00099, bwa-mem2 | Full reference (as training) | Primary chromosomes only |
+|---|---|---|
+| Mean error, all repeats | 0.79 | 0.83 |
+| Away from ALT regions (56,454) | 0.74 | 0.78 |
+| Near ALT regions (3,049) | 1.66 | 1.68 |
+| Within 1 unit | 89% | 89% |
+| 90% intervals contain the truth | 96% | 96% |
+| Same estimate as original alignment (within 0.5 unit) | 98% | 98% |
+| PASS calls | 99% | 0% (flag demotes all) |
+
+- Removing the ALT and decoy contigs costs about 5% accuracy (0.04 unit), slightly more than
+  changing aligner. Without ALT contigs, reads from ALT regions stay on the primary chromosomes
+  with normal mapping quality, so unlike minimap2 the calls near ALT regions are not harmed.
+- The flag currently demotes every call to LOW_CONF. On this one person the accuracy and
+  intervals would support PASS; lifting the flag for a primary-only GRCh38 is reasonable after a
+  second person. Not done yet.
+
+**Claim.** minimap2 alignments: usable away from ALT regions (error +34-37%, two people), flagged; calls near ALT
 regions unreliable and flagged. bwa-mem2 (with the `.alt` file): equivalent to BWA-MEM. For best
 results give vntrlen BWA-MEM or bwa-mem2 (ALT-aware) alignments, or FASTQ files. DRAGEN: untested.
 
@@ -635,6 +683,6 @@ again), so we expect the same result, but did not test it directly.
   Decides how FASTQ input is supported. The same run checks `--realign`: one test person's
   CRAM realigned by vntrlen (the reads go through exactly the steps they would from an hg19 or
   CHM13 file) should give calls close to the original alignment's. Done: they did, and the
-  `realigned_from` flag was lifted (see the realignment result above). Other aligners done: bwa-mem2 matches BWA-MEM, minimap2 is usable away from ALT regions (see Test 3 above); DRAGEN not available.
+  `realigned_from` flag was lifted (see the realignment result above). Other aligners done: bwa-mem2 matches BWA-MEM, minimap2 is usable away from ALT regions, checked on two people (HG00099, HG02011; see Test 3 above); DRAGEN not available. A primary-chromosomes-only GRCh38 tested on its own for HG00099 (error 0.83 vs 0.79).
 - **Test 4 — PCR and GC.** PCR-free vs PCR-plus libraries of the same person (Test 2 data A, C, F); check whether
   applying the per-sample GC-coverage correction removes any difference. Done: it did not (see Test 4 above).
