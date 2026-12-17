@@ -99,6 +99,14 @@ with or without `chr` are accepted. This converts coordinates only: reads must b
 | `unit` | `units` (repeat units) or `bp` |
 | `allele1`, `allele2` | optional per-allele lengths in the same unit |
 
+Give `allele1` and `allele2` whenever you can. The shipped correction models use allele-level
+statistics of your panel (heterozygosity, number of alleles), which need per-allele lengths.
+Without them `build` retrains the correction models on your data instead of reusing the shipped
+ones (`--retrain never` is refused): reusing them without allele lengths gave mean error 2.9
+instead of 0.8 units in VALIDATION.md Test 5. With allele lengths, 20 people already give error
+close to the shipped models; with only total lengths, retraining works from 20 people but is a
+little less accurate at small panels.
+
 ## Output: `genotypes.tsv`
 
 | Column | Meaning |

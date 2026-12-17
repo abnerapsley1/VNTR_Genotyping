@@ -64,7 +64,8 @@ def main(argv: list[str] | None = None) -> None:
     b = sub.add_parser("build", help="build models for your own repeats from samples with ground truth")
     _common(b, bed_required=True)
     b.add_argument("--truth", required=True, help="ground truth: sample_id, locus_id (or chrom/start/end), "
-                                                  "length, unit (units|bp)[, allele1, allele2]")
+                                                  "length, unit (units|bp)[, allele1, allele2]; give the allele columns if you can: "
+                                                  "without them the correction models must be retrained")
     b.add_argument("--annotation", help="optional per-repeat annotation overriding the TRCompDB lookup")
     b.add_argument("--name", required=True, help="name for the new model set")
     b.add_argument("--retrain", choices=["auto", "never", "always"], default="auto",

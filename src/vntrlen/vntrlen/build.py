@@ -34,6 +34,15 @@ RETRAIN_PEOPLE, RETRAIN_LOCI = 50, 1000
 K = 5
 
 
+def has_allele_truth(truth: pl.DataFrame) -> bool:
+    """True when most truth rows give both allele lengths (needed for the allele-level panel statistics)."""
+    cols = {"allele1_units", "allele2_units"}
+    if not cols <= set(truth.columns) or truth.height == 0:
+        return False
+    both = truth.select((pl.col("allele1_units").is_not_null() & pl.col("allele2_units").is_not_null()).mean()).item()
+    return both >= 0.5
+
+
 def _fold(sample: str, family: str | None, k: int = K) -> int:
     key = family or sample
     return int.from_bytes(hashlib.sha1(f"vntrlen:{key}".encode()).digest()[:8], "big") % k
@@ -127,7 +136,19 @@ def run(reference: str | None, bed_path: str, samples: list, truth_path: str, ou
     rows = stack.add_transfer(pl.concat(parts, how="diagonal_relaxed"), st)
 
     n_people, n_loci = len(samples), bed.height
-    do_retrain = retrain == "always" or (retrain == "auto" and n_people >= RETRAIN_PEOPLE and n_loci >= RETRAIN_LOCI)
+    # The shipped correction models lean on allele-level panel statistics (heterozygosity, number of
+    # alleles), which need per-allele truth. Without them the reused models make large, confident
+    # errors (VALIDATION.md Test 5: mean error 2.9 vs 0.8 units, still mostly PASS), so retrain instead.
+    has_alleles = has_allele_truth(truth)
+    do_retrain = retrain == "always" or (retrain == "auto" and (
+        (n_people >= RETRAIN_PEOPLE and n_loci >= RETRAIN_LOCI) or not has_alleles))
+    if not has_alleles and not do_retrain:
+        raise SystemExit("--retrain never needs per-allele truth (allele1, allele2 columns): the shipped correction "
+                         "models depend on allele-level panel statistics and are badly wrong without them. Add the "
+                         "allele columns, or use --retrain auto")
+    if not has_alleles:
+        print("note: the truth file has no allele1/allele2 columns, so the shipped correction models cannot be "
+              "reused; retraining them on your data (per-allele truth gives better models below 50 people)")
     y = rows["combined_units"].to_numpy()
     fold_arr = rows["fold"].to_numpy()
     lp, lo, hi = np.full(y.size, np.nan), np.full(y.size, np.nan), np.full(y.size, np.nan)

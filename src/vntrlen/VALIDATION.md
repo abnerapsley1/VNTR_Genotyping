@@ -34,7 +34,7 @@ repeats that assemble well, and may flatter performance at the hardest ones.
 | Other aligners: minimap2 | Tested (Test 3), flagged | Away from ALT regions error 1.00 vs 0.73 and 1.15 vs 0.86 with BWA-MEM (two people); near ALT regions badly wrong, flagged and LOW_CONF. DRAGEN: not available to test |
 | PCR-amplified libraries, GC correction | Tested (Test 4) | PCR-plus effect covered by Test 2. A per-sample GC correction did not help: error rose for 10 of 12 datasets; not used by default |
 | Repeats outside the catalogue (new-repeat model) | Tested on held-out repeats (research) + package parity | Mean error 2.5 units; never PASS; intervals too narrow at highly variable repeats |
-| User-built models (`vntrlen build`, the user's own repeats and long-read truth) | Not tested (planned, Test 5) | Code runs and reports its own cross-validated accuracy, but how well it works, and how many people it needs, is unknown |
+| User-built models (`vntrlen build`, the user's own repeats and long-read truth) | **Tested** (Test 5), fixed | With per-allele truth: 20 people give error 0.82-0.91 units (shipped models 0.67-0.73 on the same repeats; new-repeat model 2.2-2.5), 50 people 0.83-0.86, 212 people 0.75-0.78; intervals 94-95%. Without per-allele truth, reusing the shipped correction models was badly wrong (error 2.8-3.0, still mostly PASS); `build` now retrains instead (error 0.75-1.0). Built from 1000 Genomes people and tested on 1000 Genomes people |
 | Single-end reads | Tested (pairing removed from one test person; Ultima, Test 2 D) | Same reads unpaired: error 2.1 vs 0.78 paired, intervals 78% vs 96%, worse even at repeats that never vary. Flagged `single_end_unvalidated`; calls are never PASS |
 | Reads aligned to other GRCh38 versions (no-alt, GIAB v3, with patches/alts) | Tested on its own for a primary-chromosomes-only GRCh38 (one person, Test 3); otherwise only together with a platform change (Test 2 E, F) | Primary-only reference: error 0.83 vs 0.79 with the full reference, intervals 96%, 98% of calls within 0.5 unit. Calls flagged `reference_version_untested` (never PASS). A reference with ALT contigs used without ALT-aware alignment misplaces reads near ALT regions (Test 2 F, realignment check); detected, and those calls flagged `near_alt_not_alt_aware` |
 | Chromosomes named `1` instead of `chr1` (same GRCh38 sequence) | Checked (feature check) | Calls identical to the `chr1` file |
@@ -463,6 +463,70 @@ are missing here.
 intervals 78%); every call is LOW_CONF at best. Supporting it properly would need models trained
 on single-end data.
 
+## Test 5 — user-built models, `vntrlen build` (2026-12-17)
+
+**Question.** When users build models for their own repeats from their own long-read truth,
+how accurate are the calls, how many people are needed, and is the accuracy `build` reports for
+itself honest?
+
+**How.** The package's own build code (`vntrlen.build.run`) on the 3,009 held-out test repeats
+(2,907 on autosomes; repeats with fewer than 20 build people with truth are dropped by `build`,
+leaving 2,708-2,897). The shipped transfer and combining models never saw these repeats, so they
+stand in for a user's own. Build panels: random subsets of the 212 training people with families
+kept together, 20 people (3 draws), 50 (3 draws), 100 and 212. Each build was genotyped on the 52
+test people, whom no build used, and scored against two-haplotype long-read truth. Each build
+was run twice: reusing the shipped combining models (intervals recalibrated on the build people)
+and retraining them. Feature extraction was replaced by the research feature tables (same values
+as the package's extraction), and all model sets were kept in a separate store.
+Script: `validation/run_build_test.py`; results `validation/work/build_test/summary.tsv`.
+
+**Per-allele truth matters.** The first run gave each person's total length only (`allele1`,
+`allele2` left out, as the truth format allows). Reusing the shipped combining models then gave
+mean error 2.8-3.0 units at every panel size, worse than the new-repeat model, with 90-96% of
+calls PASS (PASS error 2.4-2.8) and only 41% within 1 unit. Cause: `build` computes the
+allele-level panel statistics (number of alleles, heterozygosity, distinct single-copy lengths)
+only from per-allele truth; the shipped models lean on them, and with them missing they made
+large, confident corrections (at repeats where all build people had the same length, 172 units,
+estimates came out at 153). Putting back just those four statistics restored error 0.84.
+Retraining the combining models on the build data instead worked (error 0.90-1.01 at 20 people,
+0.75 at 212). **Fixed:** without per-allele truth `build` now retrains the combining models, and
+`--retrain never` is refused (`build.has_allele_truth`; docs/usage.md).
+
+**Results with per-allele truth** (52 test people; "Shipped" and "New-repeat" are those models on
+exactly the same repeats and people):
+
+| Build people | Combining models | Mean error | Shipped | New-repeat | 90% intervals | PASS (error) | Build's own estimate of its error |
+|---|---|---|---|---|---|---|---|
+| 20 (3 draws) | reused | 0.82-0.91 | 0.67-0.73 | 2.22-2.46 | 95% | 93% (0.57-0.59) | 1.53-1.78 |
+| 20 (3 draws) | retrained | 0.91-1.20 | | | 94% | 93% (0.71-0.93) | 1.16-1.30 |
+| 50 (3 draws) | reused | 0.83-0.86 | 0.76-0.77 | 2.51-2.54 | 95% | 97% (0.75-0.76) | 0.89-0.91 |
+| 50 (3 draws) | retrained (default) | 0.84-0.86 | | | 95% | 97% (0.71-0.73) | 0.91-0.98 |
+| 100 | reused / retrained | 0.81 / 0.79 | 0.78 | 2.55 | 95% | 98% (0.72 / 0.67) | 0.85 |
+| 212 | reused / retrained | 0.78 / 0.75 | 0.78 | 2.55 | 94% | 99% (0.71 / 0.65) | 0.81 / 0.80 |
+
+- **20 people are enough to be useful.** Error is about 20% above the shipped models (built from
+  212 people and a 330-person panel) and a third of the new-repeat model's. From 100 people a
+  build matches the shipped models; at 212 retraining is slightly better (0.75).
+- **Intervals hold at every size:** 94-95% of truths inside the 90% intervals (as conservative
+  as the shipped models), 90-93% at repeats varying by 5 units or more.
+- **Retraining threshold.** Below 50 people reusing the shipped combining models is better
+  (retraining on 20 people: 0.91-1.20); at 50 the two are equal; above, retraining is slightly
+  better. The default (retrain from 50 people and 1,000 repeats) fits this.
+- **Self-report is honest, and conservative for small panels.** At 50+ people the build's
+  cross-validated error is within 10% of its error on new people. At 20 people it overstates
+  error about twofold (1.5-1.8 vs 0.8-0.9) and understates interval coverage (88-89% vs 95%),
+  because its cross-validation fits each curve on 16 of the 20 people.
+
+**Caveats.** Build and test people come from the same 1000 Genomes data (same sequencing,
+population mix and truth pipeline); a user's cohort will differ in some of these. The repeats
+are held out from the combining models but come from the same catalogue. Features came from the
+research tables, not from `build`'s own extraction (shown equal elsewhere).
+
+**Claim.** With per-allele long-read truth for 20 or more people, `vntrlen build` gives calls
+about as accurate as the shipped models (within 20% at 20 people, equal from 100) with valid 90%
+intervals, far better than the new-repeat model. Give per-allele lengths; with total lengths
+only, `build` retrains its correction models (error within 25% of the per-allele case).
+
 ## Test 4 — GC-coverage correction (2026-12-13)
 
 **Why.** Some Test 2 datasets (Element, MGI, HiSeq 2500, Ultima) have GC coverage patterns well
@@ -687,7 +751,7 @@ again), so we expect the same result, but did not test it directly.
   `realigned_from` flag was lifted (see the realignment result above). Other aligners done: bwa-mem2 matches BWA-MEM, minimap2 is usable away from ALT regions, checked on two people (HG00099, HG02011; see Test 3 above); DRAGEN not available. A primary-chromosomes-only GRCh38 tested on its own for HG00099 (error 0.83 vs 0.79).
 - **Test 4 — PCR and GC.** PCR-free vs PCR-plus libraries of the same person (Test 2 data A, C, F); check whether
   applying the per-sample GC-coverage correction removes any difference. Done: it did not (see Test 4 above).
-- **Test 5 — user-built models (`vntrlen build`), planned 2026-12-17.**
+- **Test 5 — user-built models (`vntrlen build`), planned 2026-12-17. Done 2026-12-17 (see Test 5 above).**
   *Question.* When a user builds models for their own repeats from their own long-read truth,
   how accurate are the calls, how many people are needed, and is the accuracy the build reports
   for itself honest?
