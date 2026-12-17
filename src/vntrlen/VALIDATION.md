@@ -34,6 +34,7 @@ repeats that assemble well, and may flatter performance at the hardest ones.
 | Other aligners: minimap2 | Tested (Test 3), flagged | Away from ALT regions error 1.00 vs 0.73 and 1.15 vs 0.86 with BWA-MEM (two people); near ALT regions badly wrong, flagged and LOW_CONF. DRAGEN: not available to test |
 | PCR-amplified libraries, GC correction | Tested (Test 4) | PCR-plus effect covered by Test 2. A per-sample GC correction did not help: error rose for 10 of 12 datasets; not used by default |
 | Repeats outside the catalogue (new-repeat model) | Tested on held-out repeats (research) + package parity | Mean error 2.5 units; never PASS; intervals too narrow at highly variable repeats |
+| User-built models (`vntrlen build`, the user's own repeats and long-read truth) | Not tested (planned, Test 5) | Code runs and reports its own cross-validated accuracy, but how well it works, and how many people it needs, is unknown |
 | Single-end reads | Tested (pairing removed from one test person; Ultima, Test 2 D) | Same reads unpaired: error 2.1 vs 0.78 paired, intervals 78% vs 96%, worse even at repeats that never vary. Flagged `single_end_unvalidated`; calls are never PASS |
 | Reads aligned to other GRCh38 versions (no-alt, GIAB v3, with patches/alts) | Tested on its own for a primary-chromosomes-only GRCh38 (one person, Test 3); otherwise only together with a platform change (Test 2 E, F) | Primary-only reference: error 0.83 vs 0.79 with the full reference, intervals 96%, 98% of calls within 0.5 unit. Calls flagged `reference_version_untested` (never PASS). A reference with ALT contigs used without ALT-aware alignment misplaces reads near ALT regions (Test 2 F, realignment check); detected, and those calls flagged `near_alt_not_alt_aware` |
 | Chromosomes named `1` instead of `chr1` (same GRCh38 sequence) | Checked (feature check) | Calls identical to the `chr1` file |
@@ -686,3 +687,31 @@ again), so we expect the same result, but did not test it directly.
   `realigned_from` flag was lifted (see the realignment result above). Other aligners done: bwa-mem2 matches BWA-MEM, minimap2 is usable away from ALT regions, checked on two people (HG00099, HG02011; see Test 3 above); DRAGEN not available. A primary-chromosomes-only GRCh38 tested on its own for HG00099 (error 0.83 vs 0.79).
 - **Test 4 — PCR and GC.** PCR-free vs PCR-plus libraries of the same person (Test 2 data A, C, F); check whether
   applying the per-sample GC-coverage correction removes any difference. Done: it did not (see Test 4 above).
+- **Test 5 — user-built models (`vntrlen build`), planned 2026-12-17.**
+  *Question.* When a user builds models for their own repeats from their own long-read truth,
+  how accurate are the calls, how many people are needed, and is the accuracy the build reports
+  for itself honest?
+  *Why.* `vntrlen build` fits each repeat's own curve and panel statistics on the user's
+  people, reuses the shipped transfer and combining models with intervals recalibrated on the
+  user's people, and retrains the combining models when there are >= 50 people and >= 1,000
+  repeats. None of this has been checked against truth the build never saw.
+  *Design.*
+  - Repeats: the 3,009 held-out test repeats. The shipped transfer and combining models never
+    saw them, so they stand in for a user's new repeats.
+  - Build people: random subsets of the 212 training people, families kept together, at
+    20, 50, 100 and 212 people (3 draws each at 20 and 50, since small panels vary most).
+  - Test people: the 52 test people, never used by any build.
+  - Each build run twice where allowed: default (shipped combining models reused, intervals
+    recalibrated) and `--retrain always`. With 3,009 repeats the default retrains at >= 50
+    people, so `--retrain never` is the comparison there.
+  - Compare with: the new-repeat model on the same repeats and test people (what a user gets
+    without building), and the shipped catalogue models for these repeats (curves from all 212
+    training people; the best case).
+  *Measures.* Mean error, within 1 unit, 90% interval coverage overall and by population
+  spread, PASS share and PASS error; and the build's own cross-validated accuracy
+  (`performance_summary`) against its accuracy on the 52 test people.
+  *Practical note.* `build` extracts features from read files. Reusing the research feature
+  tables for these people would save re-reading 212 CRAMs; otherwise only reads near the 3,009
+  repeats are needed (as in Test 2).
+  *Decides.* The minimum number of people to recommend for `build`, whether its retraining
+  threshold (50 people, 1,000 repeats) is right, and whether user-built repeats can be PASS.
