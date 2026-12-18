@@ -34,7 +34,9 @@ alignment (VALIDATION.md), so realigned calls are not flagged; the source build 
 or `1` (BED files may use either too; IDs keep your spelling). vntrlen compares the file header with
 the models' reference by contig name, length and, where the header has them, sequence checksums
 (M5). The result is in `run_info.json` (`sample_conditions` > sample > `reference`). A version other
-than the 1000 Genomes analysis set gets the `reference_version_untested` flag on every call.
+than the 1000 Genomes analysis set gets the `reference_version_untested` flag on every call,
+except the analysis set with contigs removed (primary chromosomes only, or no ALT/decoy/HLA
+contigs; `subset_of_models` in `run_info.json`), which was tested and is not flagged.
 
 Models, downloaded references and a feature cache live in `$VNTRLEN_HOME` (default `~/.vntrlen`).
 
@@ -155,7 +157,7 @@ sequencing conditions. Otherwise the call is `LOW_CONF`; `NA` means no estimate.
 | `aligner_untested:NAME` | aligner named in the header differs from the training data's (BWA-MEM) |
 | `instrument_untested:MODEL` | sequencer model, read from the read names (flowcell type), differs from the training data's (NovaSeq 6000); e.g. `hiseq_x`. Reads without Illumina-style names are not flagged |
 | `no_reads` | no usable reads at the repeat (tier `NA`; estimate and interval left empty) |
-| `reference_version_untested` | reads aligned to a GRCh38 version other than the 1000 Genomes analysis set (different contigs, or different sequence such as masking); described in `run_info.json` |
+| `reference_version_untested` | reads aligned to a GRCh38 version other than the 1000 Genomes analysis set (contigs of its own, different sequence such as masking, or no MD5s to check); described in `run_info.json`. Not raised for the analysis set with contigs removed (e.g. primary chromosomes only) |
 
 The sample-level flags come from each model set's `conditions.json`, the range of these values
 over the people the models were trained on. As validation tests pass, the ranges are widened

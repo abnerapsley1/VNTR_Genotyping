@@ -103,3 +103,17 @@ def test_renamed_extra_contigs_match_by_md5(tmp_path):
     ens = lambda n: "KI270706.1" if "KI270706" in n else _nochr(n)   # Ensembl-style names
     assert checks.check_alignment_reference(_bam(tmp_path / "a.bam", SEQ, ens), ref)["same_as_models"]
     assert not checks.check_alignment_reference(_bam(tmp_path / "b.bam", SEQ, ens, m5=False), ref)["same_as_models"]
+
+
+def test_models_reference_with_contigs_removed_is_not_flagged(tmp_path):
+    ref = _fasta(tmp_path / "ref.fa", SEQ)
+    fewer = {k: v for k, v in SEQ.items() if "random" not in k}       # e.g. primary chromosomes only
+    info = checks.check_alignment_reference(_bam(tmp_path / "a.bam", fewer), ref)
+    assert not info["same_as_models"] and info["subset_of_models"] and "contigs removed" in info["summary"]
+    # not when the sequences cannot be confirmed, differ, or a contig is added
+    assert not checks.check_alignment_reference(_bam(tmp_path / "b.bam", fewer, m5=False), ref)["subset_of_models"]
+    masked = dict(fewer, chr2="N" * 800)
+    assert not checks.check_alignment_reference(_bam(tmp_path / "c.bam", masked), ref)["subset_of_models"]
+    added = dict(fewer, chrEBV="ACGT" * 50)
+    assert not checks.check_alignment_reference(_bam(tmp_path / "d.bam", added), ref)["subset_of_models"]
+    assert not checks.check_alignment_reference(_bam(tmp_path / "e.bam", SEQ), ref)["subset_of_models"]

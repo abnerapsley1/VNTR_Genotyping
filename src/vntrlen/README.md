@@ -94,8 +94,9 @@ Short-read whole-genome data only: exomes, targeted panels and long reads (PacBi
   validated.
 - **GRCh38 versions**: any version is accepted. vntrlen reads the file header to see which version
   it is. If it is not the 1000 Genomes analysis set the models were trained on (for example a
-  version without ALT contigs, or with regions masked differently), the calls are flagged
-  `reference_version_untested`. A CRAM made with a version whose sequence differs also needs
+  version with regions masked differently, or with contigs of its own), the calls are flagged
+  `reference_version_untested`. The analysis set with contigs removed (primary chromosomes only,
+  or no ALT/decoy/HLA contigs) was tested and is not flagged: error about 5% higher. A CRAM made with a version whose sequence differs also needs
   that FASTA (`--cram-reference`); vntrlen says when.
 - **Other builds (hg19, CHM13)**: refused before anything runs, unless you add `--realign`.
   vntrlen then takes the reads out of the file and aligns them to GRCh38 as for FASTQ (about 4

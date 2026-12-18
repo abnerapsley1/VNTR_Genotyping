@@ -329,7 +329,11 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
                                        cram_reference)
             decode_ref = None
         ref_info = checks.check_alignment_reference(aln, fasta, decode_ref)
-        ref_flags = [] if ref_info["same_as_models"] else ["reference_version_untested"]
+        ref_ok = ref_info["same_as_models"] or ref_info["subset_of_models"]
+        ref_flags = [] if ref_ok else ["reference_version_untested"]
+        if ref_info["subset_of_models"]:
+            print(f"[{smp.sample_id}] reads aligned to {ref_info['summary']}. Validated (VALIDATION.md, "
+                  "Test 3): calls are not flagged for this")
         if other_build:   # validated (VALIDATION.md, realignment): recorded, not flagged
             ref_info["realigned_from"] = src_build[smp.sample_id]
         if ref_flags:

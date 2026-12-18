@@ -108,7 +108,9 @@ def check_alignment_reference(path: str, fasta: str | Path, decode_ref: str | No
     sequence MD5 where the header gives one. Returns a description with `same_as_models`
     False when the alignment's reference is another version of the build (e.g. GRCh38
     without ALT contigs, or with regions masked differently): the reads then sit
-    differently in some regions than in the data the models were trained on."""
+    differently in some regions than in the data the models were trained on.
+    `subset_of_models` is True when that other version is only the models' reference with
+    contigs removed (sequences MD5-confirmed), a case validated to work as well."""
     ref = {ctg.canonical(k): (k, v) for k, v in reference_contigs(fasta).items()}
     sq = _header_sq(path)
     if not sq:
@@ -144,6 +146,12 @@ def check_alignment_reference(path: str, fasta: str | Path, decode_ref: str | No
         absent = [n for n in absent if ref[n][0] not in {md5_ref[m] for m in hit}]
     renamed = any(s["SN"] != ctg.canonical(s["SN"]) for s in sq)
     same = not (extra or absent or seq_differs)
+    # the models' reference with contigs removed (e.g. primary chromosomes only, or no ALT/decoy
+    # contigs): every contig is one of the models', and the primary chromosomes' sequences are
+    # confirmed identical by MD5.  Validated (VALIDATION.md, Test 3): not flagged.
+    primary = [n for n in aln if n.removeprefix("chr") in ctg.PRIMARY]
+    subset = (not same and not extra and not seq_differs and bool(ours)
+              and all(aln[n].get("M5") for n in primary))
     parts = []
     if renamed:
         parts.append("chromosomes named '1' rather than 'chr1'")
@@ -156,6 +164,9 @@ def check_alignment_reference(path: str, fasta: str | Path, decode_ref: str | No
                      "(usually regions masked differently)")
     if same:
         summary = "same reference as the models" + (f" ({parts[0]})" if parts else "")
+    elif subset:
+        summary = "the models' reference with contigs removed: " + "; ".join(parts) + \
+            "; primary chromosomes identical"
     else:
         summary = "another version of GRCh38: " + "; ".join(parts)
     if path.endswith(".cram") and seq_differs and not decode_ref:
@@ -163,7 +174,7 @@ def check_alignment_reference(path: str, fasta: str | Path, decode_ref: str | No
                          f"reference on {', '.join(seq_differs[:3])}; its reads cannot be decoded without it. "
                          "Give that FASTA with --cram-reference (vntrlen still uses its own reference for "
                          "everything else), or convert the CRAM to BAM.")
-    return dict(same_as_models=same, summary=summary, chromosome_names="1" if renamed else "chr1",
+    return dict(same_as_models=same, subset_of_models=subset, summary=summary, chromosome_names="1" if renamed else "chr1",
                 n_contigs=len(sq), n_contigs_not_in_models_reference=len(extra),
                 n_models_contigs_absent=len(absent), md5_checked=bool(ours), sequence_differs=seq_differs)
 
