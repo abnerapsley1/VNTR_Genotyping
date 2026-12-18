@@ -84,8 +84,13 @@ nothing about other setups. Comparison tools were run on the same 52 test CRAMs
 
 **Results (date 2026-10-23, current shipped models).**
 
-vntrlen alone, 52 test people x 60,504 repeats: mean error 0.83 units; 88% of calls within 1
-unit; 90% intervals contain the truth 91% of the time. Error grows with how much a repeat
+vntrlen alone, 52 test people x 60,504 repeats (60,239 with long-read truth in at least one
+test person; 3.04 million calls scored): mean error 0.83 units; 88% of calls within 1 unit; 90%
+intervals contain the truth 95% of the time (94.8%); 98.6% of calls are PASS, with mean error
+0.77. (The research model's own intervals contained the truth 91% of the time; the package's
+are a little wider because it rounds interval ends outward to whole units and always includes
+its own estimate. Re-scored 2026-12-18 from the shipped bundle's test predictions,
+`data/vntrlen_bundle/test_predictions_package.parquet`.) Error grows with how much a repeat
 varies between people (near 0 for stable repeats, ~1.5 units when the middle 90% of people
 span 5-19 units, ~24 units for the most variable repeats).
 
@@ -164,7 +169,7 @@ applied and the tiers above are the models' own (share PASS: 99% full, 97% at 20
 Note on the coverage figure: the package's intervals contain the truth 94.8% of the time at full
 depth on these people, more than the 91% reported for the research model, because the package
 rounds interval ends outward to whole units and always includes its own estimate. The README
-should quote the package figure.
+and Test 0 quote the package figure.
 
 **Claim.** vntrlen is validated down to 15x (median depth over random genome windows): mean
 error 1.08 units, 90% intervals containing the truth 93% of the time overall and at least 88% in every
