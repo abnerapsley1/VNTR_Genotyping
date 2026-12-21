@@ -3,6 +3,7 @@ one panel per tool x repeat-variability group, on the test calls all three tools
 Density (hexbin, log colour) because there are ~2 million points. Estimates rounded to whole units.
 
   fig_scatter_tools.png            combined length (bp), log-log, y = x line
+  fig_scatter_tools_linear.png     the same on linear axes (0 to 1.1 x the 99.5th percentile of truth)
   fig_scatter_tools_deviation.png  each person's difference from the training people's average at the
                                    repeat (bp): truth - average vs estimate - average, symmetric log axes.
                                    Shows whether a tool tells people apart, which raw lengths hide
@@ -55,6 +56,10 @@ def grid(kind: str):
             lo, hi = np.percentile(x, 0.5), np.percentile(x, 99.5)
             pad = 0.15 * (hi - lo) + 0.1
             lim = (lo - pad, hi + pad)
+        elif kind == "linear":
+            x = g["truth_bp"].to_numpy().astype(float)
+            ys = {t: g[f"{t}_bp"].to_numpy().astype(float) for t, _ in TOOLS}
+            lim = (0, np.percentile(x, 99.5) * 1.1)
         else:
             x = symlog(g["truth_bp"].to_numpy() - g["base_bp"].to_numpy())
             ys = {t: symlog(g[f"{t}_bp"].to_numpy() - g["base_bp"].to_numpy()) for t, _ in TOOLS}
@@ -66,38 +71,41 @@ def grid(kind: str):
             hb = ax.hexbin(x, y, gridsize=45, extent=(*lim, *lim), cmap=CMAP, norm=LogNorm(1, 1e5), mincnt=1,
                            linewidths=0)
             ax.plot(lim, lim, color="#c8282a", lw=0.8, ls="--")
-            if kind != "raw":
+            if kind == "deviation":
                 ax.axhline(0, color="#9e9e9e", lw=0.5)
                 ax.axvline(0, color="#9e9e9e", lw=0.5)
             ax.set_xlim(lim)
             ax.set_ylim(lim)
             ax.set_aspect("equal")
+            ax.locator_params(nbins=4)
             ticks = ax.get_xticks()
             ticks = [v for v in ticks if lim[0] <= v <= lim[1]]
-            lab_fn = (lambda v: f"{10 ** v:,.0f}") if kind == "raw" else \
-                (lambda v: f"{np.sign(v) * 10 * (10 ** abs(v) - 1):,.0f}")
+            lab_fn = {"raw": lambda v: f"{10 ** v:,.0f}", "linear": lambda v: f"{v:,.0f}",
+                      "deviation": lambda v: f"{np.sign(v) * 10 * (10 ** abs(v) - 1):,.0f}"}[kind]
             ax.set_xticks(ticks, [lab_fn(v) for v in ticks], fontsize=6.5, rotation=0)
             ax.set_yticks(ticks, [lab_fn(v) for v in ticks], fontsize=6.5)
             if i == 0:
                 ax.set_title(f"{PRETTY[s]} bp spread\n{g.height / 1e3:,.0f}k calls", fontsize=8.5)
             if j == 0:
-                ax.set_ylabel(f"{lab}\nestimate" + (" (bp)" if kind == "raw" else " − average (bp)"),
+                ax.set_ylabel(f"{lab}\nestimate" + (" − average (bp)" if kind == "deviation" else " (bp)"),
                               fontsize=8.5, fontweight="bold" if i == 0 else None)
             if i == 2:
-                ax.set_xlabel("true length (bp)" if kind == "raw" else "truth − average (bp)", fontsize=8)
+                ax.set_xlabel("truth − average (bp)" if kind == "deviation" else "true length (bp)", fontsize=8)
     cax = fig.add_axes([0.945, 0.25, 0.01, 0.5])
     fig.colorbar(hb, cax=cax, label="calls per hexagon")
-    title = ("Estimate vs true combined length (log scale)" if kind == "raw" else
-             "Each person's difference from the training people's average at the repeat: estimate vs truth")
+    title = {"raw": "Estimate vs true combined length (log scale)",
+             "linear": "Estimate vs true combined length",
+             "deviation": "Each person's difference from the training people's average at the repeat: estimate vs truth"}[kind]
     fig.suptitle(title, fontsize=11, fontweight="bold", x=0.06, ha="left")
-    if kind != "raw":
+    if kind == "deviation":
         fig.text(0.06, 0.93, f"{c.height / 1e6:.2f} million test calls (52 people) that all three tools made; estimates "
                  "rounded to whole repeat units. Dashed line: estimate = truth. Axes: symmetric log, linear within "
                  "±10 bp.", fontsize=7.8, color=INK2)
-    name = "fig_scatter_tools" + ("" if kind == "raw" else "_deviation")
+    name = "fig_scatter_tools" + {"raw": "", "linear": "_linear", "deviation": "_deviation"}[kind]
     fig.savefig(HERE / f"{name}.png", dpi=220, facecolor="white")
     print("wrote", HERE / f"{name}.png")
 
 
 grid("raw")
+grid("linear")
 grid("deviation")
