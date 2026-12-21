@@ -42,11 +42,14 @@ from pipeline.model.assemble import _clean_vamos_col  # noqa: E402
 from pipeline.paths import load_config  # noqa: E402
 from pipeline.run.manifest import load_samples  # noqa: E402
 
+sys.path.insert(0, str(ROOT / "src" / "VNTR_Benchmark"))
+import group_metrics as gm  # noqa: E402
+
 W = RESEARCH / "work"
+SHIPPED_LOCI = ROOT / "data" / "vntrlen_bundle" / "52ec291b8f70" / "shipped_GRCh38_v1" / "loci.parquet"
 SHIPPED = ROOT / "data" / "vntrlen_bundle" / "52ec291b8f70" / "shipped_GRCh38_v1"
 FASTA = ROOT / "data" / "Benchmark" / "ref" / "GRCh38_full_analysis_set_plus_decoy_hla.fa"
-SPREAD_EDGES = [0.5, 1.5, 4.5, 19.5, 99.5]
-SPREAD_LABELS = ["0", "1", "2-4", "5-19", "20-99", ">=100"]
+SPREAD_LABELS = None   # groups come from group_metrics (bp spread), set in score()
 
 # (name, panel size, draw, retrain)
 PLAN = ([(f"n20_d{d}_{r}", 20, d, r) for d in (1, 2, 3) for r in ("never", "always")]
@@ -136,20 +139,39 @@ def run_build(name, people, fam, bed_path, truth, retrain) -> Path:
 
 # ---------------------------------------------------------------- scoring
 def score(df: pl.DataFrame, label: str, extra: dict) -> list[dict]:
-    d = df.filter(pl.col("combined_units").is_not_null())
-    e = (pl.col("est_units") - pl.col("combined_units")).abs()
-    inside = (pl.col("combined_units") >= pl.col("ci90_lo_units")) & (pl.col("combined_units") <= pl.col("ci90_hi_units"))
+    """Paper metrics (src/VNTR_Benchmark/group_metrics.py): bp spread groups, rounded estimates,
+    baseline = the shipped panel's training-people average. Plus call rate and PASS figures."""
+    loci = gm.add_spread(pl.read_parquet(SHIPPED_LOCI, columns=["locus_id", "cov_mean_combined_units", "bp_per_unit"])
+                         .rename({"cov_mean_combined_units": "baseline"}))
+    d = (df.drop("spread", strict=False).filter(pl.col("combined_units").is_not_null())
+         .with_columns(truth=pl.col("combined_units").cast(pl.Float64)).join(loci, on="locus_id", how="left"))
     rows = []
-    for grp, s in [("all", d)] + [(g, d.filter(pl.col("spread") == g)) for g in SPREAD_LABELS]:
-        called = s.filter(pl.col("est_units").is_not_null())
+    for grp, s in [("all", d)] + [(g, d.filter(pl.col("spread") == g)) for g in gm.LABELS]:
+        called = s.filter(pl.col("est_units").is_finite())
         p = called.filter(pl.col("tier") == "PASS")
+        pe = (p["est_units"].round().clip(lower_bound=0) - p["truth"]).abs()
+        m = gm.metrics(called, "est_units", "truth", "baseline", "ci90_lo_units", "ci90_hi_units")
         rows.append(dict(model=label, spread=grp, **extra, n_truth=s.height, called=called.height / max(s.height, 1),
-                         mean_abs_err=called.select(e.mean()).item(), within_1=called.select((e <= 1).mean()).item(),
-                         coverage90=called.select(inside.mean()).item(),
-                         ci90_width=called.select((pl.col("ci90_hi_units") - pl.col("ci90_lo_units")).mean()).item(),
-                         pass_rate=p.height / max(called.height, 1),
-                         pass_mean_abs_err=p.select(e.mean()).item() if p.height else None))
+                         **m, pass_rate=p.height / max(called.height, 1),
+                         pass_mean_abs_err=pe.mean() if p.height else None))
     return rows
+
+
+def rescore() -> None:
+    """Re-score saved calls with the current metrics, keeping each build's recorded details."""
+    old = pl.read_csv(OUT / "scores.tsv", separator="\t").filter(pl.col("spread") == "all")
+    keep = [c for c in ("n_people", "draw", "retrain", "retrained", "n_repeats_built", "build_s",
+                        "self_mean_abs_err", "self_coverage90") if c in old.columns]
+    results = []
+    for r in old.iter_rows(named=True):
+        f = OUT / f"calls_{r['model']}.parquet"
+        f = f if f.exists() else OUT / "builds" / r["model"] / "test_calls.parquet"
+        if not f.exists():
+            print(f"  {r['model']}: no saved calls; dropped from the re-scored table")
+            continue
+        results += score(pl.read_parquet(f), r["model"], {k: r[k] for k in keep})
+    pl.DataFrame(results, infer_schema_length=None).write_csv(OUT / "scores.tsv", separator="\t", float_precision=4)
+    print(f"re-scored {old.height} models -> {OUT / 'scores.tsv'}")
 
 
 def predict_set(ms: store.ModelSet, test: list[str], feats, truth, spread) -> pl.DataFrame:
@@ -183,7 +205,11 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", nargs="*", help="run only these build names")
     ap.add_argument("--no-alleles", action="store_true", help="truth without allele columns")
+    ap.add_argument("--rescore", action="store_true", help="re-score saved calls only (no builds)")
     args = ap.parse_args()
+    if args.rescore:
+        rescore()
+        return
     OUT.mkdir(parents=True, exist_ok=True)
     setup_home()
     bed = test_repeats()
@@ -196,9 +222,7 @@ def main() -> None:
     truth = truth_all().filter(pl.col("locus_id").is_in(list(ids)))
     truth_scores = truth.select("sample_id", "locus_id", "combined_units")
     base = store.ModelSet(paths.models_dir() / "52ec291b8f70" / "shipped_GRCh38_v1")
-    core = base.loci.select("locus_id", "cov_panel_core90_units")
-    spread = core.with_columns(spread=pl.col("cov_panel_core90_units").fill_null(0).cut(
-        SPREAD_EDGES, labels=SPREAD_LABELS).cast(pl.Utf8)).select("locus_id", "spread")
+    spread = base.loci.select("locus_id").with_columns(spread=pl.lit(None, dtype=pl.Utf8))  # groups set in score()
     print(f"{bed.height:,} test repeats (autosomes); {train.height} training people; {len(test)} test people")
     t0 = time.time()
     feats = load_features(train["sample_id"].to_list() + test, ids)

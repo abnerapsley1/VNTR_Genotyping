@@ -35,7 +35,8 @@ Metrics per group (all on the same calls for every method being compared):
   coverage90, ci90_width   only for a method with 90% intervals: share of calls whose interval
                      contains the truth, and mean interval width (units)
 
-    from group_metrics import add_spread, score
+    from group_metrics import add_spread, score      # per group
+    from group_metrics import metrics                # one set of calls
 """
 from __future__ import annotations
 
@@ -76,6 +77,15 @@ def _repeat_r(d: pl.DataFrame, est: str, truth: str) -> tuple[float, int]:
     return float(r.mean()), g.height
 
 
+def metrics(d: pl.DataFrame, est: str = "est_units", truth: str = "truth", base: str = "baseline",
+            lo: str | None = None, hi: str | None = None) -> dict:
+    """All metrics for one set of calls (one group), estimates rounded here."""
+    d = d.filter(pl.col(est).is_finite() & pl.col(truth).is_not_null()).with_columns(_est=_rounded(est))
+    if d.height == 0:
+        return {"n_calls": 0}
+    return _one(d, est, truth, base, lo, hi)
+
+
 def _one(d: pl.DataFrame, est: str, truth: str, base: str, lo: str | None, hi: str | None) -> dict:
     err = (pl.col("_est") - pl.col(truth)).abs()
     m = d.select(n_calls=pl.len(), n_repeats=pl.col("locus_id").n_unique(), mean_abs_err=err.mean(),
@@ -85,6 +95,7 @@ def _one(d: pl.DataFrame, est: str, truth: str, base: str, lo: str | None, hi: s
     if "bp_per_unit" in d.columns:
         m["mean_abs_err_bp"] = d.select((err * pl.col("bp_per_unit")).mean()).item()
     m["improvement"] = 1 - m["mean_abs_err"] / m["base_err"] if m["base_err"] > 0 else float("nan")
+    m.pop("base_err")
     m["repeat_r"], m["n_repeats_r"] = _repeat_r(d, est, truth)
     if lo and hi:
         m["coverage90"] = d.select(((pl.col(lo) <= pl.col(truth)) & (pl.col(truth) <= pl.col(hi))).mean()).item()
@@ -108,4 +119,4 @@ def score(d: pl.DataFrame, est: str, truth: str = "truth", base: str = "baseline
             rows.append({"spread": lab, **_one(g, est, truth, base, lo, hi)})
     if pooled:
         rows.append({"spread": "all", **_one(d, est, truth, base, lo, hi)})
-    return pl.DataFrame(rows).drop("base_err")
+    return pl.DataFrame(rows)

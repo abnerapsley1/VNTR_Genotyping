@@ -218,6 +218,55 @@ depth on these people, more than the 91% reported for the research model, becaus
 rounds interval ends outward to whole units and always includes its own estimate. The README
 and Test 0 quote the package figure.
 
+The tables above are the original scoring (groups by spread in repeat units, unrounded estimates). The paper uses the metrics below; where they differ, the text above refers to the original scoring.
+
+**Paper metrics (2026-12-21).** Groups: spread of lengths among training people, bp; estimates rounded to whole units; `group_metrics.py`. Scores: `validation/work/depth/scores.tsv`.
+
+| | Error (units) | Error (bp) | Improvement over average | Ranking r | Relative error | Within 1 unit | 90% coverage | Interval width | PASS |
+|---|---|---|---|---|---|---|---|---|---|
+| full (29-62x) | 0.80 | 18.6 | 0.53 | 0.48 | 2.1% | 92% | 94.8% | 3.3 | 99% |
+| 20x | 0.95 | 22.8 | 0.44 | 0.42 | 2.6% | 90% | 93.9% | 3.8 | 97% |
+| 15x | 1.04 | 25.3 | 0.39 | 0.38 | 2.9% | 90% | 93.2% | 4.0 | 95% |
+| 10x | 1.19 | 29.5 | 0.30 | 0.32 | 3.5% | 88% | 91.8% | 4.2 | 91% |
+| 5x | 1.55 | 39.4 | 0.09 | 0.24 | 4.8% | 86% | 88.7% | 4.5 | 81% |
+
+Improvement over guessing the average, by spread (bp):
+
+| | 0 | 1–24 | 25–99 | 100–299 | 300–999 | ≥1,000 |
+|---|---|---|---|---|---|---|
+| full (29-62x) | 0.25 | 0.28 | 0.36 | 0.40 | 0.44 | 0.63 |
+| 20x | 0.03 | 0.13 | 0.24 | 0.28 | 0.35 | 0.56 |
+| 15x | -0.10 | 0.07 | 0.15 | 0.21 | 0.29 | 0.52 |
+| 10x | -0.36 | -0.07 | 0.03 | 0.08 | 0.20 | 0.44 |
+| 5x | -0.99 | -0.37 | -0.23 | -0.17 | -0.05 | 0.26 |
+
+Ranking of people within a repeat (r), by spread:
+
+| | 0 | 1–24 | 25–99 | 100–299 | 300–999 | ≥1,000 |
+|---|---|---|---|---|---|---|
+| full (29-62x) | 0.22 | 0.33 | 0.57 | 0.68 | 0.74 | 0.84 |
+| 20x | 0.16 | 0.27 | 0.49 | 0.61 | 0.69 | 0.80 |
+| 15x | 0.13 | 0.24 | 0.44 | 0.56 | 0.65 | 0.78 |
+| 10x | 0.10 | 0.19 | 0.37 | 0.50 | 0.60 | 0.74 |
+| 5x | 0.06 | 0.12 | 0.26 | 0.38 | 0.49 | 0.66 |
+
+90% interval coverage, by spread:
+
+| | 0 | 1–24 | 25–99 | 100–299 | 300–999 | ≥1,000 |
+|---|---|---|---|---|---|---|
+| full (29-62x) | 99% | 95% | 90% | 93% | 93% | 92% |
+| 20x | 98% | 94% | 89% | 91% | 92% | 91% |
+| 15x | 98% | 93% | 88% | 90% | 91% | 91% |
+| 10x | 97% | 92% | 87% | 88% | 88% | 88% |
+| 5x | 95% | 90% | 83% | 82% | 81% | 80% |
+
+Reading (paper metrics): at full depth and at 20x vntrlen beats guessing the average in every
+spread group. At 15x it is slightly *worse* than guessing at repeats with 0 bp spread
+(improvement −0.10; a third of calls), at 10x also at 1-24 bp spread (−0.07), and at 5x at every
+spread below 1,000 bp. At these stable repeats a guess is almost always right, so the extra noise
+of low-depth estimates costs more than the read signals add. Ranking of people stays useful at
+variable repeats down to 10x (r 0.60-0.74 at >= 300 bp). The pooled metrics hid this.
+
 **Claim.** vntrlen is validated down to 15x (median depth over random genome windows): mean
 error 1.08 units, 90% intervals containing the truth 93% of the time overall and at least 88% in every
 repeat-variability group. `validated_min_depth` in the shipped `conditions.json` is set to 15
@@ -343,6 +392,69 @@ from each run's measured profile.)
   unaffected (`conditions.alt_awareness`; the result is in `run_info.json`). Rerun on F: 3,235 of
   60,504 calls flagged, estimates unchanged.
 
+The tables above are the original scoring (groups by spread in repeat units, unrounded estimates). The paper uses the metrics below; where they differ, the text above refers to the original scoring.
+
+**Paper metrics (2026-12-21).** One person per dataset, so no ranking r. Scores: `validation/work/platform/scores.tsv`.
+
+| | Error (units) | Error (bp) | Improvement over average | Relative error | Within 1 unit | 90% coverage | Interval width | PASS | Shift from baseline |
+|---|---|---|---|---|---|---|---|---|---|
+| A0 | 0.96 | 23.4 | 0.40 | 2.8% | 89% | 92.2% | 3.7 | 91% | – |
+| A1 | 1.18 | 28.3 | 0.26 | 4.0% | 88% | 90.5% | 3.7 | 93% | -0.06 |
+| A2 | 1.52 | 35.9 | 0.05 | 5.5% | 85% | 87.9% | 3.9 | 93% | 0.94 |
+| A3 | 1.39 | 33.4 | 0.13 | 3.1% | 89% | 92.6% | 3.8 | 95% | 0.33 |
+| C0 | 1.04 | 23.8 | 0.33 | 2.8% | 90% | 93.1% | 3.8 | 93% | – |
+| C1 | 1.21 | 28.8 | 0.22 | 3.6% | 88% | 90.9% | 3.7 | 93% | -0.26 |
+| C2 | 1.35 | 31.8 | 0.14 | 4.7% | 86% | 89.0% | 3.8 | 94% | 0.64 |
+| C3 | 1.47 | 35.0 | 0.05 | 3.6% | 88% | 91.6% | 3.9 | 94% | 0.30 |
+| D | 4.05 | 101.5 | -1.53 | 19.4% | 75% | 67.5% | 4.6 | 67% | -1.18 |
+| E | 2.11 | 52.8 | -0.36 | 3.9% | 87% | 89.8% | 3.6 | 0% | -1.17 |
+| F | 3.21 | 83.6 | -1.01 | 6.2% | 86% | 87.1% | 6.6 | 0% | -1.01 |
+| G | 2.83 | 73.2 | -0.79 | 5.6% | 84% | 83.2% | 3.7 | 75% | 0.52 |
+| G baseline (HG00514, 1000 Genomes) | 0.72 | 17.2 | 0.54 | 1.9% | 92% | 95.4% | 3.3 | 99% | – |
+
+Improvement over guessing the average, by spread (bp):
+
+| | 0 | 1–24 | 25–99 | 100–299 | 300–999 | ≥1,000 |
+|---|---|---|---|---|---|---|
+| A0 | -0.43 | 0.11 | 0.05 | 0.06 | 0.31 | 0.57 |
+| A1 | -1.82 | -0.32 | 0.04 | 0.05 | 0.17 | 0.43 |
+| A2 | -3.27 | -0.69 | -0.19 | -0.20 | 0.01 | 0.23 |
+| A3 | 0.04 | 0.17 | 0.15 | 0.01 | -0.07 | 0.22 |
+| C0 | -0.67 | 0.07 | 0.06 | 0.10 | 0.27 | 0.45 |
+| C1 | -2.98 | -0.31 | 0.00 | 0.05 | 0.14 | 0.36 |
+| C2 | -5.30 | -0.68 | -0.13 | -0.15 | 0.07 | 0.33 |
+| C3 | -1.21 | -0.08 | 0.01 | -0.16 | -0.21 | 0.21 |
+| D | -18.81 | -4.53 | -2.19 | -1.34 | -1.24 | -1.15 |
+| E | -1.19 | -0.19 | -0.15 | -0.20 | -0.38 | -0.41 |
+| F | -1.84 | -0.43 | -0.40 | -0.63 | -0.93 | -1.19 |
+| G | -2.85 | -0.73 | -0.50 | -0.93 | -0.90 | -0.74 |
+| G baseline (HG00514, 1000 Genomes) | 0.30 | 0.27 | 0.33 | 0.37 | 0.44 | 0.66 |
+
+90% interval coverage, by spread:
+
+| | 0 | 1–24 | 25–99 | 100–299 | 300–999 | ≥1,000 |
+|---|---|---|---|---|---|---|
+| A0 | 97% | 93% | 86% | 86% | 90% | 90% |
+| A1 | 94% | 91% | 87% | 88% | 88% | 83% |
+| A2 | 91% | 90% | 87% | 84% | 82% | 74% |
+| A3 | 98% | 94% | 89% | 89% | 83% | 74% |
+| C0 | 98% | 94% | 87% | 88% | 91% | 90% |
+| C1 | 94% | 92% | 88% | 88% | 88% | 84% |
+| C2 | 92% | 90% | 87% | 85% | 83% | 80% |
+| C3 | 97% | 94% | 88% | 86% | 81% | 74% |
+| D | 57% | 72% | 82% | 77% | 63% | 39% |
+| E | 97% | 93% | 87% | 85% | 74% | 55% |
+| F | 94% | 91% | 86% | 81% | 68% | 45% |
+| G | 95% | 89% | 78% | 65% | 59% | 45% |
+| G baseline (HG00514, 1000 Genomes) | 99% | 95% | 91% | 93% | 94% | 93% |
+
+Reading (paper metrics): even the baselines (A0, C0; NovaSeq PCR-free from another lab) do worse
+than guessing the average at repeats with 0 bp spread (−0.43, −0.67), while the 1000 Genomes
+test person HG00514 does better (0.30). With one person per dataset these numbers rest on few
+errors at stable repeats, but they agree with the other signs that data from another lab is a
+little less accurate. HiSeq X and the other chemistries fall below the guess at most spreads;
+Ultima, Element, MGI and HiSeq 2500 at every spread.
+
 **Claim.** NovaSeq 6000 PCR-free data from another lab: accuracy close to Test 0 (error
 1.0-1.1 units, intervals 92-93%). NovaSeq PCR-plus: usable (error +20%), flagged. HiSeq X: usable
 for stable repeats, but at variable repeats estimates run long and intervals are too narrow;
@@ -453,6 +565,34 @@ was run after it.
   still are. `run_info.json` records `subset_of_models`. HG02011 above was genotyped with this
   rule: no flag, 98% PASS.
 
+The tables above are the original scoring (groups by spread in repeat units, unrounded estimates). The paper uses the metrics below; where they differ, the text above refers to the original scoring.
+
+**Paper metrics (2026-12-21).** Scores: `validation/work/aligners/scores.tsv`.
+
+| | Error (units) | Error (bp) | Improvement over average | Relative error | Within 1 unit | 90% coverage | Interval width | PASS | Shift from baseline |
+|---|---|---|---|---|---|---|---|---|---|
+| HG00099 original (BWA-MEM, ALT-aware) | 0.74 | 17.7 | 0.56 | 1.9% | 92% | 95.8% | 3.3 | 99% | – |
+| HG00099 bwa-mem2 | 0.75 | 18.0 | 0.55 | 2.0% | 92% | 95.8% | 3.3 | 99% | -0.01 |
+| HG00099 bwa-mem2, primary-only reference | 0.79 | 18.9 | 0.53 | 2.0% | 92% | 95.6% | 3.3 | 0% | 0.01 |
+| HG00099 minimap2 | 2.20 | 62.6 | -0.31 | 3.7% | 90% | 93.3% | 3.8 | 92% | 0.73 |
+| HG02011 original (BWA-MEM, ALT-aware) | 0.88 | 20.9 | 0.54 | 2.4% | 91% | 93.2% | 3.3 | 98% | – |
+| HG02011 bwa-mem2 | 0.90 | 21.2 | 0.53 | 2.4% | 91% | 93.1% | 3.3 | 98% | -0.01 |
+| HG02011 bwa-mem2, primary-only reference | 0.96 | 22.7 | 0.50 | 2.5% | 91% | 93.0% | 3.3 | 98% | 0.01 |
+| HG02011 minimap2 | 2.20 | 60.3 | -0.14 | 4.2% | 89% | 90.5% | 3.9 | 92% | 0.47 |
+
+Improvement over guessing the average, by spread (bp):
+
+| | 0 | 1–24 | 25–99 | 100–299 | 300–999 | ≥1,000 |
+|---|---|---|---|---|---|---|
+| HG00099 original (BWA-MEM, ALT-aware) | 0.41 | 0.31 | 0.35 | 0.42 | 0.46 | 0.65 |
+| HG00099 bwa-mem2 | 0.40 | 0.31 | 0.35 | 0.41 | 0.45 | 0.64 |
+| HG00099 bwa-mem2, primary-only reference | 0.37 | 0.30 | 0.34 | 0.38 | 0.40 | 0.63 |
+| HG00099 minimap2 | 0.21 | 0.13 | 0.06 | -0.18 | -0.26 | -0.42 |
+| HG02011 original (BWA-MEM, ALT-aware) | 0.31 | 0.27 | 0.38 | 0.39 | 0.45 | 0.66 |
+| HG02011 bwa-mem2 | 0.29 | 0.25 | 0.36 | 0.38 | 0.44 | 0.65 |
+| HG02011 bwa-mem2, primary-only reference | 0.29 | 0.26 | 0.35 | 0.36 | 0.41 | 0.61 |
+| HG02011 minimap2 | 0.18 | 0.18 | 0.10 | 0.01 | -0.09 | -0.25 |
+
 **Claim.** minimap2 alignments: usable away from ALT regions (error +34-37%, two people), flagged; calls near ALT
 regions unreliable and flagged. bwa-mem2 (with the `.alt` file): equivalent to BWA-MEM. For best
 results give vntrlen BWA-MEM or bwa-mem2 (ALT-aware) alignments, or FASTQ files. DRAGEN: untested.
@@ -493,6 +633,8 @@ The copies found are written to `run_info.json` (`sex_chromosomes`). For all 52 
 data agreed with the recorded sex. One training person recorded as male (HG02300) has two X
 copies and no Y in the data; vntrlen goes by the data.
 
+(Scored by chromosome region and sex rather than by spread group: men's single-copy calls have no population-average baseline comparable to the two-copy panel, so the paper metrics are not applied here.)
+
 **Claim.** chrX calls are as accurate for men (one copy) as for women (both copies). chrY calls
 for men are rough and never PASS. No chrY calls for samples without a Y.
 
@@ -521,6 +663,22 @@ measurements; the three that need read pairs are dropped). Even so, error nearly
 the point estimates wander at repeats whose length never changes (e.g. 7.5 for a repeat that is
 always 8 units): the second-stage model was trained only on paired data, so its pair-based inputs
 are missing here.
+
+The tables above are the original scoring (groups by spread in repeat units, unrounded estimates). The paper uses the metrics below; where they differ, the text above refers to the original scoring.
+
+**Paper metrics (2026-12-21).** Scores: `validation/work/singleend/scores.tsv`.
+
+| | Error (units) | Error (bp) | Improvement over average | Relative error | Within 1 unit | 90% coverage | Interval width | PASS | Shift from baseline |
+|---|---|---|---|---|---|---|---|---|---|
+| HG00099 paired (original) | 0.74 | 17.7 | 0.56 | 1.9% | 92% | 95.8% | 3.3 | 99% | – |
+| HG00099 single-end | 2.06 | 46.6 | -0.23 | 12.3% | 78% | 77.9% | 4.4 | 0% | 0.36 |
+
+Improvement over guessing the average, by spread (bp):
+
+| | 0 | 1–24 | 25–99 | 100–299 | 300–999 | ≥1,000 |
+|---|---|---|---|---|---|---|
+| HG00099 paired (original) | 0.41 | 0.31 | 0.35 | 0.42 | 0.46 | 0.65 |
+| HG00099 single-end | -36.76 | -4.82 | -1.70 | -0.56 | -0.08 | 0.44 |
 
 **Claim.** Single-end data: usable only as a rough guide (error about 2.7 times paired data,
 intervals 78%); every call is LOW_CONF at best. Supporting it properly would need models trained
@@ -585,6 +743,68 @@ population mix and truth pipeline); a user's cohort will differ in some of these
 are held out from the combining models but come from the same catalogue. Features came from the
 research tables, not from `build`'s own extraction (shown equal elsewhere).
 
+The tables above are the original scoring (groups by spread in repeat units, unrounded estimates). The paper uses the metrics below; where they differ, the text above refers to the original scoring.
+
+**Paper metrics (2026-12-21).** 52 test people on the 2,907 autosomal test repeats.
+
+Truth with allele lengths (`validation/work/build_test/scores.tsv`; draws 2-3 in the file):
+
+| | Error (units) | Error (bp) | Improvement over average | Ranking r | Relative error | Within 1 unit | 90% coverage | Interval width | PASS |
+|---|---|---|---|---|---|---|---|---|---|
+| shipped catalogue | 0.74 | 18.4 | 0.51 | 0.49 | 2.4% | 92% | 94.7% | 2.8 | 99% |
+| new repeat model | 2.50 | 55.8 | -0.65 | 0.48 | 7.7% | 78% | 91.0% | 8.6 | 0% |
+| n212 auto | 0.71 | 17.6 | 0.53 | 0.50 | 2.0% | 92% | 94.4% | 2.8 | 99% |
+| n212 never | 0.74 | 18.5 | 0.51 | 0.48 | 2.3% | 92% | 94.4% | 3.0 | 99% |
+| n100 d1 auto | 0.75 | 18.7 | 0.51 | 0.48 | 2.1% | 92% | 94.8% | 3.1 | 98% |
+| n100 d1 never | 0.77 | 19.2 | 0.49 | 0.45 | 2.4% | 92% | 94.5% | 3.1 | 98% |
+| n50 d1 auto | 0.81 | 19.8 | 0.46 | 0.46 | 2.4% | 91% | 94.7% | 3.5 | 96% |
+| n50 d1 never | 0.82 | 20.2 | 0.46 | 0.42 | 2.7% | 91% | 94.9% | 3.4 | 96% |
+| n20 d1 always | 1.15 | 27.8 | 0.21 | 0.38 | 3.1% | 90% | 94.3% | 5.5 | 93% |
+| n20 d1 never | 0.88 | 22.4 | 0.40 | 0.35 | 2.8% | 90% | 94.8% | 7.2 | 93% |
+
+Improvement over guessing the average, by spread (bp):
+
+| | 0 | 1–24 | 25–99 | 100–299 | 300–999 | ≥1,000 |
+|---|---|---|---|---|---|---|
+| shipped catalogue | -0.00 | 0.31 | 0.36 | 0.39 | 0.43 | 0.61 |
+| new repeat model | -24.23 | -3.96 | -1.41 | -0.71 | -0.60 | -0.00 |
+| n212 auto | 0.37 | 0.36 | 0.38 | 0.39 | 0.44 | 0.62 |
+| n212 never | 0.08 | 0.31 | 0.36 | 0.39 | 0.42 | 0.61 |
+| n100 d1 auto | 0.35 | 0.36 | 0.35 | 0.37 | 0.41 | 0.61 |
+| n100 d1 never | 0.03 | 0.31 | 0.33 | 0.36 | 0.39 | 0.60 |
+| n50 d1 auto | 0.13 | 0.19 | 0.31 | 0.28 | 0.36 | 0.58 |
+| n50 d1 never | -0.03 | 0.19 | 0.30 | 0.29 | 0.35 | 0.58 |
+| n20 d1 always | -0.49 | 0.05 | 0.14 | 0.19 | 0.20 | 0.24 |
+| n20 d1 never | -0.23 | 0.07 | 0.18 | 0.24 | 0.27 | 0.55 |
+
+Truth total length only (`validation/work/build_test_noalleles/scores.tsv`; draws 2-3 in the file):
+
+| | Error (units) | Error (bp) | Improvement over average | Ranking r | Relative error | Within 1 unit | 90% coverage | Interval width | PASS |
+|---|---|---|---|---|---|---|---|---|---|
+| shipped catalogue | 0.74 | 18.4 | 0.51 | 0.49 | 2.4% | 92% | 94.7% | 2.8 | 99% |
+| new repeat model | 2.50 | 55.8 | -0.65 | 0.48 | 7.7% | 78% | 91.0% | 8.6 | 0% |
+| n212 auto | 0.71 | 17.6 | 0.53 | 0.50 | 2.0% | 92% | 94.5% | 2.8 | 99% |
+| n212 never | 2.94 | 72.6 | -0.94 | 0.38 | 15.9% | 56% | 90.6% | 4.6 | 96% |
+| n100 d1 auto | 0.75 | 18.5 | 0.51 | 0.48 | 2.2% | 92% | 94.8% | 3.1 | 98% |
+| n100 d1 never | 2.95 | 72.7 | -0.95 | 0.37 | 15.8% | 56% | 91.0% | 4.7 | 96% |
+| n50 d1 auto | 0.82 | 19.8 | 0.46 | 0.46 | 2.4% | 91% | 94.9% | 3.5 | 96% |
+| n50 d1 never | 2.96 | 72.7 | -0.96 | 0.36 | 16.0% | 56% | 90.9% | 5.0 | 94% |
+| n20 d1 always | 0.96 | 25.1 | 0.34 | 0.39 | 3.0% | 90% | 94.6% | 5.3 | 93% |
+
+Improvement over guessing the average, by spread (bp):
+
+| | 0 | 1–24 | 25–99 | 100–299 | 300–999 | ≥1,000 |
+|---|---|---|---|---|---|---|
+| shipped catalogue | -0.00 | 0.31 | 0.36 | 0.39 | 0.43 | 0.61 |
+| new repeat model | -24.23 | -3.96 | -1.41 | -0.71 | -0.60 | -0.00 |
+| n212 auto | 0.36 | 0.36 | 0.38 | 0.39 | 0.44 | 0.63 |
+| n212 never | -51.48 | -8.50 | -3.47 | -1.29 | -0.30 | 0.44 |
+| n100 d1 auto | 0.34 | 0.36 | 0.35 | 0.36 | 0.41 | 0.61 |
+| n100 d1 never | -51.40 | -8.48 | -3.47 | -1.30 | -0.32 | 0.44 |
+| n50 d1 auto | 0.14 | 0.19 | 0.31 | 0.28 | 0.36 | 0.58 |
+| n50 d1 never | -51.67 | -8.52 | -3.45 | -1.35 | -0.32 | 0.43 |
+| n20 d1 always | -0.31 | 0.06 | 0.15 | 0.20 | 0.22 | 0.47 |
+
 **Claim.** With per-allele long-read truth for 20 or more people, `vntrlen build` gives calls
 about as accurate as the shipped models (within 20% at 20 people, equal from 100) with valid 90%
 intervals, far better than the new-repeat model. Give per-allele lengths; with total lengths
@@ -623,6 +843,37 @@ worse, mostly at the most variable repeats (G at repeats varying by 100+ units: 
 coverage curve from random 2 kb windows does not capture how coverage behaves inside repeat
 arrays, so scaling by it adds noise rather than removing bias. The 8-person check on ordinary
 test people was not run: the baselines (A0, C0) already got slightly worse.
+
+The tables above are the original scoring (groups by spread in repeat units, unrounded estimates). The paper uses the metrics below; where they differ, the text above refers to the original scoring.
+
+**Paper metrics (2026-12-21).** Without and with `--gc-correct`. Scores: `validation/work/platform/{,gc_corrected/}scores.tsv`.
+
+| | Error (units) | Error (bp) | Improvement over average | Relative error | Within 1 unit | 90% coverage | Interval width | PASS |
+|---|---|---|---|---|---|---|---|---|
+| A0 | 0.96 | 23.4 | 0.40 | 2.8% | 89% | 92.2% | 3.7 | 91% |
+| A0 with --gc-correct | 0.98 | 23.9 | 0.39 | 2.9% | 89% | 92.0% | 3.7 | 91% |
+| A1 | 1.18 | 28.3 | 0.26 | 4.0% | 88% | 90.5% | 3.7 | 93% |
+| A1 with --gc-correct | 1.16 | 27.3 | 0.27 | 4.1% | 88% | 90.5% | 3.7 | 91% |
+| A2 | 1.52 | 35.9 | 0.05 | 5.5% | 85% | 87.9% | 3.9 | 93% |
+| A2 with --gc-correct | 1.66 | 38.9 | -0.04 | 5.7% | 85% | 87.2% | 4.0 | 90% |
+| A3 | 1.39 | 33.4 | 0.13 | 3.1% | 89% | 92.6% | 3.8 | 95% |
+| A3 with --gc-correct | 1.58 | 38.0 | 0.02 | 3.4% | 88% | 91.5% | 3.9 | 91% |
+| C0 | 1.04 | 23.8 | 0.33 | 2.8% | 90% | 93.1% | 3.8 | 93% |
+| C0 with --gc-correct | 1.06 | 24.4 | 0.32 | 2.9% | 90% | 92.9% | 3.8 | 92% |
+| C1 | 1.21 | 28.8 | 0.22 | 3.6% | 88% | 90.9% | 3.7 | 93% |
+| C1 with --gc-correct | 1.18 | 27.6 | 0.24 | 3.6% | 88% | 91.0% | 3.7 | 91% |
+| C2 | 1.35 | 31.8 | 0.14 | 4.7% | 86% | 89.0% | 3.8 | 94% |
+| C2 with --gc-correct | 1.44 | 33.8 | 0.08 | 4.8% | 86% | 88.6% | 3.9 | 91% |
+| C3 | 1.47 | 35.0 | 0.05 | 3.6% | 88% | 91.6% | 3.9 | 94% |
+| C3 with --gc-correct | 1.60 | 38.0 | -0.03 | 3.8% | 88% | 91.0% | 4.0 | 91% |
+| D | 4.05 | 101.5 | -1.53 | 19.4% | 75% | 67.5% | 4.6 | 67% |
+| D with --gc-correct | 4.10 | 101.8 | -1.56 | 19.1% | 75% | 67.1% | 4.7 | 0% |
+| E | 2.11 | 52.8 | -0.36 | 3.9% | 87% | 89.8% | 3.6 | 0% |
+| E with --gc-correct | 2.27 | 56.6 | -0.46 | 4.5% | 86% | 88.4% | 3.7 | 0% |
+| F | 3.21 | 83.6 | -1.01 | 6.2% | 86% | 87.1% | 6.6 | 0% |
+| F with --gc-correct | 3.37 | 88.9 | -1.10 | 6.7% | 85% | 86.1% | 7.1 | 0% |
+| G | 2.83 | 73.2 | -0.79 | 5.6% | 84% | 83.2% | 3.7 | 75% |
+| G with --gc-correct | 3.93 | 106.4 | -1.48 | 6.9% | 83% | 82.5% | 4.4 | 63% |
 
 **Claim.** No GC correction is applied. `--gc-correct` stays as an experimental option and is
 not recommended; unusual GC patterns are flagged (`gc_coverage_untested`) instead. The model
@@ -765,6 +1016,22 @@ difference 0.06 units, average shift -0.007 units (59,517 scored calls).
 
 The two agree within 0.03 units of error at every spread level (largest gap: 24.13 against 23.86
 at spread >=100). Realignment took 4.8 hours this time (machine shared with other jobs).
+The tables above are the original scoring (groups by spread in repeat units, unrounded estimates). The paper uses the metrics below; where they differ, the text above refers to the original scoring.
+
+**Paper metrics (2026-12-21).** Scores: `validation/work/realign/scores.tsv`.
+
+| | Error (units) | Error (bp) | Improvement over average | Relative error | Within 1 unit | 90% coverage | Interval width | PASS | Shift from baseline |
+|---|---|---|---|---|---|---|---|---|---|
+| HG00099 original | 0.74 | 17.7 | 0.56 | 1.9% | 92% | 95.8% | 3.3 | 99% | – |
+| HG00099 realigned by vntrlen | 0.74 | 17.9 | 0.56 | 2.0% | 92% | 95.8% | 3.3 | 99% | -0.01 |
+
+Improvement over guessing the average, by spread (bp):
+
+| | 0 | 1–24 | 25–99 | 100–299 | 300–999 | ≥1,000 |
+|---|---|---|---|---|---|---|
+| HG00099 original | 0.41 | 0.31 | 0.35 | 0.42 | 0.46 | 0.65 |
+| HG00099 realigned by vntrlen | 0.39 | 0.31 | 0.35 | 0.41 | 0.46 | 0.65 |
+
 **Claim:** `--realign` (and with it the BWA step used for FASTQ input) reproduces the original
 alignment's accuracy, so the `realigned_from` flag was removed; the source build is recorded in
 `run_info.json`. Caveat: one person, and the reads came from a GRCh38 file. Reads from hg19 or
