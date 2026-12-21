@@ -113,4 +113,5 @@ tab = (full.with_columns(method_name=pl.col("method").replace_strict(NAMES),
        .select("stage_name", "method_name", "group", "n_calls", "n_repeats", "mean_abs_err", "mean_abs_err_bp",
                "improvement", "repeat_r", "n_repeats_r", "rel_err", "within_1"))
 tab.write_csv(R / "supp_table_stage1_methods.tsv", separator="\t", float_precision=4)
+tab.write_csv(R / "supp_table_stage1_methods.csv", float_precision=4)
 print("wrote", F / "supp_stage1_methods.png", "and", R / "supp_table_stage1_methods.tsv")
