@@ -90,9 +90,10 @@ def grid(kind: str):
     title = ("Estimate vs true combined length (log scale)" if kind == "raw" else
              "Each person's difference from the training people's average at the repeat: estimate vs truth")
     fig.suptitle(title, fontsize=11, fontweight="bold", x=0.06, ha="left")
-    fig.text(0.06, 0.93, f"{c.height / 1e6:.2f} million test calls (52 people) that all three tools made; estimates "
-             "rounded to whole repeat units. Dashed line: estimate = truth." +
-             ("" if kind == "raw" else " Axes: symmetric log, linear within ±10 bp."), fontsize=7.8, color=INK2)
+    if kind != "raw":
+        fig.text(0.06, 0.93, f"{c.height / 1e6:.2f} million test calls (52 people) that all three tools made; estimates "
+                 "rounded to whole repeat units. Dashed line: estimate = truth. Axes: symmetric log, linear within "
+                 "±10 bp.", fontsize=7.8, color=INK2)
     name = "fig_scatter_tools" + ("" if kind == "raw" else "_deviation")
     fig.savefig(HERE / f"{name}.png", dpi=220, facecolor="white")
     print("wrote", HERE / f"{name}.png")
