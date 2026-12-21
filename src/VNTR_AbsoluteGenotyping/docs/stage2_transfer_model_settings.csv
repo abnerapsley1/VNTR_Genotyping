@@ -1,0 +1,28 @@
+setting,value,note
+Software,"XGBoost 3.0.5 (Python), scikit-learn API (XGBRegressor)",""
+Outcome (what the model predicts),log(1 + combined length in repeat units) for each person at each repeat,""
+Loss (how errors are scored),squared error (reg:squarederror),""
+Input variables,115,listed in model_variables.csv
+Training rows (person x repeat),"11,375,783",the 212 training people x the training repeats
+Training people,212,""
+Training repeats,"55,414",""
+Rows held aside for early stopping,"1,137,578 (random 10%)",boosting stops after 30 rounds without improvement on these rows
+Rows used to grow trees,"10,238,205",""
+Maximum number of trees,600,""
+Early stopping,30 rounds without improvement,""
+Trees grown,600,""
+Trees used (best round),600,predictions use trees up to the best round
+Learning rate,0.05,each tree's contribution is scaled by this
+Tree growth,leaf-wise (grow_policy = lossguide),the leaf that most reduces the loss is split next
+Maximum leaves per tree,63,""
+Maximum tree depth,no limit (max_depth = 0),limited by the leaf cap instead
+L2 penalty on leaf values (lambda),1.0,""
+Histogram bins per variable,255,tree_method = hist
+Row / column subsampling,none (all rows and variables),""
+Missing values,left missing; each split learns which side missing values go,no imputation or standardization
+Random seed,20260831,sets the early-stopping split
+Hardware,NVIDIA GPU (device = cuda),""
+Input types,"short-read signals + reference-derivable repeat features (no long-read panel statistics, no Stage 1 estimate)",so it also works at repeats with no training panel
+Out-of-fold versions,"5, one per fold of training people (same settings, each trained on the other 4 folds)",give training people the transfer estimate Stage 3 was trained on; not stored
+Used for,input to Stage 3; its out-of-catalogue (novelty) score marks repeats unlike the training repeats,""
+Shipped model,yes: identical trees,stack/transfer.json

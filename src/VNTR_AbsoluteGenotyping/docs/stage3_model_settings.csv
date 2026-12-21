@@ -1,0 +1,33 @@
+setting,estimate model,lower-bound model (5%),upper-bound model (95%),note
+Software,"XGBoost 3.0.5 (Python), scikit-learn API (XGBRegressor)","XGBoost 3.0.5 (Python), scikit-learn API (XGBRegressor)","XGBoost 3.0.5 (Python), scikit-learn API (XGBRegressor)",""
+Outcome (what the model predicts),"log(1 + true length) - log(1 + starting estimate), per person and repeat; starting estimate = Stage 1 estimate, else training-people average, else 2 x reference copies","log(1 + true length) - log(1 + starting estimate), per person and repeat; starting estimate = Stage 1 estimate, else training-people average, else 2 x reference copies","log(1 + true length) - log(1 + starting estimate), per person and repeat; starting estimate = Stage 1 estimate, else training-people average, else 2 x reference copies",""
+Loss (how errors are scored),squared error (reg:squarederror),quantile (pinball) loss (reg:quantileerror),quantile (pinball) loss (reg:quantileerror),""
+Quantile,-,0.05,0.95,""
+Input variables,144,144,144,listed in model_variables.csv
+Training rows (person x repeat),"11,375,783","11,375,783","11,375,783",the 212 training people x the training repeats
+Training people,212,212,212,""
+Training repeats,"55,414","55,414","55,414",""
+Rows held aside for early stopping,"1,137,578 (random 10%)","1,137,578 (random 10%)","1,137,578 (random 10%)",boosting stops after 30 rounds without improvement on these rows
+Rows used to grow trees,"10,238,205","10,238,205","10,238,205",""
+Maximum number of trees,600,600,600,""
+Early stopping,30 rounds without improvement,30 rounds without improvement,30 rounds without improvement,""
+Trees grown,600,600,600,""
+Trees used (best round),599,600,600,predictions use trees up to the best round
+Learning rate,0.05,0.05,0.05,each tree's contribution is scaled by this
+Tree growth,leaf-wise (grow_policy = lossguide),leaf-wise (grow_policy = lossguide),leaf-wise (grow_policy = lossguide),the leaf that most reduces the loss is split next
+Maximum leaves per tree,63,63,63,""
+Maximum tree depth,no limit (max_depth = 0),no limit (max_depth = 0),no limit (max_depth = 0),limited by the leaf cap instead
+L2 penalty on leaf values (lambda),1.0,1.0,1.0,""
+Histogram bins per variable,255,255,255,tree_method = hist
+Row / column subsampling,none (all rows and variables),none (all rows and variables),none (all rows and variables),""
+Missing values,left missing; each split learns which side missing values go,left missing; each split learns which side missing values go,left missing; each split learns which side missing values go,no imputation or standardization
+Random seed,20260831,20260831,20260831,sets the early-stopping split
+Hardware,NVIDIA GPU (device = cuda),NVIDIA GPU (device = cuda),NVIDIA GPU (device = cuda),""
+Shipped model,yes: identical trees,yes: identical trees,yes: identical trees,"stack/point.json, q_lo.json, q_hi.json"
+Training inputs from Stages 1-2,out-of-fold Stage 1 and transfer estimates for training people,same,same,each made without the person's own data
+Constraint,-,never above the estimate,never below the estimate,""
+Interval calibration people,-,26 (90% prediction-interval group),same,""
+Interval calibration rows,-,"1,397,266 (x 55,303 repeats)",same,""
+Interval calibration method,-,"split-conformal, separately per spread group (units: 0, 1, 2-4, 5-19, 20-99, >=100); smallest shift (log scale) giving 90% coverage of whole-unit intervals",same,""
+"Interval shift per group, research",-,0: -0.035; 1: -0.040; 2-4: -0.030; 5-19: -0.020; 20-99: -0.010; >=100: +0.005,same (one shift moves both bounds),negative = interval narrowed
+"Interval shift per group, shipped",-,0: -0.500; 1: -0.125; 2-4: -0.040; 5-19: -0.020; 20-99: -0.010; >=100: +0.010,same,recalibrated for the shipped rule that the interval always contains the rounded estimate
