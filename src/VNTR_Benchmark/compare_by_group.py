@@ -3,7 +3,15 @@
 
   vntrlen     the shipped package's estimates and 90% intervals on the test people
               (data/vntrlen_bundle/test_predictions_package.parquet)
-  danbing-tk  combined length in bp from its per-repeat length model (fit_danbing_length.py)
+  danbing-tk  combined length in bp, three versions (all fitted on training people only):
+                danbing            k-mer counts / genome-wide depth -> per-repeat line
+                                   (fit_danbing_length.py; no bias correction)
+                danbing_bc_ratio   danbing-tk's own bias correction (invariant k-mers, as in
+                                   danbing-tk-pred) -> its own ratio form, dosage / per-repeat scale
+                danbing_bc_ols     same correction -> our per-repeat line
+                                   (both: fit_danbing_length_biascorr.py)
+              The figure shows the danbing-tk version that does best (most groups with the
+              higher improvement); the table keeps all three.
   GangSTR     combined length in bp (compare_tools.py: 2 x reference span + allele changes)
 
 danbing-tk and GangSTR lengths are converted to repeat units with the repeat's bp-per-unit from
@@ -11,7 +19,7 @@ the shipped bundle (training people's mean bp / mean units), the same conversion
 Baseline = training people's mean length at the repeat (bundle cov_mean_combined_units).
 
 Scopes:
-  common     calls every tool made (like-for-like; the main comparison)
+  common     calls every tool (and every danbing-tk version) made (like-for-like; the main comparison)
   own        each tool on all of its own calls, with its call rate (share of the test calls
              with long-read truth that it called)
 
@@ -37,8 +45,12 @@ from group_metrics import AXIS, LABELS, PRETTY, add_spread, score  # noqa: E402
 OUT = HERE / "work" / "compare"
 BUNDLE = ROOT / "data" / "vntrlen_bundle"
 LOCI = BUNDLE / "52ec291b8f70" / "shipped_GRCh38_v1" / "loci.parquet"
-TOOLS = {"vntrlen": "vntrlen", "danbing": "danbing-tk", "gangstr": "GangSTR"}
-COLORS = {"vntrlen": "#257de0", "danbing": "#f47230", "gangstr": "#00b894"}
+TOOLS = {"vntrlen": "vntrlen", "danbing": "danbing-tk (no bias correction)",
+         "danbing_bc_ratio": "danbing-tk (bias-corrected, its ratio)",
+         "danbing_bc_ols": "danbing-tk (bias-corrected, per-repeat line)", "gangstr": "GangSTR"}
+DANBING = ["danbing", "danbing_bc_ratio", "danbing_bc_ols"]
+COLORS = {"vntrlen": "#257de0", "gangstr": "#00b894", **{t: "#f47230" for t in DANBING}}
+BC = HERE / "work" / "danbing" / "length_predictions_biascorr.parquet"
 
 
 def load() -> pl.DataFrame:
@@ -46,12 +58,16 @@ def load() -> pl.DataFrame:
     calls = pl.read_parquet(OUT / "calls.parquet", columns=["locus_id", "sample_id", "gangstr_bp", "danbing_bp"])
     loci = pl.read_parquet(LOCI, columns=["locus_id", "bp_per_unit", "cov_mean_combined_units",
                                           "cov_panel_core90_units"])
-    d = (pkg.join(calls, on=["locus_id", "sample_id"], how="left").join(loci, on="locus_id", how="left")
+    bc = pl.read_parquet(BC, columns=["locus_id", "sample_id", "danbing_bc_ratio_bp", "danbing_bc_ols_bp"])
+    d = (pkg.join(calls, on=["locus_id", "sample_id"], how="left")
+         .join(bc, on=["locus_id", "sample_id"], how="left").join(loci, on="locus_id", how="left")
          .with_columns(truth=pl.col("combined_units").cast(pl.Float64), baseline=pl.col("cov_mean_combined_units"),
                        vntrlen=pl.col("est_units"),
                        # vntrlen's interval ends are whole units already
                        lo=pl.col("ci90_lo_units"), hi=pl.col("ci90_hi_units"),
                        danbing=pl.col("danbing_bp") / pl.col("bp_per_unit"),
+                       danbing_bc_ratio=pl.col("danbing_bc_ratio_bp") / pl.col("bp_per_unit"),
+                       danbing_bc_ols=pl.col("danbing_bc_ols_bp") / pl.col("bp_per_unit"),
                        gangstr=pl.col("gangstr_bp") / pl.col("bp_per_unit")))
     return add_spread(d)
 
@@ -76,10 +92,19 @@ def main() -> None:
     res.write_csv(HERE / "figures" / "compare_by_group.tsv", separator="\t", float_precision=4)
     with pl.Config(tbl_rows=100, tbl_cols=20, tbl_width_chars=250, float_precision=3):
         print(res.drop("n_repeats_r"))
-    figure(res.filter(pl.col("scope") == "common"), common.height)
+    com = res.filter((pl.col("scope") == "common") & (pl.col("spread") != "all"))
+    best = max(DANBING, key=lambda t: (
+        sum(com.filter((pl.col("tool") == t) & (pl.col("spread") == s))["improvement"].item()
+            >= max(com.filter((pl.col("tool") == u) & (pl.col("spread") == s))["improvement"].item() for u in DANBING)
+            for s in LABELS),
+        com.filter(pl.col("tool") == t)["repeat_r"].mean()))
+    print(f"figure uses danbing-tk version: {best}")
+    figure(res.filter(pl.col("scope") == "common"), common.height, best)
 
 
-def figure(res: pl.DataFrame, n_common: int) -> None:
+def figure(res: pl.DataFrame, n_common: int, best: str) -> None:
+    tools = ["vntrlen", best, "gangstr"]
+    label = {"vntrlen": "vntrlen", best: "danbing-tk", "gangstr": "GangSTR"}
     INK, INK2 = "#191919", "#666666"
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8.5, "axes.edgecolor": "#bdbdbd",
                          "axes.spines.top": False, "axes.spines.right": False, "xtick.color": INK,
@@ -92,10 +117,10 @@ def figure(res: pl.DataFrame, n_common: int) -> None:
     x = np.arange(len(LABELS))
     w = 0.26
     for ax, (metric, title, ylim), letter in zip(axes, panels, "ABC"):
-        for k, t in enumerate(TOOLS):
+        for k, t in enumerate(tools):
             v = [res.filter((pl.col("tool") == t) & (pl.col("spread") == s))[metric].item() for s in LABELS]
             vb = [max(u, ylim[0]) if ylim else u for u in v]
-            ax.bar(x + (k - 1) * w, vb, width=w - 0.03, color=COLORS[t], label=TOOLS[t])
+            ax.bar(x + (k - 1) * w, vb, width=w - 0.03, color=COLORS[t], label=label[t])
             if metric == "improvement":   # bars cut at the axis floor: print the true value
                 for xi, u in zip(x + (k - 1) * w, v):
                     if u < ylim[0]:
@@ -119,8 +144,11 @@ def figure(res: pl.DataFrame, n_common: int) -> None:
                  fontsize=7.5, color=INK2)
     fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center", ncol=3, frameon=False,
                bbox_to_anchor=(0.5, 0.995), fontsize=9)
+    how = {"danbing": "without bias correction",
+           "danbing_bc_ratio": "with its invariant-k-mer bias correction and its own length formula",
+           "danbing_bc_ols": "with its invariant-k-mer bias correction and a per-repeat line fitted to training people"}[best]
     fig.text(0.5, 0.015, f"52 test people; {n_common:,} calls made by all three tools; estimates rounded "
-             "to whole repeat units", ha="center", fontsize=8, color=INK2)
+             f"to whole repeat units; danbing-tk {how}", ha="center", fontsize=8, color=INK2)
     (HERE / "figures").mkdir(exist_ok=True)
     for ext in ("png", "pdf"):
         fig.savefig(HERE / "figures" / f"compare_by_group.{ext}", dpi=300, facecolor="white")

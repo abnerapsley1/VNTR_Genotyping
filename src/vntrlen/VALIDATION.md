@@ -21,7 +21,7 @@ repeats that assemble well, and may flatter performance at the hardest ones.
 
 | Condition | Status | Claim |
 |---|---|---|
-| 1000 Genomes-style data: Illumina NovaSeq, PCR-free, 2x150 bp, BWA-MEM to GRCh38, 29-62x | **Tested** (Test 0) | Mean error 0.83 units over 60,504 repeats; 90% intervals contain the truth 95% of the time (91% for the research model); about half the error of danbing-tk |
+| 1000 Genomes-style data: Illumina NovaSeq, PCR-free, 2x150 bp, BWA-MEM to GRCh38, 29-62x | **Tested** (Test 0) | Mean error 0.83 units over 60,504 repeats; 90% intervals contain the truth 95% of the time (91% for the research model); less error than danbing-tk in every repeat-variability group, with or without its bias correction |
 | Lower read depth (5-20x) | **Tested** (Test 1) | Usable down to 15x: mean error 0.99 units at 20x, 1.08 at 15x; 90% intervals contain the truth 93-94% overall, 88-91% at variable repeats. Below 15x calls are flagged `depth_below_validated` and lose PASS |
 | NovaSeq 6000 PCR-free from another lab | **Tested** (Test 2) | Mean error 1.0-1.1 units; 90% intervals contain the truth 92-93% |
 | PCR-plus libraries; HiSeq X | Tested (Test 2), flagged | PCR-plus: error +20%, intervals 91%. HiSeq X: error +30-58%, estimates run long at variable repeats, intervals 88-93% overall but 69-80% at variable repeats |
@@ -78,8 +78,11 @@ All 290 share one sequencing setup (first row of the table above), so this test 
 nothing about other setups. Comparison tools were run on the same 52 test CRAMs
 (`src/VNTR_Benchmark/`):
 - **danbing-tk**: repeat-pangenome graph built from 209 training people's assemblies (test
-  people excluded); k-mer counts turned into lengths with a per-repeat regression fitted on
-  training people, following the published design.
+  people excluded). Its output is k-mer counts. Since 2026-12-21 they are first corrected with
+  danbing-tk's own invariant-k-mer bias correction (Lu et al. 2023, Genome Research;
+  `danbing-tk-pred`), then turned into lengths with a per-repeat line fitted on training people.
+  Two other versions are scored too: no bias correction (our earlier setup) and bias
+  correction with danbing-tk's own ratio formula (dosage ÷ a per-repeat scale).
 - **GangSTR 2.5**: all repeats, sex inferred per person.
 
 **Results (date 2026-10-23, current shipped models).**
@@ -121,30 +124,43 @@ vntrlen, all 52 test people and all 60,239 repeats with truth (3.04 million call
 | 300–999 | 210,656 | 4,199 | 2.87 | 68.9 | 0.44 | 0.74 | 5.6% | 62% | 93.2% | 12.7 |
 | ≥1,000 | 100,665 | 2,025 | 10.91 | 274.1 | 0.63 | 0.84 | 11.2% | 35% | 92.1% | 49.2 |
 
-Head-to-head with the same metrics, on the 2,072,548 calls (44,402 repeats) all three tools made
-(`src/VNTR_Benchmark/compare_by_group.py` -> `src/VNTR_Benchmark/figures/compare_by_group.{png,tsv}`).
-danbing-tk and GangSTR lengths (bp) are converted to units with the repeat's bp-per-unit and
-rounded, like vntrlen's.
+Head-to-head with the same metrics, on the 2,071,792 calls (44,402 repeats) that vntrlen,
+GangSTR and every danbing-tk version made (`src/VNTR_Benchmark/compare_by_group.py` ->
+`src/VNTR_Benchmark/figures/compare_by_group.{png,tsv}`; re-scored 2026-12-21 with danbing-tk's
+bias correction). danbing-tk and GangSTR lengths (bp) are converted to units with the repeat's
+bp-per-unit and rounded, like vntrlen's. Columns in each cell: **vntrlen** / **danbing-tk
+bias-corrected, per-repeat line** (the version in the figure) / danbing-tk without bias
+correction / danbing-tk bias-corrected, its own ratio formula / **GangSTR**.
 
-| Spread (bp) | Common calls | Improvement over average: vntrlen / danbing-tk / GangSTR | Ranking r | Relative error | Mean error (bp) |
-|---|---|---|---|---|---|
-| 0 | 758,342 | **0.26** / −12 / −119 | 0.23 / 0.05 / **0.26** | **0.2%** / 3.2% / 24.6% | **0.5** / 6.4 / 89 |
-| 1–24 | 772,685 | **0.29** / −1.37 / −19 | **0.35** / 0.16 / 0.17 | **1.5%** / 4.3% / 25.1% | **1.7** / 6.1 / 56 |
-| 25–99 | 339,665 | **0.47** / −0.04 / −10 | **0.66** / 0.37 / 0.17 | **2.9%** / 6.2% / 43.2% | **6.5** / 13.5 / 147 |
-| 100–299 | 141,091 | **0.58** / 0.17 / −5.4 | **0.81** / 0.50 / 0.10 | **3.8%** / 8.7% / 55.4% | **15.3** / 33.5 / 259 |
-| 300–999 | 53,067 | **0.69** / 0.30 / −2.4 | **0.89** / 0.59 / 0.09 | **5.2%** / 15.9% / 56.5% | **31.4** / 80.1 / 378 |
-| ≥1,000 | 7,698 | **0.71** / 0.40 / −1.1 | **0.87** / 0.69 / 0.06 | **15.4%** / 88.2% / 70.8% | **196** / 423 / 1,585 |
+| Spread (bp) | Common calls | Improvement over average | Ranking r | Mean error (bp) |
+|---|---|---|---|---|
+| 0 | 758,048 | **0.26** / −2.33 / −12 / −18 / −119 | 0.24 / 0.10 / 0.05 / **0.28** / 0.26 | **0.5** / 1.8 / 6.4 / 12.1 / 89 |
+| 1–24 | 772,450 | **0.29** / −0.11 / −1.36 / −3.47 / −19 | 0.35 / 0.28 / 0.16 / **0.37** / 0.17 | **1.7** / 2.7 / 6.0 / 10.9 / 56 |
+| 25–99 | 339,534 | **0.47** / 0.27 / −0.04 / −0.88 / −10 | **0.66** / 0.52 / 0.37 / 0.56 / 0.17 | **6.4** / 9.4 / 13.4 / 25.1 / 147 |
+| 100–299 | 141,023 | **0.58** / 0.26 / 0.17 / −0.20 / −5.4 | **0.81** / 0.58 / 0.50 / 0.59 / 0.10 | **15.3** / 29.5 / 33.5 / 49.5 / 259 |
+| 300–999 | 53,039 | **0.69** / 0.34 / 0.30 / 0.21 / −2.4 | **0.89** / 0.65 / 0.59 / 0.63 / 0.09 | **31.4** / 73.5 / 80.1 / 89.4 / 378 |
+| ≥1,000 | 7,698 | **0.71** / 0.40 / 0.40 / 0.29 / −1.1 | **0.87** / 0.69 / 0.69 / 0.68 / 0.06 | **196** / 425 / 423 / 494 / 1,585 |
 
-vntrlen is better than both tools on every metric in every group, with one exception: at
-repeats with 0 bp spread, GangSTR's ranking r is slightly higher (0.26 vs 0.23). There most
-people share one length and the ranking rests on a few rare carriers; GangSTR's error there is
-still about 180 times vntrlen's (89 vs 0.5 bp). danbing-tk is worse than guessing the average at
-repeats with spread below 100 bp (80% of calls), where it adds noise to near-constant lengths;
-GangSTR is worse than guessing in every group.
+Relative error (same order of tools), by group: vntrlen 0.2 / 1.5 / 2.9 / 3.8 / 5.2 / 15.4%;
+danbing-tk corrected + line 1.0 / 2.5 / 4.6 / 7.7 / 14.8 / 85.0%; uncorrected 3.2 / 4.3 / 6.2 /
+8.7 / 15.9 / 88.2%; corrected + ratio 7.2 / 11.1 / 13.0 / 12.1 / 17.0 / 113%; GangSTR 24.6 /
+25.1 / 43.2 / 55.4 / 56.5 / 70.8%.
+
+danbing-tk's bias correction helps it, as its authors report: with the per-repeat line it now
+beats guessing the average from 25 bp spread up (it did not below 100 bp before), and its
+error below 25 bp spread falls by 55–72% (6.4 -> 1.8 bp at 0 bp spread). It does not change danbing-tk at the
+most variable repeats (≥1,000 bp). vntrlen still has the lowest error and the largest
+improvement over guessing in every group, and the best ranking from 25 bp spread up. Two
+exceptions in ranking, both at the most stable repeats, where most people share one length
+and the ranking rests on a few rare carriers: danbing-tk with bias correction and its own
+ratio formula ranks people slightly better than vntrlen at 0 bp (0.28 vs 0.24) and 1–24 bp
+(0.37 vs 0.35), and GangSTR does at 0 bp (0.26). Both do so at many times vntrlen's error
+(12 and 89 bp vs 0.5 bp at 0 bp spread); the ratio formula has no intercept, so its estimates
+are scaled versions of the noisy dosage. GangSTR is worse than guessing in every group.
 
 Call rates (share of the test calls with truth that each tool called), by spread group 0 /
 1-24 / 25-99 / 100-299 / 300-999 / >=1000 bp: vntrlen 100% throughout; danbing-tk 88 / 89 / 85
-/ 83 / 82 / 76% (87% overall); GangSTR 90 / 89 / 77 / 57 / 31 / 13% (78% overall). The common
+/ 83 / 82 / 76% (86.5% overall; the same for all three versions to within 0.03%); GangSTR 90 / 89 / 77 / 57 / 31 / 13% (78% overall). The common
 calls are therefore easier than vntrlen's full set (mean error 0.21 vs 0.80 units): only 348 of
 the 2,025 repeats with spread >= 1000 bp are common.
 
@@ -155,10 +171,33 @@ danbing-tk mean error 19.8 vs 38.9 bp, lower for all 52 test people individually
 (`src/VNTR_Benchmark/work/compare/stats_ours_vs_danbing.csv`).
 
 **Claim.** On 30x+ PCR-free NovaSeq data aligned with BWA-MEM to GRCh38, vntrlen estimates
-combined VNTR length with about half the error of danbing-tk and gives 90% intervals that hold.
+combined VNTR length with less error than danbing-tk in every repeat-variability group (about
+half from 100 bp spread up, even with danbing-tk's bias correction) and gives 90% intervals
+that hold.
 
-**Caveats.** danbing-tk's length step was fitted by us (its raw output is k-mer counts);
-~8,500 repeats were not compared because danbing-tk merges or widens some repeats; the truth
+**Caveats.** danbing-tk's length step was fitted by us: its raw output is k-mer counts, and
+its authors publish no length model for a new graph.
+
+The bias correction follows the authors' procedure (Lu et al. 2023, Methods; code
+`tools/danbing-tk/src/pred.h`):
+- Each person's k-mer counts are divided by their genome-wide depth.
+- At each repeat they are then divided by the mean of (observed ÷ expected) over the repeat's
+  invariant k-mers.
+- Invariant k-mers are repeat k-mers that occur the same number of times in every training
+  haplotype. The authors ship this list only for their own graph, so we rebuilt it for ours
+  (`src/VNTR_Benchmark/danbing_invariant_kmers.py`: 418 haplotypes; 8.2 million of 40.4
+  million graph k-mers; at least one at 67% of the compared repeats, median 32). Haplotypes
+  with no copy of a repeat are skipped for that repeat.
+- Repeats with no invariant k-mers are left uncorrected, as `danbing-tk-pred` does.
+- Our implementation matches `danbing-tk-pred` run on the same files (10 people; largest
+  difference 4 in a million).
+
+Where we differ from the authors:
+- The invariant k-mers come from our 209 training people, not their 35 HGSVC genomes.
+- Lengths come from a per-repeat fit to training people: a line, or danbing-tk's
+  scale-only ratio. The 2021 paper's scale came from control regions.
+
+~8,500 repeats were not compared because danbing-tk merges or widens some repeats. The truth
 set comes from the same lab as danbing-tk.
 
 ---
