@@ -46,14 +46,14 @@ order3 = [m for m in order1 if m in res.filter(pl.col("stage") == "stage3")["met
 
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8.5, "text.color": INK,
                      "xtick.color": INK, "ytick.color": INK})
-fig, axes = plt.subplots(2, 2, figsize=(11.5, 7.4), sharex=True,
+fig, axes = plt.subplots(2, 2, figsize=(11.5, 8.0), sharex=True,
                          gridspec_kw=dict(height_ratios=[len(order1), len(order3)], left=0.215,
-                                          right=0.985, top=0.885, bottom=0.11, wspace=0.05, hspace=0.30))
+                                          right=0.985, top=0.885, bottom=0.20, wspace=0.05, hspace=0.30))
 METRICS = [("improvement", "Improvement over guessing the average"),
-           ("repeat_r", "Ranking of people within a repeat (r)")]
+           ("repeat_r", "Mean within-repeat correlation (Pearson r)\nbetween estimate and true length")]
 
 
-def heat(ax, stage, order, metric, show_y):
+def heat(ax, stage, order, metric, show_y, xnote=None):
     t = res.filter(pl.col("stage") == stage)
     vals = [[t.filter((pl.col("method") == m) & (pl.col("spread") == s))[metric].item() for s in LABELS]
             for m in order]
@@ -69,6 +69,10 @@ def heat(ax, stage, order, metric, show_y):
         ax.get_yticklabels()[order.index("ridge_iso")].set_fontweight("bold")
     ax.set_xticks(range(len(LABELS)))
     ax.set_xticklabels([PRETTY[s] for s in LABELS])
+    if xnote:
+        for j, lab in enumerate(LABELS):
+            ax.annotate(xnote[lab], (j, 0), xycoords=("data", "axes fraction"), xytext=(0, -17),
+                        textcoords="offset points", ha="center", va="top", fontsize=7, color=INK2)
     ax.tick_params(length=0)
     for sp in ax.spines.values():
         sp.set_visible(False)
@@ -78,11 +82,15 @@ def heat(ax, stage, order, metric, show_y):
     ax.tick_params(which="minor", length=0)
 
 
+ri = s1.filter(pl.col("method") == "ridge_iso")
+tot = ri["n_calls"].sum()
+NOTE = {"improvement": {s: f"{k / tot:.0%}\nof calls" for s, k in ri.select("spread", "n_calls").iter_rows()},
+        "repeat_r": {s: f"{k:,}\nrepeats" for s, k in ri.select("spread", "n_repeats_r").iter_rows()}}
 for c, (metric, title) in enumerate(METRICS):
     heat(axes[0, c], "stage1", order1, metric, c == 0)
-    heat(axes[1, c], "stage3", order3, metric, c == 0)
+    heat(axes[1, c], "stage3", order3, metric, c == 0, NOTE[metric])
     axes[0, c].set_title(title, fontsize=10, fontweight="bold", pad=22)
-    axes[1, c].set_xlabel(AXIS)
+    axes[1, c].set_xlabel(AXIS, labelpad=26)
 for r, (lab, letter) in enumerate((("Stage 1 model alone", "AB"), ("After Stage 3 (final estimate)", "CD"))):
     for c in range(2):
         ax = axes[r, c]
@@ -90,11 +98,16 @@ for r, (lab, letter) in enumerate((("Stage 1 model alone", "AB"), ("After Stage 
                 ha="left", va="bottom")
         ax.text(0.045, 1.02, lab, transform=ax.transAxes, fontsize=9, color=INK2, ha="left", va="bottom")
 
-n = s1.filter(pl.col("method") == "ridge_iso").select("spread", "n_calls")
-share = {s: k for s, k in n.iter_rows()}
-tot = sum(share.values())
-fig.text(0.6, 0.02, "share of calls:  " + "   ".join(f"{PRETTY[s]}: {share[s] / tot:.0%}" for s in LABELS),
-         ha="center", fontsize=8, color=INK2)
+fig.text(0.012, 0.012,
+         "Improvement over guessing the average  =  1 − (mean |estimate − true length| for the method) ÷ "
+         "(mean |training-people average − true length|),\n"
+         "    computed over all test calls in the group. 0 = no better than the guess, 1 = perfect, "
+         "below 0 = worse than the guess.\n"
+         "Correlation: at each repeat, Pearson r between estimate and true length across the 52 test people; "
+         "the value shown is the mean of these r\n"
+         "    over all repeats in the group that have ≥20 people and a true length that varies "
+         "(an estimate that is the same for everyone counts as r = 0).",
+         ha="left", va="bottom", fontsize=7.8, color=INK2, linespacing=1.5)
 
 F.mkdir(exist_ok=True)
 for ext in ("png", "pdf"):
