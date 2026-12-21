@@ -32,7 +32,7 @@ import polars as pl
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
-from group_metrics import LABELS, PRETTY, add_spread, score  # noqa: E402
+from group_metrics import AXIS, LABELS, PRETTY, add_spread, score  # noqa: E402
 
 OUT = HERE / "work" / "compare"
 BUNDLE = ROOT / "data" / "vntrlen_bundle"
@@ -103,8 +103,8 @@ def figure(res: pl.DataFrame, n_common: int) -> None:
                                 ha="center", va="bottom", fontsize=6.5, color="white" if t != "gangstr" else INK)
         ax.axhline(0, color="#9a9a9a", lw=0.8)
         ax.set_xticks(x)
-        ax.set_xticklabels([PRETTY[s] for s in LABELS])
-        ax.set_xlabel("spread of lengths among training people (units)")
+        ax.set_xticklabels([PRETTY[s] for s in LABELS], fontsize=7.8)
+        ax.set_xlabel(AXIS)
         if ylim:
             ax.set_ylim(*ylim)
         if metric == "rel_err":

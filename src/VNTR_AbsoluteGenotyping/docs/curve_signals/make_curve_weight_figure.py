@@ -33,8 +33,8 @@ LABEL = {
     "spanning_tlen_shift": "Fragment-length shift of spanning pairs",
 }
 RAMP = LinearSegmentedColormap.from_list("blue", ["#fcfcfb", "#cde2fb", "#86b6ef", "#3987e5", "#1c5cab", "#0d366b"])
-SCHEMES = (("repeats", "cov_panel_core90_units", [1, 2, 5, 20, 100], ["0", "1", "2-4", "5-19", "20-99", ">=100"]),
-           ("bp", "panel_core90_bp", [1, 25, 100, 300, 1000], ["0", "1-24", "25-99", "100-299", "300-999", ">=1000"]))
+# Groups in bp only (decided 2026-12-21): repeat units differ in size between repeats.
+SCHEMES = (("bp", "panel_core90_bp", [1, 25, 100, 300, 1000], ["0", "1-24", "25-99", "100-299", "300-999", "≥1,000"]),)
 
 
 def shares(cj):
@@ -68,7 +68,8 @@ def main():
                 rows.append(dict(grouping=f"core spread ({unit})", group=lab, n_repeats=n[k], signal=s,
                                  mean_weight_share=round(float(T[j, k]), 4)))
     pl.DataFrame(rows).write_csv(D / "curve_weight_by_core_spread.csv")
-    fig, axes = plt.subplots(1, 2, figsize=(14, 7.2), facecolor=SURF, gridspec_kw={"wspace": 0.05})
+    fig, ax0 = plt.subplots(1, 1, figsize=(9.5, 7.2), facecolor=SURF)
+    axes = [ax0]
     for ax, (unit, (T, labels, n)) in zip(axes, tables.items()):
         ax.imshow(T, cmap=RAMP, vmin=0, vmax=0.35, aspect="auto")
         for i in range(T.shape[0]):
@@ -77,19 +78,17 @@ def main():
                         color="white" if T[i, j] > 0.2 else INK)
         ax.set_xticks(range(len(labels)), [f"{l}\n(n={k:,})" for l, k in zip(labels, n)], fontsize=8, color=INK2)
         ax.set_yticks(range(len(sig)), [LABEL[s] for s in sig] if ax is axes[0] else [], fontsize=9, color=INK)
-        ax.set_xlabel(f"core spread across the long-read panel ({unit})", fontsize=9.5, color=INK2)
+        ax.set_xlabel("spread of lengths among training people at the repeat (bp)", fontsize=9.5, color=INK2)
         ax.tick_params(length=0)
         for sp in ax.spines.values():
             sp.set_visible(False)
-        ax.set_title(f"Grouped by core spread in {unit}", fontsize=10.5, color=INK, loc="left")
-    fig.suptitle("Weight each short-read signal gets in the combined calibration curves (average share per repeat)",
+    fig.suptitle("Weight each short-read signal gets in the Stage 1 curves\n(average share per repeat)",
                  fontsize=12.5, color=INK, x=0.01, ha="left", y=0.99)
     fig.text(0.01, 0.01, "Shipped models: per repeat, the 11 signals are combined by ridge regression (standardised) "
-             "before the monotone curve is fitted. Share = |weight| / sum of |weights|; columns sum to 100%.\n"
-             "Repeats where all training people have the same length are excluded. 'Repeat depth / flank depth "
+             "before the monotone curve is fitted.\nShare = |weight| / sum of |weights|; columns sum to 100%. Repeats where all training people have the same length are excluded.\n'Repeat depth / flank depth "
              "(MAPQ>=20)' equals the 2 kb MAPQ>=20 depth ratio, so the two share their weight.",
              fontsize=8.5, color=INK2)
-    fig.subplots_adjust(left=0.25, right=0.99, top=0.9, bottom=0.16)
+    fig.subplots_adjust(left=0.37, right=0.99, top=0.9, bottom=0.17)
     for ext in ("png", "pdf"):
         fig.savefig(D / f"curve_weight_by_core_spread.{ext}", dpi=180, facecolor=SURF)
     print(f"{len(keep):,} repeats with combined curves")

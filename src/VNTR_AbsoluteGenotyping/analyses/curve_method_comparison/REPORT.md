@@ -1,42 +1,44 @@
-# Supplementary note: choice of regression method for the per-repeat model
+# Supplementary note: choice of regression method for the Stage 1 per-repeat model
 
-Analysis run 2026-12-11 under the plan in `PLAN.md`, which was committed before any results were
-seen. All numbers are in `results/` and the figures are in `figures/`. The commands to
-reproduce them are at the end.
+Analysis run 2026-12-11 under the plan in `PLAN.md`, committed before any results were seen.
+Re-scored 2026-12-21 with the paper's per-group metrics (see Methods). Numbers are in
+`results/`, figures in `figures/`; commands to reproduce them are at the end.
 
 ## Summary
 
-vntrlen estimates each repeat's length in two stages:
+vntrlen estimates each repeat's length in stages. Stage 1, fitted separately at each repeat,
+combines 11 short-read signals into one score by ridge regression and maps the score to length
+with an isotonic (monotone) fit, extended by a Theil–Sen line beyond the training range. A
+transfer model (Stage 2) and a final gradient-boosted model (Stage 3) then refine the estimate
+and give a 90% interval.
 
-1. A per-repeat model combines 11 short-read signals into one score by ridge regression, and
-   maps the score to length with an isotonic (monotone) fit. Beyond the training range it uses
-   a Theil-Sen line.
-2. A global gradient-boosted model refines that estimate and gives a 90% interval.
+We compared Stage 1 with eight alternatives, from linear models to random forests,
+gradient-boosted trees, k-nearest neighbours and support-vector regression, all trained on the
+same 212 people and the same signals. Settings were chosen on the 26 people of the 90%
+prediction-interval group; results are for the 52 test people, by how variable the repeat is
+(spread of lengths among training people, in bp).
 
-We compared the per-repeat model with eight alternatives. They range from linear models to
-random forests, gradient-boosted trees, k-nearest neighbours and support-vector regression.
-Each was trained on the same 212 people and the same signals. Choices were made on 26
-validation people, and results are reported on 52 held-out test people.
+- **Ridge score → isotonic regression ranks people best** within a repeat in every variability
+  group, alone and after Stage 3 (one exception: at 0 bp spread in Stage 1, boosted trees
+  0.17 vs 0.15).
+- **It removes the most error at variable repeats** (spread >= 100 bp), alone and after Stage 3.
+- **Huber robust regression removes more error at stable repeats** (spread below 100 bp) in
+  Stage 1 (improvement 0.25 vs 0.14 at 0 bp), but ranks people worse there (0.04 vs 0.15): it
+  stays close to the average, which is cheap to get right where nobody varies. After Stage 3
+  the two are within 0.01 at stable repeats.
+- The machine-learning methods (random forest, boosted trees, support-vector regression,
+  k-nearest neighbours) are behind in every group and 10–30 times slower to fit (forest, trees).
+- The best-single-signal curve used before October 2026 is behind in every group, which confirms
+  the switch to the ridge-combined score.
+- **Stage 3 improves on Stage 1** in every group (for example, improvement 0.14 → 0.26 at 0 bp
+  and ranking 0.51 → 0.58 at 25–99 bp). An earlier version of this note suggested the opposite;
+  that came from comparing different call sets with unrounded estimates.
 
-**The current method (ridge → isotonic + Theil-Sen) had the lowest mean absolute error of all
-methods**, on validation and on test people, both alone (stage 1) and after the global model
-(end to end).
-
-- The closest alternative, Huber robust regression, had 0.014 units more error per person on
-  test people in stage 1 (95% CI 0.007–0.020) and 0.021 more end to end (0.014–0.026). It was
-  better than the current method for 13% and 8% of people.
-- Random forest, gradient-boosted trees and support-vector regression had 8–9% more error per
-  person in stage 1, and random forest and support-vector regression had 6–7% more end to end.
-  Each was better than the current method for at most 2 of 52 people. Random forest and boosted
-  trees were also 10–30 times slower to fit.
-- The best-single-signal curve used before October 2026 had 17% more error in stage 1, which
-  confirms the switch to the ridge-combined score.
-
-We therefore kept ridge → isotonic + Theil-Sen.
+We therefore kept ridge score → isotonic regression.
 
 ## Methods
 
-**Data.** The people split is the research pipeline's: 212 training, 26 validation and 52 test
+**Data.** The people split is the research pipeline's: 212 training, 26 prediction-interval and 52 test
 people. The per-repeat models are fitted for the 55,424 training-fold repeats. Truth is the
 vamos combined length (sum of both haplotypes, in repeat units) from long-read assemblies
 (TRCompDB v3.0).
@@ -76,7 +78,7 @@ with the training median.
     (2,000 resamples) and a Wilcoxon signed-rank test over people;
   - the share of repeats where the method's mean error is lower.
 
-**Stage 2 (end to end).**
+**Stage 3 (end to end).**
 - The three methods with the lowest validation error (Huber, support-vector regression, random
   forest), plus the current method, went through the full pipeline.
 - Training people get out-of-fold stage-1 predictions (5 folds over people), as the global model
@@ -89,69 +91,116 @@ with the training median.
 - The production model (in-sample residual SD) was scored alongside as `production`.
 - Scoring uses 2,796,799 test calls at training-fold repeats, common to all runs.
 
-**Repeat variability.** Results are broken down by the spread of lengths among training people
-at each repeat: the width of the central 90% of their lengths, in units.
+**Inputs of each method.** Only the three ridge-based methods start from the ridge score
+(`ridge_iso`, `ridge_ts`, `ridge_lin`); Huber, support-vector regression, random forest,
+boosted trees and k-nearest neighbours take the 11 standardised signals directly, so that each
+can do the combining itself (a flexible method given only the ridge score would be reduced to
+fitting a curve to one number). The comparison therefore tests alternatives to the whole
+Stage 1 model; `ridge_ts` and `ridge_lin` are the alternatives to the isotonic step alone.
+
+**Naming.** The paper calls the per-repeat model Stage 1, the transfer model Stage 2 (unchanged
+here) and the final gradient-boosted model Stage 3; the code and `PLAN.md` call the final model
+"stage 2" or "global model". The 26 people used for tuning are the paper's 90%
+prediction-interval group ("validation" in the code).
+
+**Metrics (changed after the planned analysis; see below).** Every result is reported per
+repeat-variability group: the spread of combined lengths among the training people at the
+repeat (central 90%, P95 - P5) in bp: 0, 1-24, 25-99, 100-299, 300-999, >=1000 bp. Estimates
+of every method are rounded to whole repeat units, as vntrlen reports them, and all methods
+and both stages are scored on one shared set of 2,761,538 test calls (52 people, 55,188
+repeats) where every method gave an estimate. Definitions: `src/VNTR_Benchmark/group_metrics.py`.
+- **Improvement over guessing the average**: 1 - error / error of guessing the training
+  people's average length at the repeat (also rounded). 0 = no better than the guess.
+- **Ranking of people within a repeat**: Pearson r between estimate and truth across people at
+  one repeat, averaged over repeats with >= 20 people and a varying truth (a constant estimate
+  counts as r = 0).
+- Also in the table: mean error in units and bp, relative error, share within 1 unit.
+
+**Why the metrics changed.** The plan scored mean absolute error and one pooled correlation
+over all calls, with unrounded estimates. On review (2026-12-21) these were found to mislead:
+a third of calls are at repeats where training people agree to the base pair, so pooled error
+is mostly about easy repeats, while 3% of calls at the most variable repeats carry 45% of the
+error and dominate the pooled correlation; and comparing Stage 1 and Stage 3 on different call
+sets without rounding made Stage 3 look worse than Stage 1 when it is better. Groups are in bp
+rather than repeat units because a unit is 2 bp at some repeats and over 100 bp at others. The
+planned (pooled) results are kept in `results/stage1_metrics.tsv`, `stage1_paired.tsv`,
+`stage2_metrics.tsv` and `stage2_paired.tsv`; they lead to the same decision.
 
 ## Results
 
-### Stage 1: the per-repeat model alone
+Figure S#: `figures/supp_stage1_methods.png` (heatmaps of the two headline metrics, Stage 1
+alone and after Stage 3). Every metric for every method and group, including pooled values:
+`results/supp_table_stage1_methods.tsv`.
 
-Table S1. Mean absolute error (units), share within 1 unit and person-to-person correlation.
-The correlation is computed after removing each repeat's mean, over repeats with at least 5
-people. Rows are sorted by validation error.
+Calls per spread group (bp): 0: 876,617; 1–24: 877,211; 25–99: 461,471; 100–299: 266,010;
+300–999: 189,217; ≥1,000: 91,012. Bold marks the best method in each column.
 
-| Method | Validation error | Test error | Test median error | Test within 1 unit | Validation r | Test r |
+### Stage 1 alone
+
+Table S1. Improvement over guessing the average.
+
+| Method | 0 | 1–24 | 25–99 | 100–299 | 300–999 | ≥1,000 |
 |---|---|---|---|---|---|---|
-| **ridge_iso (current)** | **0.888** | **0.834** | 0.009 | **0.886** | 0.804 | 0.729* |
-| huber | 0.914 | 0.848 | 0.000 | 0.871 | 0.815 | 0.812 |
-| svr | 0.966 | 0.898 | 0.024 | 0.868 | 0.760 | 0.792 |
-| rf | 0.968 | 0.901 | 0.019 | 0.875 | 0.778 | 0.807 |
-| gbm | 0.971 | 0.905 | 0.018 | 0.872 | 0.753 | 0.788 |
-| ridge_lin | 0.981 | 0.922 | 0.071 | 0.867 | 0.809 | 0.814 |
-| ridge_ts | 1.013 | 0.943 | 0.000 | 0.877 | 0.786 | 0.699 |
-| knn | 1.037 | 0.966 | 0.000 | 0.870 | 0.757 | 0.789 |
-| single_iso (previous) | 1.044 | 0.973 | 0.026 | 0.869 | 0.765 | 0.778 |
-| mean (floor) | 1.823 | 1.747 | 0.085 | 0.822 | — | — |
+| Ridge score → isotonic | 0.14 | 0.18 | 0.32 | **0.40** | **0.45** | **0.63** |
+| Huber | **0.25** | **0.25** | **0.34** | 0.38 | 0.42 | 0.62 |
+| Support-vector regression | 0.16 | 0.20 | 0.30 | 0.37 | 0.41 | 0.59 |
+| Random forest | 0.03 | 0.12 | 0.26 | 0.35 | 0.41 | 0.60 |
+| Gradient-boosted trees | −0.08 | 0.09 | 0.23 | 0.34 | 0.41 | 0.61 |
+| Ridge regression only | −0.01 | 0.15 | 0.28 | 0.35 | 0.40 | 0.60 |
+| Ridge score → Theil–Sen | 0.22 | 0.16 | 0.23 | 0.31 | 0.37 | 0.56 |
+| k-nearest neighbours | 0.10 | 0.12 | 0.24 | 0.32 | 0.37 | 0.56 |
+| Best single signal → isotonic | 0.11 | 0.15 | 0.23 | 0.27 | 0.34 | 0.57 |
 
-\* See "Extreme extrapolations" below.
+Table S2. Ranking of people within a repeat (mean r).
 
-Table S2. Paired comparison with ridge_iso on the 52 test people. The extra error is the
-per-person mean absolute error minus ridge_iso's; positive means worse. Validation people give
-the same ordering (`results/stage1_paired.tsv`).
+| Method | 0 | 1–24 | 25–99 | 100–299 | 300–999 | ≥1,000 |
+|---|---|---|---|---|---|---|
+| Ridge score → isotonic | 0.15 | **0.24** | **0.51** | **0.67** | **0.74** | **0.84** |
+| Huber | 0.04 | 0.15 | 0.42 | 0.63 | 0.72 | 0.83 |
+| Support-vector regression | 0.09 | 0.19 | 0.45 | 0.63 | 0.71 | 0.81 |
+| Random forest | 0.14 | 0.22 | 0.46 | 0.63 | 0.71 | 0.81 |
+| Gradient-boosted trees | **0.17** | 0.22 | 0.46 | 0.63 | 0.71 | 0.81 |
+| Ridge regression only | 0.10 | 0.21 | 0.49 | 0.67 | 0.73 | 0.83 |
+| Ridge score → Theil–Sen | 0.00 | 0.04 | 0.21 | 0.46 | 0.61 | 0.78 |
+| k-nearest neighbours | 0.09 | 0.19 | 0.42 | 0.60 | 0.68 | 0.79 |
+| Best single signal → isotonic | 0.12 | 0.19 | 0.39 | 0.54 | 0.65 | 0.79 |
 
-| Method | Extra error per person (95% CI) | People better than ridge_iso | Wilcoxon p | Repeats better / worse |
-|---|---|---|---|---|
-| huber | +0.014 (+0.007 to +0.020) | 7 of 52 | 1e-6 | 52% / 38% |
-| svr | +0.065 (+0.056 to +0.072) | 2 of 52 | <1e-9 | 40% / 50% |
-| rf | +0.067 (+0.060 to +0.075) | 1 of 52 | <1e-9 | 24% / 65% |
-| gbm | +0.072 (+0.064 to +0.079) | 1 of 52 | <1e-9 | 25% / 64% |
-| ridge_lin | +0.089 (+0.082 to +0.095) | 1 of 52 | <1e-9 | 23% / 67% |
-| ridge_ts | +0.110 (+0.100 to +0.119) | 0 of 52 | <1e-9 | 50% / 32% |
-| knn | +0.133 (+0.123 to +0.142) | 0 of 52 | <1e-9 | 26% / 60% |
-| single_iso | +0.140 (+0.132 to +0.146) | 0 of 52 | <1e-9 | 26% / 58% |
-| mean | +0.913 (+0.892 to +0.933) | 0 of 52 | <1e-9 | 19% / 71% |
+For scale: ridge score → isotonic's mean error is 0.9 / 2.5 / 9.5 / 25 / 69 / 279 bp across the
+six groups, against 1.2 / 3.0 / 14 / 47 / 143 / 853 bp for guessing the average.
 
-Huber and the line-only fit (ridge_ts) have lower error than ridge_iso at more repeats but
-higher error on average. They do better at the many stable repeats, where errors are tiny, and
-worse at the variable repeats, where errors are large (Figure S1;
-`results/stage1_by_spread.tsv`).
+The isotonic step matters most for ranking: replacing it with a straight Theil–Sen line
+(`ridge_ts`) drops the ranking r from 0.51 to 0.21 at 25–99 bp, and leaving the ridge score
+uncurved (`ridge_lin`) loses error improvement at every spread.
 
-Table S3. Stage-1 test error by repeat variability (units).
+### After Stage 3 (final estimate)
 
-| Spread | Calls | ridge_iso | huber | svr | rf | gbm | single_iso |
-|---|---|---|---|---|---|---|---|
-| 0 | 1,325,785 | 0.050 | 0.033 | 0.048 | 0.058 | 0.059 | 0.054 |
-| 1 | 411,265 | 0.228 | 0.186 | 0.209 | 0.249 | 0.253 | 0.247 |
-| 2–4 | 602,967 | 0.495 | 0.507 | 0.523 | 0.539 | 0.553 | 0.560 |
-| 5–19 | 264,677 | 1.465 | 1.533 | 1.586 | 1.595 | 1.612 | 1.769 |
-| 20–99 | 125,229 | 5.400 | 5.670 | 5.901 | 5.867 | 5.860 | 6.420 |
-| ≥100 | 31,615 | 24.67 | 25.26 | 27.13 | 26.17 | 26.07 | 28.60 |
+The three alternatives with the lowest validation error in the plan (Huber, support-vector
+regression, random forest) and ridge score → isotonic were each run through Stages 2 and 3,
+retrained for each method.
 
-![Figure S1](figures/stage1_error_by_spread.png)
+Table S3. Improvement over guessing the average, after Stage 3.
 
-**Figure S1.** Stage-1 mean absolute error of each method relative to ridge_iso, by repeat
-variability, for validation (left) and test (right) people. Values above 1 mean more error than
-the current method.
+| Method | 0 | 1–24 | 25–99 | 100–299 | 300–999 | ≥1,000 |
+|---|---|---|---|---|---|---|
+| Ridge score → isotonic | 0.26 | 0.30 | **0.39** | **0.42** | **0.46** | **0.64** |
+| Huber | **0.27** | **0.31** | 0.38 | 0.40 | 0.44 | 0.63 |
+| Support-vector regression | 0.24 | 0.27 | 0.35 | 0.38 | 0.42 | 0.61 |
+| Random forest | 0.20 | 0.26 | 0.34 | 0.38 | 0.42 | 0.62 |
+
+Table S4. Ranking of people within a repeat, after Stage 3.
+
+| Method | 0 | 1–24 | 25–99 | 100–299 | 300–999 | ≥1,000 |
+|---|---|---|---|---|---|---|
+| Ridge score → isotonic | **0.23** | **0.34** | **0.58** | **0.69** | **0.75** | **0.84** |
+| Huber | 0.17 | 0.30 | 0.54 | 0.67 | 0.74 | 0.84 |
+| Support-vector regression | 0.18 | 0.31 | 0.54 | 0.66 | 0.73 | 0.82 |
+| Random forest | 0.22 | 0.33 | 0.55 | 0.66 | 0.72 | 0.82 |
+
+Stage 3 improves ridge score → isotonic in every group: mean error falls from 0.9 / 2.5 / 9.5 /
+25.3 / 69.2 / 278.7 bp to 0.8 / 2.1 / 8.4 / 24.2 / 67.9 / 272.4 bp. The gain is largest in
+ranking at low-to-moderate spread (0.15 → 0.23 at 0 bp, 0.24 → 0.34 at 1–24 bp), where Stage 3
+adds information the per-repeat curve lacks; at the most variable repeats the curve already
+carries most of it.
 
 Fit time per repeat (one CPU core, 212 training people; `results/stage1_timing.tsv`):
 
@@ -159,44 +208,9 @@ Fit time per repeat (one CPU core, 212 training people; `results/stage1_timing.t
 |---|---|---|---|---|---|---|---|---|
 | 24 ms | 7 ms | 7 ms | 13 ms | 19 ms | 50 ms | 159 ms | 245 ms | 686 ms |
 
-### Stage 2: end to end, after the global model
-
-Table S4. Final estimates on test people (2,796,799 calls).
-- `ridge_iso` is the current method retrained the same way as the alternatives.
-- `production` is the model as built for vntrlen.
-- Coverage is the share of calls whose truth lies inside the 90% interval.
-
-| Run | Mean error | Median error | Within 1 unit | r | 90% coverage | Mean interval width | PASS |
-|---|---|---|---|---|---|---|---|
-| production | 0.836 | 0.044 | 0.882 | 0.806 | 96.4% | 3.52 | 90.1% |
-| **ridge_iso** | 0.837 | 0.045 | 0.883 | 0.747* | 96.4% | 3.56 | 90.1% |
-| huber | 0.858 | 0.044 | 0.875 | 0.820 | 96.5% | 3.55 | 90.0% |
-| svr | 0.891 | 0.046 | 0.873 | 0.800 | 96.5% | 3.86 | 89.9% |
-| rf | 0.892 | 0.053 | 0.875 | 0.815 | 96.3% | 3.88 | 90.0% |
-
-Table S5. Paired comparison with the retrained ridge_iso on the 52 test people
-(`results/stage2_paired.tsv`).
-
-| Run | Extra error per person (95% CI) | People better | Wilcoxon p | Repeats better / worse |
-|---|---|---|---|---|
-| production | −0.001 (−0.006 to +0.002) | 15 of 52 | 0.010 | 47% / 53% |
-| huber | +0.021 (+0.014 to +0.026) | 4 of 52 | <1e-9 | 57% / 43% |
-| svr | +0.054 (+0.047 to +0.060) | 1 of 52 | <1e-9 | 47% / 53% |
-| rf | +0.055 (+0.047 to +0.061) | 1 of 52 | <1e-9 | 35% / 65% |
-
-The global model narrows the stage-1 differences, but the ordering and conclusion are
-unchanged. Production and the retrained current method are equivalent: their mean error differs
-by 0.001 units, and the interval includes zero. This confirms that the retraining procedure
-reproduces the production model.
-
-![Figure S2](figures/stage2_error_by_spread.png)
-
-**Figure S2.** End-to-end mean absolute error relative to the retrained ridge_iso, by repeat
-variability, on test people (`results/stage2_by_spread.tsv`).
-
 ### Extreme extrapolations
 
-On test people, ridge_iso's stage-1 person-to-person correlation (0.729) is lower than that of
+On test people, ridge_iso's Stage 1 *pooled* person-to-person correlation (0.729; the planned metric) is lower than that of
 most alternatives (0.78–0.81), although its error is lower. On validation people the methods
 are level (0.80 vs 0.75–0.81).
 
@@ -214,7 +228,10 @@ This sensitivity check was not in the plan.
 These calls are flagged in vntrlen: they fall outside the training range and are reported as
 LOW_CONF. Capping the Theil-Sen extension is a possible refinement; it has not been tested here.
 
-### A note on the stage-2 intervals
+The per-repeat ranking r used above averages over repeats, so a single extreme call moves it
+little; this is one reason it replaced the pooled correlation.
+
+### A note on the Stage 3 intervals
 
 The research pipeline's stored intervals can have their lower bound above their upper bound. This
 happens in about 6% of calls, at stable repeats, where the conformal calibration narrows an
@@ -225,42 +242,38 @@ For this comparison, that rule was applied to every run when scoring. This is wh
 (96%) is above the 90% target: the calibration was done with the older rule. The point
 estimates and error comparisons are unaffected. This step was not in the plan.
 
-### Post-hoc check: a hybrid?
-
-Huber is better at the stable repeats (spread 0–1; 63% of calls) and worse at the variable ones.
-Using Huber's final estimates at stable repeats and ridge_iso's elsewhere would lower mean error
-by about 0.003 units (0.4%). That is too small to justify a second model, and the choice would
-be made after seeing the test results.
-
 ## Conclusion
 
-Ridge-combined signals mapped to length by an isotonic fit, extended by a Theil-Sen line, gave
-the most accurate per-repeat estimates of the ten methods. Its advantage holds after the global
-model: no alternative was better for more than 4 of 52 test people end to end. The
-general-purpose machine-learning methods were less accurate here: random forests, boosted
-trees, support-vector regression and nearest neighbours.
+Ridge-combined signals mapped to length by an isotonic fit, extended by a Theil–Sen line, rank
+people within a repeat better than every alternative, and remove the most error at the variable
+repeats where short reads have the most to add, both alone and after Stage 3. Huber regression
+does slightly better on error at stable repeats in Stage 1 by staying near the average; after
+Stage 3 that difference is 0.01 or less, while ridge → isotonic still ranks people better.
 
-The likely reason is that each repeat has only about 200 training people, and the relation
-between the signals and length should be monotone: a longer repeat yields more reads from
-inside it. A monotone fit on one combined score uses that structure, while flexible methods
-spend their limited data learning it. The method's weakness is extrapolation beyond the training range. Such calls
-are rare, and the tool already reports them at low confidence.
+The likely reason: each repeat has only about 200 training people, and the relation between the
+signals and length should be monotone (a longer repeat yields more reads from inside it). A
+monotone fit on one combined score uses that structure; flexible methods spend their limited
+data learning it. The method's weakness is extrapolation beyond the training range; such calls
+are rare, and vntrlen reports them at low confidence.
 
-Per the plan's rule, a method would replace the current one only if it were better on
-validation and the gain held on test. None met it, so vntrlen keeps the current method.
+The plan's decision rule (replace the method only if an alternative is better on validation and
+the gain holds on test) was applied with the planned metrics; no alternative met it. The
+per-group metrics adopted afterwards lead to the same decision. vntrlen keeps ridge score →
+isotonic regression.
 
 ## Files
 
 | File | Contents |
 |---|---|
 | `PLAN.md` | the analysis plan, committed before results |
-| `run_stage1.py` | stage 1: `tune`, `run` (all methods), `oof` (out-of-fold for stage 2) |
-| `evaluate_stage1.py` | Tables S1–S3, Figure S1 |
-| `run_stage2.py` | stage 2: `fit` (global model per method), `score` (Tables S4–S5, Figure S2) |
+| `run_stage1.py` | Stage 1: `tune`, `run` (all methods), `oof` (out-of-fold, for Stages 2-3) |
+| `evaluate_stage1.py` | planned (pooled) Stage 1 metrics and paired tests |
+| `run_stage2.py` | Stages 2-3 per method: `fit`, `score` (planned metrics) |
+| `score_by_group.py` | per-group metrics, Stage 1 and after Stage 3, one shared call set -> `results/by_group.tsv` |
+| `make_supp_figure.py` | Figure S# and `results/supp_table_stage1_methods.tsv` |
 | `results/stage1_tuning.tsv`, `stage1_tuning_choice.json` | tuning grid results and choices |
-| `results/stage1_metrics.tsv`, `stage1_by_spread.tsv`, `stage1_paired.tsv`, `stage1_timing.tsv` | stage-1 results |
-| `results/stage2_metrics.tsv`, `stage2_by_spread.tsv`, `stage2_paired.tsv` | stage-2 results |
-| `figures/stage1_error_by_spread.png`, `figures/stage2_error_by_spread.png` | Figures S1, S2 |
+| `results/stage1_*.tsv`, `stage2_*.tsv` | planned (pooled, unrounded) metrics and paired tests |
+| `figures/supp_stage1_methods.{png,pdf}` | Figure S# |
 
 Large files are not in git: `results/*.parquet` (per-call predictions) and `work_stage2/`
 (retrained models). They are rebuilt by the commands below.
@@ -278,4 +291,8 @@ python evaluate_stage1.py
 python run_stage1.py oof --methods ridge_iso huber svr rf --jobs 30   # rf alone: about 1.8 hours
 python run_stage2.py fit ridge_iso huber svr rf         # about 40 minutes per method
 python run_stage2.py score
+python score_by_group.py                               # per-group metrics (bp groups)
+python make_supp_figure.py
 ```
+
+The bp spread groups come from `src/VNTR_Benchmark/make_panel_core_bp.py`.

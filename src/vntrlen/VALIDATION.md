@@ -90,55 +90,63 @@ intervals contain the truth 95% of the time (94.8%); 98.6% of calls are PASS, wi
 0.77. (The research model's own intervals contained the truth 91% of the time; the package's
 are a little wider because it rounds interval ends outward to whole units and always includes
 its own estimate. Re-scored 2026-12-18 from the shipped bundle's test predictions,
-`data/vntrlen_bundle/test_predictions_package.parquet`.) Error grows with how much a repeat
-varies between people (near 0 for stable repeats, ~1.5 units when the middle 90% of people
-span 5-19 units, ~24 units for the most variable repeats).
+`data/vntrlen_bundle/test_predictions_package.parquet`.) These pooled figures use unrounded
+estimates and are kept for continuity with Tests 1-5; the paper's figures are the per-group
+tables below (rounded estimates: pooled mean error 0.80 units, 92% within 1 unit).
 
-**Metrics used in the paper (decided 2026-12-21).** Pooled numbers mislead: 48% of calls are at
-repeats where nearly everyone has the same length (easy; guessing the population average does
-almost as well), while the 1% of calls at the most variable repeats carry a third of all error.
-So every metric is reported per repeat-variability group (spread of lengths among training
-people: 0, 1, 2-4, 5-19, 20-99, >=100 units), with every estimate rounded to whole units as
-vntrlen reports it. One definition, used for every comparison: `src/VNTR_Benchmark/group_metrics.py`.
+**Metrics used in the paper (decided 2026-12-21).** Pooled numbers mislead: about a third of
+calls are at repeats where the training people's lengths agree to the base pair (easy; guessing
+the population average does almost as well), while the 3% of calls at the most variable repeats
+carry 45% of all error. So every metric is reported per repeat-variability group: the spread of
+combined lengths among the training people (central 90%, P95 - P5) **in bp**: 0, 1-24, 25-99,
+100-299, 300-999, >=1000 bp. Groups are in bp, not repeat units, because a unit is 2 bp at some
+repeats and over 100 bp at others. Every estimate is rounded to whole units, as vntrlen reports
+it. One definition, used for every comparison: `src/VNTR_Benchmark/group_metrics.py` (bp spread:
+`src/VNTR_Benchmark/make_panel_core_bp.py`).
 - **Improvement over guessing the average**: 1 - error / error of guessing the training
   people's average length at the repeat. 0 = no better than the guess; negative = worse.
 - **Ranking of people within a repeat**: Pearson r between estimate and truth across people at
   one repeat, averaged over repeats (>= 20 people, truth varies; constant estimate = 0).
 - **Relative error**: mean |error| / true length.
-- Also: mean error (units), share within 1 unit, 90% interval coverage and width.
+- Also: mean error in units and in bp, share within 1 unit, 90% interval coverage and width.
 
 vntrlen, all 52 test people and all 60,239 repeats with truth (3.04 million calls):
 
-| Spread (units) | Calls | Repeats | Mean error (units) | Improvement over average | Ranking r | Relative error | Within 1 unit | 90% coverage | Interval width (units) |
-|---|---|---|---|---|---|---|---|---|---|
-| 0 | 1,453,345 | 28,706 | 0.04 | 0.25 | 0.19 | 0.2% | 100% | 98.4% | 0.0 |
-| 1 | 457,256 | 9,040 | 0.15 | 0.32 | 0.46 | 1.6% | 99% | 91.4% | 0.2 |
-| 2–4 | 663,829 | 13,124 | 0.41 | 0.41 | 0.58 | 3.3% | 95% | 91.6% | 1.6 |
-| 5–19 | 293,846 | 5,849 | 1.43 | 0.43 | 0.69 | 4.7% | 68% | 91.8% | 6.1 |
-| 20–99 | 139,909 | 2,795 | 5.39 | 0.52 | 0.75 | 8.1% | 35% | 91.1% | 23.4 |
-| ≥100 | 35,191 | 725 | 24.30 | 0.62 | 0.80 | 16.8% | 16% | 91.7% | 110.7 |
+| Spread (bp) | Calls | Repeats | Mean error (units) | Mean error (bp) | Improvement over average | Ranking r | Relative error | Within 1 unit | 90% coverage | Interval width (units) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | 956,647 | 18,874 | 0.03 | 0.8 | 0.25 | 0.22 | 0.2% | 100% | 98.5% | 0.0 |
+| 1–24 | 967,272 | 19,137 | 0.16 | 2.2 | 0.28 | 0.33 | 1.4% | 99% | 94.7% | 0.4 |
+| 25–99 | 511,627 | 10,132 | 0.45 | 8.6 | 0.36 | 0.57 | 2.7% | 93% | 90.4% | 1.6 |
+| 100–299 | 296,503 | 5,868 | 1.02 | 24.6 | 0.40 | 0.68 | 3.6% | 81% | 92.7% | 4.4 |
+| 300–999 | 210,656 | 4,199 | 2.87 | 68.9 | 0.44 | 0.74 | 5.6% | 62% | 93.2% | 12.7 |
+| ≥1,000 | 100,665 | 2,025 | 10.91 | 274.1 | 0.63 | 0.84 | 11.2% | 35% | 92.1% | 49.2 |
 
 Head-to-head with the same metrics, on the 2,072,548 calls (44,402 repeats) all three tools made
-(`src/VNTR_Benchmark/compare_by_group.py` -> `work/compare/by_group.tsv`,
-`figures/compare_by_group.png`). danbing-tk and GangSTR lengths (bp) are converted to units with
-the repeat's bp-per-unit and rounded, like vntrlen's.
+(`src/VNTR_Benchmark/compare_by_group.py` -> `src/VNTR_Benchmark/figures/compare_by_group.{png,tsv}`).
+danbing-tk and GangSTR lengths (bp) are converted to units with the repeat's bp-per-unit and
+rounded, like vntrlen's.
 
-| Spread (units) | Improvement over average: vntrlen / danbing-tk / GangSTR | Ranking r: vntrlen / danbing-tk / GangSTR | Relative error: vntrlen / danbing-tk / GangSTR |
-|---|---|---|---|
-| 0 | **0.24** / −11.0 / −111 | **0.21** / 0.04 / 0.19 | **0.2%** / 3.2% / 24.7% |
-| 1 | **0.35** / −0.83 / −17.5 | **0.49** / 0.22 / 0.18 | **1.6%** / 3.9% / 28.6% |
-| 2–4 | **0.49** / −0.06 / −7.9 | **0.63** / 0.37 / 0.17 | **3.5%** / 7.3% / 38.3% |
-| 5–19 | **0.55** / 0.13 / −6.0 | **0.77** / 0.50 / 0.13 | **5.3%** / 11.3% / 63.2% |
-| 20–99 | **0.67** / 0.29 / −2.4 | **0.85** / 0.57 / 0.10 | **8.8%** / 27.9% / 71.8% |
-| ≥100 | **0.70** / 0.39 / −0.99 | **0.87** / 0.70 / 0.00 | **27.4%** / 208% / 76.5% |
+| Spread (bp) | Common calls | Improvement over average: vntrlen / danbing-tk / GangSTR | Ranking r | Relative error | Mean error (bp) |
+|---|---|---|---|---|---|
+| 0 | 758,342 | **0.26** / −12 / −119 | 0.23 / 0.05 / **0.26** | **0.2%** / 3.2% / 24.6% | **0.5** / 6.4 / 89 |
+| 1–24 | 772,685 | **0.29** / −1.37 / −19 | **0.35** / 0.16 / 0.17 | **1.5%** / 4.3% / 25.1% | **1.7** / 6.1 / 56 |
+| 25–99 | 339,665 | **0.47** / −0.04 / −10 | **0.66** / 0.37 / 0.17 | **2.9%** / 6.2% / 43.2% | **6.5** / 13.5 / 147 |
+| 100–299 | 141,091 | **0.58** / 0.17 / −5.4 | **0.81** / 0.50 / 0.10 | **3.8%** / 8.7% / 55.4% | **15.3** / 33.5 / 259 |
+| 300–999 | 53,067 | **0.69** / 0.30 / −2.4 | **0.89** / 0.59 / 0.09 | **5.2%** / 15.9% / 56.5% | **31.4** / 80.1 / 378 |
+| ≥1,000 | 7,698 | **0.71** / 0.40 / −1.1 | **0.87** / 0.69 / 0.06 | **15.4%** / 88.2% / 70.8% | **196** / 423 / 1,585 |
 
-vntrlen is better than both tools on all three metrics in every group. danbing-tk is worse than
-guessing the average at repeats with spread below 5 units (two-thirds of calls), where it adds
-noise to near-constant lengths; GangSTR is worse than guessing in every group. Call rates
-(share of the 3.04 million test calls with truth that each tool called): vntrlen 100%,
-danbing-tk 87%, GangSTR 78% (13% at repeats with spread >= 100). The common calls are
-easier than vntrlen's full set (mean error 0.21 vs 0.80 units), because the other tools skip
-many of the most variable repeats: only 117 of the 725 repeats with spread >= 100 are common.
+vntrlen is better than both tools on every metric in every group, with one exception: at
+repeats with 0 bp spread, GangSTR's ranking r is slightly higher (0.26 vs 0.23). There most
+people share one length and the ranking rests on a few rare carriers; GangSTR's error there is
+still about 180 times vntrlen's (89 vs 0.5 bp). danbing-tk is worse than guessing the average at
+repeats with spread below 100 bp (80% of calls), where it adds noise to near-constant lengths;
+GangSTR is worse than guessing in every group.
+
+Call rates (share of the test calls with truth that each tool called), by spread group 0 /
+1-24 / 25-99 / 100-299 / 300-999 / >=1000 bp: vntrlen 100% throughout; danbing-tk 88 / 89 / 85
+/ 83 / 82 / 76% (87% overall); GangSTR 90 / 89 / 77 / 57 / 31 / 13% (78% overall). The common
+calls are therefore easier than vntrlen's full set (mean error 0.21 vs 0.80 units): only 348 of
+the 2,025 repeats with spread >= 1000 bp are common.
 
 Earlier pooled summary (2026-10-23, bp scale, unrounded; superseded by the tables above but kept
 for the record): on the common repeats, median error 0.6% / 1.5% / 13.8% of true length and

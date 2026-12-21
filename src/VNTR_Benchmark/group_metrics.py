@@ -5,8 +5,10 @@ mislead: about half of all calls are at repeats where nearly everyone has the sa
 (easy, and a population-average guess does almost as well), while ~1% of calls at the most
 variable repeats carry a third of all error.
 
-Variability group ("spread"): width of the central 90% of combined lengths among the
-training people at the repeat, in repeat units: 0, 1, 2-4, 5-19, 20-99, >=100.
+Variability group ("spread"): width of the central 90% (P95 - P5) of combined lengths among
+the training people at the repeat, in bp: 0, 1-24, 25-99, 100-299, 300-999, >=1000 bp. Groups
+are in bp, not repeat units, because a unit is 2 bp at some repeats and over 100 bp at others
+(decided 2026-12-21). Source: make_panel_core_bp.py.
 
 Estimates are rounded to whole repeat units before scoring, as vntrlen reports them, and
 floored at 0. The same rounding is applied to every method and tool.
@@ -14,6 +16,8 @@ floored at 0. The same rounding is applied to every method and tool.
 Metrics per group (all on the same calls for every method being compared):
   n_calls, n_repeats
   mean_abs_err       mean |estimate - truth|, repeat units
+  mean_abs_err_bp    the same in bp (error in units x the repeat's bp per unit), when the data
+                     has a bp_per_unit column
   improvement        1 - mean_abs_err / mean_abs_err of the baseline, where the baseline guesses
                      the training people's average length at the repeat for everyone (also
                      rounded). 0 = no
@@ -35,23 +39,27 @@ Metrics per group (all on the same calls for every method being compared):
 """
 from __future__ import annotations
 
-import numpy as np
 import polars as pl
+from pathlib import Path
 
-EDGES = [1, 2, 5, 20, 100]
-LABELS = ["0", "1", "2-4", "5-19", "20-99", ">=100"]
-PRETTY = {"0": "0", "1": "1", "2-4": "2–4", "5-19": "5–19", "20-99": "20–99", ">=100": "≥100",
-          "all": "all (pooled)"}
+CORE_BP = Path(__file__).resolve().parents[1] / "VNTR_AbsoluteGenotyping" / "work" / "model" / "panel_core_bp.parquet"
+EDGES = [1, 25, 100, 300, 1000]
+LABELS = ["0", "1-24", "25-99", "100-299", "300-999", ">=1000"]
+PRETTY = {"0": "0", "1-24": "1–24", "25-99": "25–99", "100-299": "100–299", "300-999": "300–999",
+          ">=1000": "≥1,000", "all": "all (pooled)"}
+AXIS = "spread of lengths among training people at the repeat (bp)"
 MIN_PEOPLE_R = 20
 
 
-def add_spread(d: pl.DataFrame, core_col: str = "cov_panel_core90_units") -> pl.DataFrame:
-    """Add the variability group column 'spread' from the training-panel core-90 width."""
-    s = pl.col(core_col)
-    expr = pl.when(s < 1).then(pl.lit("0"))
-    for lo, hi, lab in zip(EDGES[:-1], EDGES[1:], LABELS[1:-1]):
+def add_spread(d: pl.DataFrame) -> pl.DataFrame:
+    """Add 'spread' (variability group, bp) and 'panel_core90_bp' by joining on locus_id."""
+    core = pl.read_parquet(CORE_BP, columns=["locus_id", "panel_core90_bp"])
+    d = d.drop("panel_core90_bp", strict=False).join(core, on="locus_id", how="left")
+    s = pl.col("panel_core90_bp")
+    expr = pl.when(s.is_null()).then(pl.lit(None)).when(s < EDGES[0]).then(pl.lit(LABELS[0]))
+    for hi, lab in zip(EDGES[1:], LABELS[1:-1]):
         expr = expr.when(s < hi).then(pl.lit(lab))
-    return d.with_columns(spread=expr.otherwise(pl.lit(">=100")).cast(pl.Utf8))
+    return d.with_columns(spread=expr.otherwise(pl.lit(LABELS[-1])).cast(pl.Utf8))
 
 
 def _rounded(c: str) -> pl.Expr:
@@ -74,6 +82,8 @@ def _one(d: pl.DataFrame, est: str, truth: str, base: str, lo: str | None, hi: s
                  base_err=(_rounded(base) - pl.col(truth)).abs().mean(),
                  rel_err=(err / pl.col(truth).clip(lower_bound=1)).mean(),
                  within_1=(err <= 1).mean()).row(0, named=True)
+    if "bp_per_unit" in d.columns:
+        m["mean_abs_err_bp"] = d.select((err * pl.col("bp_per_unit")).mean()).item()
     m["improvement"] = 1 - m["mean_abs_err"] / m["base_err"] if m["base_err"] > 0 else float("nan")
     m["repeat_r"], m["n_repeats_r"] = _repeat_r(d, est, truth)
     if lo and hi:

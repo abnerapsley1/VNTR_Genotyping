@@ -18,7 +18,7 @@ from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "VNTR_Benchmark"))
-from group_metrics import LABELS, PRETTY  # noqa: E402
+from group_metrics import AXIS, LABELS, PRETTY  # noqa: E402
 
 R, F = HERE / "results", HERE / "figures"
 NAMES = {
@@ -82,7 +82,7 @@ for c, (metric, title) in enumerate(METRICS):
     heat(axes[0, c], "stage1", order1, metric, c == 0)
     heat(axes[1, c], "stage3", order3, metric, c == 0)
     axes[0, c].set_title(title, fontsize=10, fontweight="bold", pad=22)
-    axes[1, c].set_xlabel("spread of lengths among training people at the repeat (units)")
+    axes[1, c].set_xlabel(AXIS)
 for r, (lab, letter) in enumerate((("Stage 1 model alone", "AB"), ("After Stage 3 (final estimate)", "CD"))):
     for c in range(2):
         ax = axes[r, c]
@@ -111,7 +111,7 @@ tab = (full.with_columns(method_name=pl.col("method").replace_strict(NAMES),
                          _g=pl.col("spread").replace_strict({s: i for i, s in enumerate(LABELS + ["all"])},
                                                             return_dtype=pl.Int32))
        .sort("stage", "_o", "_g")
-       .select("stage_name", "method_name", "group", "n_calls", "n_repeats", "mean_abs_err",
+       .select("stage_name", "method_name", "group", "n_calls", "n_repeats", "mean_abs_err", "mean_abs_err_bp",
                "improvement", "repeat_r", "n_repeats_r", "rel_err", "within_1"))
 tab.write_csv(R / "supp_table_stage1_methods.tsv", separator="\t", float_precision=4)
 print("wrote", F / "supp_stage1_methods.png", "and", R / "supp_table_stage1_methods.tsv")

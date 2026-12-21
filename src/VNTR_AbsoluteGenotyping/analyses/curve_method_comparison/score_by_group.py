@@ -16,8 +16,10 @@ import polars as pl
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[2] / "VNTR_Benchmark"))
-from evaluate_stage1 import LOCI, METHODS  # noqa: E402
+from evaluate_stage1 import METHODS  # noqa: E402
 from group_metrics import add_spread, score  # noqa: E402
+
+BUNDLE_LOCI = HERE.parents[3] / "data" / "vntrlen_bundle" / "52ec291b8f70" / "shipped_GRCh38_v1" / "loci.parquet"
 
 RUNS = ["ridge_iso", "huber", "svr", "rf"]
 
@@ -33,7 +35,7 @@ def main() -> None:
     cols = METHODS + [f"s3_{r}" for r in RUNS]
     n0 = d.height
     d = d.filter(pl.all_horizontal([pl.col(c).is_finite() for c in cols]))
-    d = add_spread(d.join(pl.read_parquet(LOCI, columns=["locus_id", "cov_panel_core90_units"]), on="locus_id"))
+    d = add_spread(d.join(pl.read_parquet(BUNDLE_LOCI, columns=["locus_id", "bp_per_unit"]), on="locus_id", how="left"))
     d = d.with_columns(baseline=pl.col("mean"))
     print(f"{d.height:,} of {n0:,} test calls have every estimate; {d['sample_id'].n_unique()} people, "
           f"{d['locus_id'].n_unique():,} repeats")
@@ -45,7 +47,7 @@ def main() -> None:
     res = pl.concat(out).select("stage", "method", pl.exclude("stage", "method"))
     res.write_csv(HERE / "results" / "by_group.tsv", separator="\t")
     with pl.Config(tbl_rows=200, tbl_cols=20, tbl_width_chars=250, float_precision=3):
-        print(res.select("stage", "method", "spread", "n_calls", "mean_abs_err", "improvement",
+        print(res.select("stage", "method", "spread", "n_calls", "mean_abs_err", "mean_abs_err_bp", "improvement",
                          "repeat_r", "n_repeats_r", "rel_err", "within_1"))
 
 
