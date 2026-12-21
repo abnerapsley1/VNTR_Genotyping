@@ -94,17 +94,56 @@ its own estimate. Re-scored 2026-12-18 from the shipped bundle's test prediction
 varies between people (near 0 for stable repeats, ~1.5 units when the middle 90% of people
 span 5-19 units, ~24 units for the most variable repeats).
 
-Head-to-head, on the 44,402 repeats all three tools called:
+**Metrics used in the paper (decided 2026-12-21).** Pooled numbers mislead: 48% of calls are at
+repeats where nearly everyone has the same length (easy; guessing the population average does
+almost as well), while the 1% of calls at the most variable repeats carry a third of all error.
+So every metric is reported per repeat-variability group (spread of lengths among training
+people: 0, 1, 2-4, 5-19, 20-99, >=100 units), with every estimate rounded to whole units as
+vntrlen reports it. One definition, used for every comparison: `src/VNTR_Benchmark/group_metrics.py`.
+- **Improvement over guessing the average**: 1 - error / error of guessing the training
+  people's average length at the repeat. 0 = no better than the guess; negative = worse.
+- **Ranking of people within a repeat**: Pearson r between estimate and truth across people at
+  one repeat, averaged over repeats (>= 20 people, truth varies; constant estimate = 0).
+- **Relative error**: mean |error| / true length.
+- Also: mean error (units), share within 1 unit, 90% interval coverage and width.
 
-| | vntrlen | danbing-tk | GangSTR |
+vntrlen, all 52 test people and all 60,239 repeats with truth (3.04 million calls):
+
+| Spread (units) | Calls | Repeats | Mean error (units) | Improvement over average | Ranking r | Relative error | Within 1 unit | 90% coverage | Interval width (units) |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | 1,453,345 | 28,706 | 0.04 | 0.25 | 0.19 | 0.2% | 100% | 98.4% | 0.0 |
+| 1 | 457,256 | 9,040 | 0.15 | 0.32 | 0.46 | 1.6% | 99% | 91.4% | 0.2 |
+| 2–4 | 663,829 | 13,124 | 0.41 | 0.41 | 0.58 | 3.3% | 95% | 91.6% | 1.6 |
+| 5–19 | 293,846 | 5,849 | 1.43 | 0.43 | 0.69 | 4.7% | 68% | 91.8% | 6.1 |
+| 20–99 | 139,909 | 2,795 | 5.39 | 0.52 | 0.75 | 8.1% | 35% | 91.1% | 23.4 |
+| ≥100 | 35,191 | 725 | 24.30 | 0.62 | 0.80 | 16.8% | 16% | 91.7% | 110.7 |
+
+Head-to-head with the same metrics, on the 2,072,548 calls (44,402 repeats) all three tools made
+(`src/VNTR_Benchmark/compare_by_group.py` -> `work/compare/by_group.tsv`,
+`figures/compare_by_group.png`). danbing-tk and GangSTR lengths (bp) are converted to units with
+the repeat's bp-per-unit and rounded, like vntrlen's.
+
+| Spread (units) | Improvement over average: vntrlen / danbing-tk / GangSTR | Ranking r: vntrlen / danbing-tk / GangSTR | Relative error: vntrlen / danbing-tk / GangSTR |
 |---|---|---|---|
-| Median error, % of true length | **0.6%** | 1.5% | 13.8% |
-| Calls within 5% of true length | **86%** | 71% | 39% |
-| Tracks person-to-person differences (correlation within a repeat) | **0.79** | 0.60 | 0.03 |
-| Rare long/short alleles called in the right direction | **83%** | 76% | 45% |
+| 0 | **0.24** / −11.0 / −111 | **0.21** / 0.04 / 0.19 | **0.2%** / 3.2% / 24.7% |
+| 1 | **0.35** / −0.83 / −17.5 | **0.49** / 0.22 / 0.18 | **1.6%** / 3.9% / 28.6% |
+| 2–4 | **0.49** / −0.06 / −7.9 | **0.63** / 0.37 / 0.17 | **3.5%** / 7.3% / 38.3% |
+| 5–19 | **0.55** / 0.13 / −6.0 | **0.77** / 0.50 / 0.13 | **5.3%** / 11.3% / 63.2% |
+| 20–99 | **0.67** / 0.29 / −2.4 | **0.85** / 0.57 / 0.10 | **8.8%** / 27.9% / 71.8% |
+| ≥100 | **0.70** / 0.39 / −0.99 | **0.87** / 0.70 / 0.00 | **27.4%** / 208% / 76.5% |
 
-vntrlen vs danbing-tk on the 51,695 repeats both called: mean error 19.8 vs 38.9 bp, lower for
-all 52 test people individually; significant after correction for multiple tests
+vntrlen is better than both tools on all three metrics in every group. danbing-tk is worse than
+guessing the average at repeats with spread below 5 units (two-thirds of calls), where it adds
+noise to near-constant lengths; GangSTR is worse than guessing in every group. Call rates
+(share of the 3.04 million test calls with truth that each tool called): vntrlen 100%,
+danbing-tk 87%, GangSTR 78% (13% at repeats with spread >= 100). The common calls are
+easier than vntrlen's full set (mean error 0.21 vs 0.80 units), because the other tools skip
+many of the most variable repeats: only 117 of the 725 repeats with spread >= 100 are common.
+
+Earlier pooled summary (2026-10-23, bp scale, unrounded; superseded by the tables above but kept
+for the record): on the common repeats, median error 0.6% / 1.5% / 13.8% of true length and
+within-repeat correlation 0.79 / 0.60 / 0.03 (vntrlen / danbing-tk / GangSTR); vntrlen vs
+danbing-tk mean error 19.8 vs 38.9 bp, lower for all 52 test people individually
 (`src/VNTR_Benchmark/work/compare/stats_ours_vs_danbing.csv`).
 
 **Claim.** On 30x+ PCR-free NovaSeq data aligned with BWA-MEM to GRCh38, vntrlen estimates
