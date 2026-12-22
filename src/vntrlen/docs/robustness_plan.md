@@ -84,3 +84,9 @@ See section 6 (to be filled as decisions are made).
 - 2026-12-22: confirmed: step E picks, at each depth, the dial setting with the most accurate calls overall
   (replaces 5a); the check also applies at full depth with no catch-rate cap (replaces 6a). Catch rate for
   unusual people is still reported at every depth.
+- 2026-12-22 exploratory look (test people, NOT for tuning; src/VNTR_AbsoluteGenotyping/analyses/depth_check/):
+  pulling weak-evidence calls back into the training P5-P95 range helps at every depth, most at stable repeats
+  and low depth (all vntrlen calls, improvement off -> best: 0 bp full 0.18 -> 0.28, 15x -0.10 -> 0.25,
+  5x -0.99 -> 0.21; all repeats 5x 0.09 -> 0.20, 10x 0.30 -> 0.34). The accuracy curve is flat beyond a dial of
+  ~0.3, where nearly every call outside the range is pulled back and the catch rate for unusual people falls to
+  ~0. Proposed tie-break for step E: the least cautious dial within 0.01 of the best accuracy.
