@@ -75,3 +75,9 @@ See section 6 (to be filled as decisions are made).
   90% prediction-interval group, thinned (repeat regions fetched from the 1000 Genomes server); (5a) "equal false
   alarms": the bar at each depth keeps false moves away from the usual range at the full-depth rate; (6a) apply at
   full depth too, capped so the catch rate for unusual people does not drop. (2) evidence test: pending.
+- 2026-12-22 (later): (2b) evidence test = hold at the usual range unless the call's depth-widened 90%
+  interval excludes it. Steps A-C, F-G approved; step E approved. User priority: accurate calls for the
+  majority matter more than catching rare unusual people (bears on 5a/6a: proposed switching to "best overall
+  accuracy at each depth" and dropping the full-depth catch-rate cap; awaiting confirmation).
+  Step A started: src/vntrlen/validation/fetch_pi_regions.py -> data/Benchmark/cram_pi/ (AWS mirror, full CRAM
+  downloaded, cut to repeats + depth windows (918 Mb), full file deleted; 2 at a time).
