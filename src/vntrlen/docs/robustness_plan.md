@@ -81,3 +81,6 @@ See section 6 (to be filled as decisions are made).
   accuracy at each depth" and dropping the full-depth catch-rate cap; awaiting confirmation).
   Step A started: src/vntrlen/validation/fetch_pi_regions.py -> data/Benchmark/cram_pi/ (AWS mirror, full CRAM
   downloaded, cut to repeats + depth windows (918 Mb), full file deleted; 2 at a time).
+- 2026-12-22: confirmed: step E picks, at each depth, the dial setting with the most accurate calls overall
+  (replaces 5a); the check also applies at full depth with no catch-rate cap (replaces 6a). Catch rate for
+  unusual people is still reported at every depth.
