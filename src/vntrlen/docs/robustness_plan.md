@@ -1,0 +1,72 @@
+# Robustness across depths, platforms and labs: problem, evidence, plan
+
+Working record started 2026-12-22. Update as the work proceeds.
+Results tables: `src/VNTR_Benchmark/figures/robustness_by_group.tsv` (all three tools, by bp spread group);
+per-condition vntrlen scores under `src/vntrlen/validation/work/*/scores.tsv`; see also VALIDATION.md.
+
+## 1. The problem
+
+Short reads (~150 bp) cannot span most VNTRs, so every short-read tool infers length indirectly from how many
+reads (or k-mers) fall in the repeat relative to the surrounding DNA. vntrlen learned, repeat by repeat, how
+those signals map to length from 212 people sequenced one way (1000 Genomes NYGC: NovaSeq 6000, PCR-free,
+2x150, 30-60x, BWA-MEM ALT-aware). The hidden assumption is that a signal means the same length in a new sample.
+That fails in two different ways:
+
+1. **Noise (lower depth).** Fewer reads make the signals noisier. The model learned at high depth, where small
+   differences are real, so at low depth it reacts to chance.
+2. **Shift (other lab / platform / library).** PCR, GC bias, read length, error profile and fragment size change
+   how many reads land in a repeat, so the same length gives a systematically different signal. Seen as extra
+   scatter plus a consistent underestimate of long repeats on Element (E), MGI (F) and Ultima (D) of ~10-30%
+   (mean log ratio at >=1000 bp: E -0.22, F -0.32, D -0.28; HiSeq X PCR-free A2 +0.07).
+
+Stable repeats look worst because guessing the usual length is almost always right there; any move away from it
+(from noise or shift) is usually wrong, so the score drops below "guessing" fast. Long, variable repeats hold up.
+
+## 2. Evidence so far (improvement over guessing the training average; calls all three tools made)
+
+Depth (vntrlen and GangSTR: 52 test people; danbing-tk bias-corrected: fixed random 20):
+
+| Depth | vntrlen 0 bp | vntrlen 1-24 | vntrlen >=1000 | vntrlen all | danbing 0 bp | danbing all | GangSTR all |
+|---|---|---|---|---|---|---|---|
+| Full | 0.29 | 0.30 | 0.71 | 0.55 | -2.9 | 0.18 | -9.7 |
+| 20x | 0.01 | 0.17 | 0.64 | 0.44 | -3.8 | 0.07 | -9.6 |
+| 15x | -0.17 | 0.11 | 0.59 | 0.37 | -4.5 | -0.01 | -9.6 |
+| 10x | -0.47 | -0.01 | 0.51 | 0.26 | -5.5 | -0.16 | -9.7 |
+| 5x | -1.08 | -0.19 | 0.41 | 0.05 | -8.8 | -0.57 | -10.2 |
+
+Platforms (all repeats; partial): A0 HG002 NovaSeq PCR-free 0.35 / 0.06 / -11.6 (vntrlen / danbing / GangSTR);
+C0 HG005 0.36 / 0.03 / -11.5; A1 HG002 NovaSeq PCR-plus 0.17 / -0.02 / -9.1. GangSTR makes no calls on Ultima (D)
+with default settings (single-end, variable read length; needs read length and fragment size by hand).
+
+Conclusion so far: the drop is shared by all three tools (a limit of short-read length inference), vntrlen is
+the most robust of the three, and vntrlen's below-guessing results are concentrated at stable repeats.
+
+## 3. What has been tried
+
+- **Self-calibration on final estimates** (`src/VNTR_AbsoluteGenotyping/analyses/self_calibration/`,
+  commit 6d1dc29): per-sample correction learned at stable repeats. No effect (changes <= ~0.01), because at
+  stable repeats the estimates equal the usual length in 92-98% of calls and so carry no information about the
+  sample's bias. Any self-calibration has to work on the read signals, before the model.
+
+## 4. Ideas (bird's-eye), and suggested order
+
+| # | Idea | Targets | Effort |
+|---|---|---|---|
+| 1 | Depth-aware caution: at stable repeats keep the usual length unless the evidence is strong, bar rising as depth falls; widen intervals at low depth | noise | small |
+| 2 | Per-sample self-calibration of the read signals, using stable repeats as built-in rulers (by GC, motif length) | shift | medium; needs a signal dump option; 8 saved platform region CRAMs in `src/vntrlen/validation/work/platform/reads/keep/` |
+| 3 | Train for variety: thinned / perturbed copies of the training data | both | large (retrain) |
+| 4 | Favour signals that survive changes (GC-matched ratios); drop fragile ones (fragment size, read-length dependent) | shift | medium; pairs with drop-one-signal test |
+| 5 | Cohort-level calibration when a user runs many samples from one platform (build-your-own models, untested off-platform) | shift | small-medium |
+| 6 | Warning when a sample does not match the training data (how shifted it looks at stable repeats) | honesty | small; nearly free with 2 |
+
+Order agreed in discussion: 1 and 6 first, then 2, then 3/4 if needed.
+Trade-off to keep in view: caution at stable repeats lowers the catch rate for rare unusual people
+(currently ~22% at 0 bp, ~17% at 1-24 bp at full depth; see `analyses/stable_repeat_outliers/`).
+
+## 5. Idea 1 design notes
+
+See section 6 (to be filled as decisions are made).
+
+## 6. Decisions log
+
+- 2026-12-22: start with idea 1; design discussed (choices pending).
