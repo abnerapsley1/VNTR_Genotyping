@@ -121,4 +121,5 @@ def predict(df: pl.DataFrame, st: Stack, t_all: float, shifts: dict) -> pl.DataF
     y_lo, y_hi = interval(lo, hi, t, lp)
     return df.with_columns(est_units=pl.Series(np.clip(np.expm1(lp), 0, None)),
                            ci90_lo_units=pl.Series(y_lo), ci90_hi_units=pl.Series(y_hi),
-                           interval_group=pl.Series(g))
+                           interval_group=pl.Series(g),
+                           raw_lp=pl.Series(lp), raw_lo=pl.Series(lo), raw_hi=pl.Series(hi))

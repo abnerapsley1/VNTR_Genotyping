@@ -16,6 +16,7 @@ converted to that build for output.  Repeats that cannot be converted are skippe
 """
 from __future__ import annotations
 
+import os
 import json
 from pathlib import Path
 
@@ -35,6 +36,14 @@ CAP_FLAG = "estimate_capped"
 OUT_COLUMNS = ["sample_id", "locus_id", "chrom", "start", "end", "period", "est_units", "est_bp",
                "ci90_lo_units", "ci90_hi_units", "ci90_lo_bp", "ci90_hi_bp", "tier", "flags",
                "model_set", "model_version"]
+# validation only: also write each call's log1p point / 5% / 95% before the conformal interval shift,
+# and its interval group (used to calibrate the depth-aware check)
+KEEP_RAW_ENV = "VNTRLEN_KEEP_RAW"
+RAW_COLUMNS = ["raw_lp", "raw_lo", "raw_hi", "interval_group"]
+
+
+def _out_columns() -> list[str]:
+    return OUT_COLUMNS + (RAW_COLUMNS if os.environ.get(KEEP_RAW_ENV) else [])
 
 
 def tiers(df: pl.DataFrame) -> pl.DataFrame:
@@ -381,7 +390,7 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
                                                                sflags), sexchr))
             else:
                 results.append(sex_adjust(predict_rows(feat, ms, not paired, sflags, not_alt_aware), sexchr)
-                               .select(OUT_COLUMNS))
+                               .select(_out_columns()))
     parts = []
     if results:
         calls = pl.concat(results).rename({"locus_id": "model_locus_id"}).drop("chrom", "start", "end")
@@ -389,11 +398,11 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
         parts.append(matched.select("locus_id", "model_set", "model_locus_id", "match")
                      .join(bed.select("locus_id", "chrom", "start", "end"), on="locus_id")
                      .join(calls, on=["model_set", "model_locus_id"])
-                     .select(OUT_COLUMNS + ["model_locus_id", "match"]))
+                     .select(_out_columns() + ["model_locus_id", "match"]))
     parts += new_results
     if not parts:
         raise SystemExit("no repeat could be genotyped (see skipped_repeats.tsv)")
-    res = pl.concat(parts, how="vertical_relaxed")
+    res = pl.concat(parts, how="diagonal_relaxed")
     if report is not None:   # GRCh38 coordinates -> the requested build
         res = (res.with_columns(grch38_locus_id=pl.col("chrom") + ":" + (pl.col("start") + 1).cast(pl.Utf8) + "-"
                                 + pl.col("end").cast(pl.Utf8))
