@@ -70,3 +70,8 @@ See section 6 (to be filled as decisions are made).
 ## 6. Decisions log
 
 - 2026-12-22: start with idea 1; design discussed (choices pending).
+- 2026-12-22 idea 1 choices: (1b) apply to all repeats using the training 5th-95th percentile range, pulling
+  weak-evidence estimates back to the nearest edge; (3a) sample-wide depth; (4a) tune on the 26 people of the
+  90% prediction-interval group, thinned (repeat regions fetched from the 1000 Genomes server); (5a) "equal false
+  alarms": the bar at each depth keeps false moves away from the usual range at the full-depth rate; (6a) apply at
+  full depth too, capped so the catch rate for unusual people does not drop. (2) evidence test: pending.
