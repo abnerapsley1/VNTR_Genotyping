@@ -124,3 +124,28 @@ See section 6 (to be filled as decisions are made).
   samples nearest the 5x-20x settings (measured depth below ~25x). Reason: at full depth the gain was small
   (0 bp 0.24 -> 0.28) while 0 bp correlation halved and most unusual-people catches were lost; paper figure 1
   (full depth, check off) stays valid. Settings file, docs and test updated; 88 passed, 1 skipped.
+- 2026-12-23 ideas 2 and 6 (user: go straight on without asking; choices below made by Claude, for review).
+  Full record: VALIDATION.md, "Self-calibration and the mismatch warning".
+  - Rulers = repeats with core spread 0 bp in the long-read panel, autosomes only (copy number of X/Y
+    differs by sex), >= 100 training people with signals: 18,138 repeats. Reference = the 212 training
+    people's median signal (research table; identical to vntrlen's signals, checked on one person).
+  - Families and covariates chosen from what the data showed on the 26 interval-group people and A0/A1:
+    fragment-length shift of spanning pairs by repeat length (the big gap: +74 to +96 bp on the other
+    lab's NovaSeq data, growing with length); repeat/flank depth ratio by GC and by length (gaps of a few
+    percent). Count signals (in-repeat reads, spanning pairs) left out: their ruler gaps were noisy even
+    in normal people (SD 0.4-0.8 on the log scale).
+  - Tolerance = |median| + 3 SD of the gap over the 26 interval-group people, per bin, so data like the
+    training data is unchanged (confirmed: 0 of 3.1M test-people calls changed). Rulers cross-fitted by
+    chromosome half so a ruler never sets its own correction.
+  - Which signals to correct was chosen on A0-A3 and G (correcting all four fragment signals hurt; the
+    shift signal alone helped A0); C0-C3, D, E, F were held back and only scored afterwards.
+  - Result: correction not shipped (overall change -0.05 to +0.02; helps A0/C0/G a little, Ultima a
+    little worse, E/F unchanged). Kept as validation-only code (genotype.run(self_calibrate=True)).
+  - Mismatch warning (idea 6) shipped: score = largest gap / tolerance over families and bins; limit
+    = 1.5 x the largest of the 26 interval-group people (1.38). Flags all 12 platform datasets (3.1-23.5;
+    10 had no other flag), none of the 52 test people (max 0.98). Flag `sample_unlike_training`, calls
+    never PASS; `--no-mismatch-check` turns it off. Data in vntrlen/data/selfcal_shipped_GRCh38_v1.*
+    (package copy; bundle not re-released).
+  - Open: matching a library's whole fragment-size distribution rather than its median; training the
+    models to lean less on fragment-length signals (ideas 3-4); the worst datasets (D, E, F, G) are not
+    explained by gaps visible at the rulers.

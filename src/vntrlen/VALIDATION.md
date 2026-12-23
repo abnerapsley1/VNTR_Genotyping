@@ -33,6 +33,7 @@ repeats that assemble well, and may flatter performance at the hardest ones.
 | Other aligners: bwa-mem2 | **Tested** (Test 3) | Same as BWA-MEM: error 0.79 vs 0.78 and 0.93 vs 0.91, 97-98% of calls within 0.5 unit of the original (two people) |
 | Other aligners: minimap2 | Tested (Test 3), flagged | Away from ALT regions error 1.00 vs 0.73 and 1.15 vs 0.86 with BWA-MEM (two people); near ALT regions badly wrong, flagged and LOW_CONF. DRAGEN: not available to test |
 | PCR-amplified libraries, GC correction | Tested (Test 4) | PCR-plus effect covered by Test 2. A per-sample GC correction did not help: error rose for 10 of 12 datasets; not used by default |
+| Data unlike the training data (other lab, library, instrument) | **Detected** (self-calibration and the mismatch warning, 2026-12-23) | The mismatch check flags all 12 other-platform datasets (10 had no other flag) and none of the 52 test people; flagged calls are never PASS. Correcting the signals from the same repeats did not fix accuracy (overall improvement changes -0.05 to +0.02); not used |
 | Repeats outside the catalogue (new-repeat model) | Tested on held-out repeats (research) + package parity | Mean error 2.5 units; never PASS; intervals too narrow at highly variable repeats |
 | User-built models (`vntrlen build`, the user's own repeats and long-read truth) | **Tested** (Test 5), fixed | With per-allele truth: 20 people give error 0.82-0.91 units (shipped models 0.67-0.73 on the same repeats; new-repeat model 2.2-2.5), 50 people 0.83-0.86, 212 people 0.75-0.78; intervals 94-95%. Without per-allele truth, reusing the shipped correction models was badly wrong (error 2.8-3.0, still mostly PASS); `build` now retrains instead (error 0.75-1.0). Built from 1000 Genomes people and tested on 1000 Genomes people |
 | Single-end reads | Tested (pairing removed from one test person; Ultima, Test 2 D) | Same reads unpaired: error 2.1 vs 0.78 paired, intervals 78% vs 96%, worse even at repeats that never vary. Flagged `single_end_unvalidated`; calls are never PASS |
@@ -1456,6 +1457,94 @@ outlier limitation (stable-repeat-outliers) becomes stronger, and should be stat
 null instead of 0.5, so full-depth output is identical to vntrlen without the check (the "off" column above
 is the shipped full-depth result). The check acts only when the sample's depth is nearest the 5x-20x settings
 (below ~25x); the 5x-20x results above are unchanged. Tests: 88 passed, 1 skipped.
+
+## Self-calibration and the mismatch warning (2026-12-23; robustness_plan.md, ideas 2 and 6)
+
+**Question.** Can a sample correct its own read signals, using repeats where everyone has the same
+length as built-in rulers, so that data from another lab, library or instrument is genotyped as
+accurately as training-like data? And can vntrlen at least tell when a sample is unlike the training
+data?
+
+**Why.** On other platforms vntrlen (and danbing-tk and GangSTR) can be worse than guessing the
+average (Test 2, other tools). A correction on the final estimates did nothing (robustness_plan.md,
+section 3), so this one works on the read signals, before the models.
+
+**Setup.**
+- Rulers: 18,138 autosomal repeats with core spread 0 bp in the long-read panel (everyone has the same
+  length). Reference: the 212 training people's median signal at each ruler (research table; the
+  research and vntrlen signals were checked identical for one person).
+- Gap per sample = sample signal minus training median at the rulers, per bin, for three families:
+  fragment-length shift of spanning read pairs (bp) by repeat length; repeat/flank depth ratio (log)
+  by GC; the same depth ratio by repeat length. Tolerance per bin from the 26 interval-group people
+  (|median| + 3 SD). Correction = gap beyond the tolerance, removed from the family's signals at every
+  repeat; rulers cross-fitted (gap from the other chromosome half).
+- Data: the 12 kept platform datasets (A0-A3, C0-C3 HG002/HG005 NovaSeq/HiSeq X x PCR-free/plus, D
+  Ultima single-end, E Element, F MGI, G HiSeq 2500), the 26 interval-group people, the 52 test people,
+  all at full depth with the current default depth check. vntrlen's signals saved with
+  `VNTRLEN_DUMP_FEATURES` (validation only). Code: `validation/run_selfcal.py`,
+  `src/VNTR_AbsoluteGenotyping/analyses/selfcal/` (`make_reference.py`, `measure_shift.py`,
+  `build_settings.py`, `score_selfcal.py`, `mismatch_scores.py`; `results/`).
+- Tuning honesty: the variant tested last (fragment-length shift signal alone, plus depth by length)
+  was chosen after seeing A0-A3 and G; C0-C3, D, E and F were not looked at before it was fixed.
+
+**What the shift looks like** (median gap at the rulers):
+
+| Dataset | Fragment-length shift (bp; normal +-1) | Depth ratio (log; normal +-0.01) | Mismatch score (limit 1.38) |
+|---|---|---|---|
+| A0 HG002 NovaSeq PCR-free (other lab) | +96 | -0.01 | 23.5 |
+| A1 HG002 NovaSeq PCR-plus | +74 | -0.03 (-0.15 at GC >= 0.7) | 18.8 |
+| A2 / A3 HG002 HiSeq X PCR-free / plus | -16 / -12 | 0.00 / -0.02 | 4.3 / 3.1 |
+| C0 / C1 HG005 NovaSeq PCR-free / plus | +87 / +76 | -0.01 / -0.03 | 21.2 / 19.4 |
+| C2 / C3 HG005 HiSeq X PCR-free / plus | -18 / -12 | -0.01 / -0.02 | 4.1 / 3.3 |
+| D Ultima (single-end, no pairs) | none | -0.06 | 5.5 |
+| E Element | +26 | -0.07 | 6.9 |
+| F MGI | -10 | -0.09 | 5.8 |
+| G HiSeq 2500 | -1 | -0.08 | 18.6 |
+| 26 interval-group / 52 test people (medians) | -0.5 / +0.8 | 0.00 / 0.00 | at most 0.92 / 0.98 |
+
+The fragment-length gap grows with repeat length (A0: +77 bp at rulers under 60 bp, +164 bp at
+300-700 bp): spanning pairs at a longer repeat are a more selected subset of the library's fragments,
+and these libraries' fragment sizes differ from the training data's. Depth gaps are small (a few
+percent), larger at GC-rich repeats for PCR-plus and on E, F, G.
+
+**Results: correction off vs on** (improvement over guessing the average, all of the person's calls;
+on = fragment-length shift + depth by length):
+
+| Dataset | 0 bp | 1-24 | 25-99 | 100-299 | 300-999 | >=1000 | All |
+|---|---|---|---|---|---|---|---|
+| A0 | -0.43 -> -0.11 | 0.10 -> 0.14 | 0.03 -> 0.17 | 0.03 -> 0.11 | 0.31 -> 0.32 | 0.57 -> 0.57 | 0.398 -> 0.422 |
+| A1 | -1.82 -> -1.68 | -0.33 -> -0.34 | 0.02 -> -0.01 | 0.03 -> 0.00 | 0.17 -> 0.16 | 0.43 -> 0.43 | 0.261 -> 0.255 |
+| A2 | -3.28 -> -3.25 | -0.70 -> -0.69 | -0.20 -> -0.17 | -0.22 -> -0.22 | 0.01 -> 0.01 | 0.23 -> 0.23 | 0.045 -> 0.048 |
+| A3 | 0.04 -> 0.05 | 0.16 -> 0.17 | 0.13 -> 0.14 | -0.02 -> -0.02 | -0.07 -> -0.07 | 0.22 -> 0.23 | 0.129 -> 0.133 |
+| C0 (unseen) | -0.68 -> -0.22 | 0.06 -> 0.10 | 0.06 -> 0.14 | 0.10 -> 0.16 | 0.27 -> 0.29 | 0.50 -> 0.50 | 0.360 -> 0.378 |
+| C1 (unseen) | -2.98 -> -2.72 | -0.32 -> -0.32 | 0.00 -> 0.00 | 0.04 -> 0.00 | 0.14 -> 0.14 | 0.36 -> 0.36 | 0.222 -> 0.217 |
+| C2 (unseen) | -5.31 -> -5.28 | -0.68 -> -0.70 | -0.13 -> -0.10 | -0.16 -> -0.13 | 0.07 -> 0.07 | 0.33 -> 0.33 | 0.135 -> 0.140 |
+| C3 (unseen) | -1.22 -> -1.23 | -0.09 -> -0.10 | 0.01 -> 0.03 | -0.16 -> -0.15 | -0.22 -> -0.22 | 0.21 -> 0.22 | 0.053 -> 0.060 |
+| D (unseen) | -18.8 -> -19.1 | -4.51 -> -4.60 | -2.21 -> -2.33 | -1.37 -> -1.48 | -1.23 -> -1.34 | -1.06 -> -1.06 | -1.480 -> -1.534 |
+| E (unseen) | -0.72 -> -0.67 | -0.46 -> -0.45 | -0.55 -> -0.55 | -0.63 -> -0.62 | -0.71 -> -0.71 | -0.85 -> -0.85 | -0.759 -> -0.763 |
+| F (unseen) | -1.84 -> -2.02 | -0.44 -> -0.49 | -0.41 -> -0.43 | -0.58 -> -0.59 | -0.80 -> -0.80 | -0.91 -> -0.91 | -0.810 -> -0.814 |
+| G | -2.85 -> -2.49 | -0.73 -> -0.68 | -0.50 -> -0.42 | -0.93 -> -0.85 | -0.85 -> -0.83 | -0.74 -> -0.74 | -0.775 -> -0.751 |
+| 52 test people | unchanged | | | | | | 0.531 = 0.531 (0 of 3.1M calls changed) |
+
+Variants tried on A0-A3 and G first: correcting all four fragment signals (shift, median, 10th and 90th
+percentile) made stable repeats much worse (A1 0 bp -1.82 -> -4.79; A1 all 0.261 -> 0.179); depth by GC
+alone changed little (G 0 bp -2.85 -> -2.36, >= 1000 bp -0.74 -> -0.87).
+
+Reading:
+- **The correction does not fix other platforms.** It helps the other lab's NovaSeq PCR-free data a
+  little (A0, C0: +0.02 overall, mostly at 0-299 bp), where the fragment-length gap is large, and
+  HiSeq 2500 (G: +0.02). Elsewhere it changes little or makes things slightly worse (Ultima -0.05,
+  MGI and Element about 0). The datasets where vntrlen is worst (D, E, F, G) are not explained by
+  gaps measurable at the rulers. Not shipped; the code stays for validation
+  (`genotype.run(self_calibrate=True)`).
+- **The rulers do tell data apart.** The mismatch score separates every other-platform dataset
+  (3.1-23.5) from every person sequenced like the training data (at most 0.92 for the 26 that set the
+  limit, 0.98 for the 52 test people who did not). Shipped as the mismatch warning: flag
+  `sample_unlike_training` on every call, calls never PASS; `--no-mismatch-check` turns it off. Of
+  the 12 datasets, only E and F carried any flag before (`reference_version_untested`).
+- Open: whether a library's fragment-size distribution (not just its median) could be matched
+  directly; whether the models could be trained to depend less on fragment-length signals
+  (robustness_plan.md, ideas 3-4).
 
 ## Feature checks (input handling)
 
