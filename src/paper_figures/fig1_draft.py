@@ -76,8 +76,6 @@ ax.grid(which="minor", color="white", lw=2)
 ax.tick_params(which="minor", length=0)
 ax.set_title("Median absolute error (bp)", fontsize=10, fontweight="bold", pad=8)
 ax.text(0.0, 1.04, "A", transform=ax.transAxes, fontsize=13, fontweight="bold", ha="right", va="bottom")
-fig.text(0.62, 0.905, "Half of all calls in the group are off by\nat most this many bp.  Estimates rounded to\n"
-         "whole repeat units; 0 = at least half the\ncalls are exactly right.", fontsize=7.6, color=INK2, va="center")
 
 top = fig.add_gridspec(1, 2, left=0.115, right=0.985, top=0.79, bottom=0.715, wspace=0.05)
 for c, (metric, title) in enumerate([("improvement", "Improvement over guessing the average"),
@@ -104,10 +102,6 @@ for c, (metric, title) in enumerate([("improvement", "Improvement over guessing 
     ax.tick_params(which="minor", length=0)
     ax.set_title(title, fontsize=10, fontweight="bold", pad=8)
     ax.text(0.0, 1.04, "BC"[c], transform=ax.transAxes, fontsize=13, fontweight="bold", ha="right", va="bottom")
-cr = "   ".join(f"{lab} {d[t].is_finite().fill_null(False).mean():.0%}" for t, lab in TOOLS)
-fig.text(0.115, 0.678, f"A–C: {common.height / 1e6:.2f} million test calls (52 people, {common['locus_id'].n_unique():,} "
-         f"repeats) that all three tools made.  Share of all test calls each tool made: {cr}.",
-         fontsize=7.8, color=INK2)
 
 # C: 3 x 3 density scatter, rows = tools, columns = spread groups
 fig.text(0.03, 0.645, "D", fontsize=13, fontweight="bold")
@@ -141,8 +135,6 @@ for j, s in enumerate(SCATTER_GROUPS):
         ax.text(0.04, 0.95, f"improvement {fmt(r)}", transform=ax.transAxes, fontsize=7, va="top", color=INK2)
 cax = fig.add_axes([0.885, 0.22, 0.012, 0.25])
 fig.colorbar(hb, cax=cax, label="calls per hexagon")
-fig.text(0.2, 0.012, "Dashed line: estimate = truth.  Axes run to 1.1 × the 99.5th percentile of true length in the group; "
-         "estimates beyond it are drawn at the edge.", fontsize=7.2, color=INK2)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig1_draft.{ext}", dpi=250, facecolor="white")
 print("wrote", HERE / "fig1_draft.png")
