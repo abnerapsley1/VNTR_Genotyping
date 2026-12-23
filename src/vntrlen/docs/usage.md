@@ -142,6 +142,18 @@ Nothing is held at full depth, so full-depth output is unchanged; other repeats 
 back to ~94% coverage, at the cost of catching fewer people with truly unusual lengths at low
 depth (VALIDATION.md, depth-aware check). `--no-depth-check` turns it off.
 
+**Mismatch check.** About 18,000 repeats have the same length in every long-read panel person, so
+a sample's true length there is known. vntrlen compares the sample's read signals at these repeats
+with the training people's: the length of read pairs that span the repeat (by repeat length) and the
+depth inside the repeat relative to its flanks (by GC content and by repeat length). If any gap is
+larger than seen in 26 people sequenced like the training data (score above 1.38 in
+`run_info.json`, `self_calibration.score`), every call gets the flag `sample_unlike_training` and is
+LOW_CONF at best. In validation it flagged all 12 datasets from other labs, libraries and
+instruments (scores 3.1-23.5), 10 of which no other check had flagged, and none of the 52 test
+people (largest score 0.98). Accuracy on such data is lower (VALIDATION.md, Test 2). `--no-mismatch-check`
+turns it off. vntrlen does not correct the signals: a correction from the same repeats was tested
+and did not help (VALIDATION.md, self-calibration).
+
 Other files: `genotypes_matrix.tsv` (repeats x samples, `est_units`), `skipped_repeats.tsv`
 (repeats not genotyped, with the reason), `run_info.json` (inputs, versions, repeat counts, and for
 each sample its measured depth, read length, fragment size, MAPQ-0 share, GC coverage ratio,
@@ -166,6 +178,7 @@ sequencing conditions. Otherwise the call is `LOW_CONF`; `NA` means no estimate.
 | `motif_inferred` | motif inferred from the reference (new repeats without BED columns 4-5) |
 | `single_end_unvalidated` | single-end data; the models were trained on paired-end data (Ultima single-end data tested poorly; calls are never PASS) |
 | `near_alt_not_alt_aware` | the reads were aligned without ALT-awareness (the reference has `_alt` contigs but the aligner did not use its `.alt` file: BWA without it, or minimap2), and this repeat lies in a region with an ALT copy, where reads are misplaced; never PASS. Realign ALT-aware or give the FASTQ files |
+| `sample_unlike_training` | the sample's read signals at repeats where everyone has the same length differ from the training data's more than in data like the training data (another lab, library or instrument); every call, never PASS. Turn off with `--no-mismatch-check` |
 | `depth_below_validated:NNx` | sample depth below the lowest tested depth |
 | `read_length_untested:NNbp` | read length more than 2 bp from the training data's (150 bp) |
 | `fragment_size_untested:NNbp` | fragment-size median outside the training range |

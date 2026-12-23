@@ -162,6 +162,11 @@ A depth-aware check keeps weak estimates at the repeat's usual range (only below
 `held_at_usual_range`; the unmoved estimate is in `est_units_unadjusted`) and widens the 90%
 intervals for the sample's depth. `--no-depth-check` turns it off; see `docs/usage.md`.
 
+A mismatch check compares each sample's read signals with the training data at the ~18,000 repeats
+where everyone has the same length. A sample that differs (another lab, library or instrument) gets
+the flag `sample_unlike_training` on every call and no PASS calls. It flagged all 12 other-platform
+test datasets and none of the 52 test people; `--no-mismatch-check` turns it off.
+
 ## Limitations
 
 - Combined length only; the two alleles are not reported separately.

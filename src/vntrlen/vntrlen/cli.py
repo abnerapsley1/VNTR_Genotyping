@@ -65,6 +65,11 @@ def main(argv: list[str] | None = None) -> None:
                    help="turn off the depth-aware check (below ~30x, and at stable repeats at any depth, weak estimates are kept at the repeat's usual "
                         "range and the 90%% intervals are set for the sample's depth; see VALIDATION.md)")
 
+    g.add_argument("--no-mismatch-check", action="store_true",
+                   help="do not compare the sample's read signals with the training data at the ~18,000 repeats "
+                        "where everyone has the same length (samples that differ get the flag "
+                        "sample_unlike_training and LOW_CONF calls; see VALIDATION.md)")
+
     b = sub.add_parser("build", help="build models for your own repeats from samples with ground truth")
     _common(b, bed_required=True)
     b.add_argument("--truth", required=True, help="ground truth: sample_id, locus_id (or chrom/start/end), "
@@ -91,7 +96,8 @@ def main(argv: list[str] | None = None) -> None:
             genotype.run(args.reference, args.bed, _samples(args), args.out, args.model_set,
                          args.workers, args.threads, new_repeats=not args.no_new_repeats, coords=args.coords,
                          cram_reference=args.cram_reference, realign=args.realign,
-                         gc_correct=args.gc_correct, depth_check=not args.no_depth_check)
+                         gc_correct=args.gc_correct, depth_check=not args.no_depth_check,
+                         mismatch_check=not args.no_mismatch_check)
         elif args.cmd == "build":
             from . import build
             build.run(args.reference, args.bed, _samples(args), args.truth, args.out, args.name,

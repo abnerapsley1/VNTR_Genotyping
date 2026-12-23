@@ -24,7 +24,7 @@ import numpy as np
 import polars as pl
 
 from . import (__version__, align, annotate, bed as bedmod, checks, conditions, curves, depthcheck, download,
-               extract, gccorrect,
+               extract, gccorrect, selfcal,
                liftover, newrepeat, paths, stack, store)
 
 MAX_REF_N_FRAC = 0.5   # new repeats over reference gaps are skipped
@@ -40,6 +40,9 @@ OUT_COLUMNS = ["sample_id", "locus_id", "chrom", "start", "end", "period", "est_
 # and its interval group (used to calibrate the depth-aware check)
 KEEP_RAW_ENV = "VNTRLEN_KEEP_RAW"
 RAW_COLUMNS = ["raw_lp", "raw_lo", "raw_hi", "interval_group"]
+# validation only: a directory to which each sample's extracted read signals (before any correction)
+# and sequencing profile are copied, for studying platform effects (robustness_plan.md, idea 2)
+DUMP_FEATURES_ENV = "VNTRLEN_DUMP_FEATURES"
 
 
 def _out_columns() -> list[str]:
@@ -259,7 +262,9 @@ def _to_output_coords(bed: pl.DataFrame, bed_given: bool, coords: str
 def run(reference: str | None, bed_path: str | None, samples: list, out: Path, model_set: str | None = None,
         workers: int = 8, threads: int = 8, new_repeats: bool = True, coords: str = "GRCh38",
         cram_reference: str | None = None, realign: bool = False, gc_correct: bool = False,
-        depth_check: bool = True) -> pl.DataFrame:
+        depth_check: bool = True, mismatch_check: bool = True,
+        self_calibrate: bool = False) -> pl.DataFrame:
+    """self_calibrate: validation only (selfcal.correct); not a command-line option."""
     out.mkdir(parents=True, exist_ok=True)
     coords = liftover.canonical_build(coords)
     installed = store.all_sets()
@@ -377,13 +382,18 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
                 for name, lids in by_set.items()]
         if new_bed is not None:
             jobs.append((base, bedmod.to_targets(new_bed), True))
-        sexchr = None
+        sexchr, sc_info = None, None
         for ms, tg, is_new in jobs:
             # catalogue repeats are extracted at the catalogue coordinates with the model set's own
             # motifs, so features match how the model was built
             feat = extract.extract_sample(smp.sample_id, aln, str(fasta), tg, paired, work, workers,
                                           decode_ref=decode_ref)
             nuis = extract.sample_nuisance(smp.sample_id, aln, tg, work)
+            if os.environ.get(DUMP_FEATURES_ENV) and not is_new:
+                dd = Path(os.environ[DUMP_FEATURES_ENV])
+                dd.mkdir(parents=True, exist_ok=True)
+                feat.write_parquet(dd / f"{smp.sample_id}.{ms.name}.features.parquet")
+                (dd / f"{smp.sample_id}.{ms.name}.nuisance.json").write_text(json.dumps(nuis, default=str))
             prof = conditions.profile(nuis, aligner, seq_model)
             if gc_correct:
                 train_curve = gccorrect.load(ms.dir)
@@ -393,10 +403,26 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
             if not is_new or sexchr is None:     # copies of X / Y: from the catalogue repeats when present
                 sexchr = conditions.sex_chromosomes(feat)
             cflags = conditions.check(prof, smp.sample_id, conditions.load(ms.dir))
+            if not is_new and (mismatch_check or self_calibrate):   # rulers are catalogue repeats
+                scs = selfcal.load(ms.dir, ms.name)
+                if scs:
+                    sc_score = selfcal.score(feat, scs)
+                    if mismatch_check and sc_score > scs["warn_score"]:
+                        cflags = cflags + [selfcal.FLAG]
+                        print(f"[{smp.sample_id}] the read signals at repeats where everyone has the same length "
+                              f"differ from the training data (mismatch score {sc_score:.1f}, normal up to "
+                              f"{scs['warn_score']:.1f}); calls are flagged {selfcal.FLAG} and are LOW_CONF at best")
+                    sc_info = dict(score=round(sc_score, 3), warn_score=scs["warn_score"], applied=False)
+                    if self_calibrate:
+                        feat, sc_info = selfcal.correct(feat, scs)
+                        sc_info["warn_score"] = scs["warn_score"]
+                else:
+                    sc_info = "no self-calibration data for this model set"
             sflags = ref_flags + cflags
             dset = depthcheck.choose(depthcheck.load(ms.dir, ms.name), prof.get("depth")) if depth_check else None
             sample_info[smp.sample_id] = dict(profile=prof, flags=sflags, paired=paired, reference=ref_info,
                                               gc_corrected=gc_correct, sex_chromosomes=sexchr,
+                                              self_calibration=sc_info,
                                               depth_check=(dict(tuned_depth=dset["depth"], dial=dset.get("dial"),
                                                                 dial_stable=dset.get("dial_stable"))
                                                            if dset else ("off" if not depth_check else "not applied")))
