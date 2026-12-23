@@ -61,6 +61,10 @@ def main(argv: list[str] | None = None) -> None:
                    help="experimental, not recommended: rescale depth-based signals for the sample's GC coverage "
                         "pattern; made accuracy worse in VALIDATION.md Test 4. Needs gc_curve.json in the model set")
 
+    g.add_argument("--no-depth-check", action="store_true",
+                   help="turn off the depth-aware check (below ~30x, weak estimates are kept at the repeat's usual "
+                        "range and the 90%% intervals are set for the sample's depth; see VALIDATION.md)")
+
     b = sub.add_parser("build", help="build models for your own repeats from samples with ground truth")
     _common(b, bed_required=True)
     b.add_argument("--truth", required=True, help="ground truth: sample_id, locus_id (or chrom/start/end), "
@@ -87,7 +91,7 @@ def main(argv: list[str] | None = None) -> None:
             genotype.run(args.reference, args.bed, _samples(args), args.out, args.model_set,
                          args.workers, args.threads, new_repeats=not args.no_new_repeats, coords=args.coords,
                          cram_reference=args.cram_reference, realign=args.realign,
-                         gc_correct=args.gc_correct)
+                         gc_correct=args.gc_correct, depth_check=not args.no_depth_check)
         elif args.cmd == "build":
             from . import build
             build.run(args.reference, args.bed, _samples(args), args.truth, args.out, args.name,

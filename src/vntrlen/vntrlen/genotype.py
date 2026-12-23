@@ -23,8 +23,8 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 
-from . import (__version__, align, annotate, bed as bedmod, checks, conditions, curves, download, extract,
-               gccorrect,
+from . import (__version__, align, annotate, bed as bedmod, checks, conditions, curves, depthcheck, download,
+               extract, gccorrect,
                liftover, newrepeat, paths, stack, store)
 
 MAX_REF_N_FRAC = 0.5   # new repeats over reference gaps are skipped
@@ -35,7 +35,7 @@ CAP_FACTOR = 3.0
 CAP_FLAG = "estimate_capped"
 OUT_COLUMNS = ["sample_id", "locus_id", "chrom", "start", "end", "period", "est_units", "est_bp",
                "ci90_lo_units", "ci90_hi_units", "ci90_lo_bp", "ci90_hi_bp", "tier", "flags",
-               "model_set", "model_version"]
+               "model_set", "model_version", "est_units_unadjusted", "held_at_usual"]
 # validation only: also write each call's log1p point / 5% / 95% before the conformal interval shift,
 # and its interval group (used to calibrate the depth-aware check)
 KEEP_RAW_ENV = "VNTRLEN_KEEP_RAW"
@@ -93,6 +93,9 @@ def cap_estimates(df: pl.DataFrame) -> pl.DataFrame:
         return df.with_columns(capped=pl.lit(False))
     cap = pl.col("cov_max_combined_units").cast(pl.Float64) * CAP_FACTOR
     hit = (cap.is_finite() & (cap > 0) & (pl.col("est_units") > cap)).fill_null(False)
+    if "est_units_unadjusted" in df.columns:
+        over = (cap.is_finite() & (cap > 0) & (pl.col("est_units_unadjusted") > cap)).fill_null(False)
+        df = df.with_columns(est_units_unadjusted=pl.when(over).then(cap).otherwise(pl.col("est_units_unadjusted")))
     return df.with_columns(
         est_units=pl.when(hit).then(cap).otherwise(pl.col("est_units")),
         ci90_lo_units=pl.when(hit).then(pl.min_horizontal("ci90_lo_units", cap)).otherwise(pl.col("ci90_lo_units")),
@@ -100,7 +103,7 @@ def cap_estimates(df: pl.DataFrame) -> pl.DataFrame:
         capped=hit)
 
 
-NUM_COLS = ("est_units", "est_bp", "ci90_lo_units", "ci90_hi_units", "ci90_lo_bp", "ci90_hi_bp")
+NUM_COLS = ("est_units", "est_bp", "ci90_lo_units", "ci90_hi_units", "ci90_lo_bp", "ci90_hi_bp", "est_units_unadjusted")
 SEX_FLAGS = dict(one_x="one_copy_chrX", y="chrY_untrained", no_y="no_chrY_in_sample",
                  unclear="sex_chromosome_copies_unclear")
 
@@ -115,6 +118,7 @@ def sex_adjust(df: pl.DataFrame, sc: dict | None) -> pl.DataFrame:
     if "locus_id" in df.columns:           # chrom can be empty where extraction found no reads
         chrom = pl.coalesce(chrom, pl.col("locus_id").str.split(":").list.get(0))
     df = df.with_columns(_chrom=chrom)
+    num = [k for k in NUM_COLS if k in df.columns]
     c = pl.col("_chrom").str.strip_prefix("chr")
     x = (c == "X") & ~conditions.in_par(df.with_columns(chrom=pl.col("_chrom")))
     y = c == "Y"
@@ -128,16 +132,16 @@ def sex_adjust(df: pl.DataFrame, sc: dict | None) -> pl.DataFrame:
 
     called = pl.col("tier") != "NA"
     if sc.get("x_copies") == 1:
-        df = df.with_columns([pl.when(x).then(pl.col(k) / 2).otherwise(pl.col(k)).alias(k) for k in NUM_COLS])
+        df = df.with_columns([pl.when(x).then(pl.col(k) / 2).otherwise(pl.col(k)).alias(k) for k in num])
         df = df.with_columns(flags=flag(x & called, SEX_FLAGS["one_x"]))
     elif sc.get("x_copies") is None:
         df = df.with_columns(tier=demote(x), flags=flag(x & called, SEX_FLAGS["unclear"]))
     if sc.get("y_present") is False:
-        df = df.with_columns([pl.when(y).then(None).otherwise(pl.col(k)).alias(k) for k in NUM_COLS])
+        df = df.with_columns([pl.when(y).then(None).otherwise(pl.col(k)).alias(k) for k in num])
         df = df.with_columns(tier=pl.when(y).then(pl.lit("NA")).otherwise(pl.col("tier")),
                              flags=pl.when(y).then(pl.lit(SEX_FLAGS["no_y"])).otherwise(pl.col("flags")))
     elif sc.get("y_present") is True:
-        df = df.with_columns([pl.when(y).then(pl.col(k) / 2).otherwise(pl.col(k)).alias(k) for k in NUM_COLS])
+        df = df.with_columns([pl.when(y).then(pl.col(k) / 2).otherwise(pl.col(k)).alias(k) for k in num])
         df = df.with_columns(tier=demote(y), flags=flag(y & called, SEX_FLAGS["y"]))
     else:
         df = df.with_columns(tier=demote(y), flags=flag(y & called, SEX_FLAGS["unclear"]))
@@ -145,7 +149,10 @@ def sex_adjust(df: pl.DataFrame, sc: dict | None) -> pl.DataFrame:
 
 
 def predict_rows(feat: pl.DataFrame, ms: store.ModelSet, single_end: bool,
-                 sample_flags: list[str] | None = None, not_alt_aware: bool = False) -> pl.DataFrame:
+                 sample_flags: list[str] | None = None, not_alt_aware: bool = False,
+                 depth_setting: dict | None = None) -> pl.DataFrame:
+    """Calls for catalogue repeats.  depth_setting: the depth-aware check's setting for this
+    sample (depthcheck.choose; None leaves the shipped intervals and estimates unchanged)."""
     loci = ms.loci
     cov_cols = [c for c in loci.columns if c.startswith("cov_") or c in ("transfer_ood", "bp_per_unit")]
     df = add_curve_estimates(feat, loci, single_end).join(
@@ -155,6 +162,7 @@ def predict_rows(feat: pl.DataFrame, ms: store.ModelSet, single_end: bool,
     df = stack.add_transfer(df, st)
     t_all, shifts = ms.conformal()
     df = stack.predict(df, st, t_all, shifts)
+    df = depthcheck.apply(df, depth_setting)
     df = cap_estimates(df)
     bpu = pl.col("bp_per_unit")
     df = df.with_columns(est_bp=pl.col("est_units") * bpu, ci90_lo_bp=pl.col("ci90_lo_units") * bpu,
@@ -165,7 +173,9 @@ def predict_rows(feat: pl.DataFrame, ms: store.ModelSet, single_end: bool,
     # no estimate: blank the numbers so a model guess from zero signal is never read as a call
     na = pl.col("tier") == "NA"
     df = df.with_columns([pl.when(na).then(None).otherwise(pl.col(c)).alias(c) for c in
-                          ("est_units", "est_bp", "ci90_lo_units", "ci90_hi_units", "ci90_lo_bp", "ci90_hi_bp")])
+                          ("est_units", "est_bp", "ci90_lo_units", "ci90_hi_units", "ci90_lo_bp", "ci90_hi_bp",
+                           "est_units_unadjusted")])
+    df = df.with_columns(held_at_usual=pl.col("held_at_usual") & ~na)
     if sample_flags or single_end:   # outside the training conditions: accuracy not shown to hold
         df = df.with_columns(tier=pl.when(pl.col("tier") == "PASS").then(pl.lit("LOW_CONF")).otherwise(pl.col("tier")))
     # reads aligned without ALT-awareness are misplaced near ALT regions: those calls only
@@ -174,8 +184,8 @@ def predict_rows(feat: pl.DataFrame, ms: store.ModelSet, single_end: bool,
         df = df.with_columns(tier=pl.when(alt & (pl.col("tier") == "PASS")).then(pl.lit("LOW_CONF"))
                              .otherwise(pl.col("tier")))
     flags = []
-    for oob, t, near, cap in zip(df["curve_outside_range"].to_list(), df["tier"].to_list(), alt.to_list(),
-                                 df["capped"].to_list()):
+    for oob, t, near, cap, held in zip(df["curve_outside_range"].to_list(), df["tier"].to_list(), alt.to_list(),
+                                       df["capped"].to_list(), df["held_at_usual"].to_list()):
         if t == "NA":
             flags.append("no_reads")
             continue
@@ -188,6 +198,8 @@ def predict_rows(feat: pl.DataFrame, ms: store.ModelSet, single_end: bool,
             f.append("signal_outside_training_range")
         if cap:
             f.append(CAP_FLAG)
+        if held:
+            f.append(depthcheck.FLAG)
         flags.append(",".join(f) or ".")
     return df.with_columns(flags=pl.Series(flags), model_set=pl.lit(ms.name),
                            model_version=pl.lit(ms.manifest.get("version", "?")))
@@ -212,6 +224,7 @@ def predict_new_rows(feat: pl.DataFrame, new_bed: pl.DataFrame, new_cov: pl.Data
         est_bp=pl.col("est_units") * bpu, ci90_lo_bp=pl.col("ci90_lo_units") * bpu,
         ci90_hi_bp=pl.col("ci90_hi_units") * bpu,
         tier=pl.when(ok).then(pl.lit("LOW_CONF")).otherwise(pl.lit("NA")),
+        est_units_unadjusted=pl.col("est_units"), held_at_usual=pl.lit(False),
         flags=pl.Series(flags), model_set=pl.lit(ms.name), model_version=pl.lit(ms.manifest.get("version", "?")),
         model_locus_id=pl.lit(None, dtype=pl.Utf8), match=pl.lit("new")).select(OUT_COLUMNS + ["model_locus_id", "match"])
 
@@ -245,7 +258,8 @@ def _to_output_coords(bed: pl.DataFrame, bed_given: bool, coords: str
 
 def run(reference: str | None, bed_path: str | None, samples: list, out: Path, model_set: str | None = None,
         workers: int = 8, threads: int = 8, new_repeats: bool = True, coords: str = "GRCh38",
-        cram_reference: str | None = None, realign: bool = False, gc_correct: bool = False) -> pl.DataFrame:
+        cram_reference: str | None = None, realign: bool = False, gc_correct: bool = False,
+        depth_check: bool = True) -> pl.DataFrame:
     out.mkdir(parents=True, exist_ok=True)
     coords = liftover.canonical_build(coords)
     installed = store.all_sets()
@@ -380,8 +394,11 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
                 sexchr = conditions.sex_chromosomes(feat)
             cflags = conditions.check(prof, smp.sample_id, conditions.load(ms.dir))
             sflags = ref_flags + cflags
+            dset = depthcheck.choose(depthcheck.load(ms.dir, ms.name), prof.get("depth")) if depth_check else None
             sample_info[smp.sample_id] = dict(profile=prof, flags=sflags, paired=paired, reference=ref_info,
-                                              gc_corrected=gc_correct, sex_chromosomes=sexchr)
+                                              gc_corrected=gc_correct, sex_chromosomes=sexchr,
+                                              depth_check=(dict(tuned_depth=dset["depth"], dial=dset.get("dial"))
+                                                           if dset else ("off" if not depth_check else "not applied")))
             if cflags and not is_new:
                 print(f"[{smp.sample_id}] outside the conditions model set '{ms.name}' was trained on: "
                       f"{', '.join(cflags)}; its calls are LOW_CONF at best (see VALIDATION.md)")
@@ -389,7 +406,7 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
                 new_results.append(sex_adjust(predict_new_rows(feat, new_bed, new_cov, new_model, ms, not paired,
                                                                sflags), sexchr))
             else:
-                results.append(sex_adjust(predict_rows(feat, ms, not paired, sflags, not_alt_aware), sexchr)
+                results.append(sex_adjust(predict_rows(feat, ms, not paired, sflags, not_alt_aware, dset), sexchr)
                                .select(_out_columns()))
     parts = []
     if results:
