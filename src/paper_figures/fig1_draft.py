@@ -107,7 +107,7 @@ for c, (title, vals, kind) in enumerate(PANELS):
     ax.set_title(title, fontsize=9.5, fontweight="bold", pad=6)
     ax.text(-0.02 if c else -0.02, 1.08, "ABC"[c], transform=ax.transAxes, fontsize=13, fontweight="bold",
             ha="right", va="bottom")
-fig.text(0.55, yf(2.14), "VNTR core spread (in bp) among training cohort", ha="center", fontsize=8.5)
+fig.text(0.55, yf(2.14), "VNTR core spread (bp) among long-read panel", ha="center", fontsize=8.5)
 
 # D: 3 x 5 density scatter, rows = tools, columns = spread groups
 fig.text(0.03, yf(2.6), "D", fontsize=13, fontweight="bold")
