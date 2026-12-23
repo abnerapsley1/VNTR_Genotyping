@@ -57,11 +57,11 @@ def fmt(v):
 
 ROWS = TOOLS + [("baseline", "guess the average")]
 MEDV = np.array([[MED[t].filter(pl.col("spread") == s_)["m"].item() for s_ in LABELS] for t, _ in ROWS])
-PANELS = [("Mean absolute error\n(bp)", MEDV, "med"),
-          ("Mean within-repeat\nPearson correlation",
+PANELS = [("Mean Absolute Error\n(bp)", MEDV, "med"),
+          ("Mean Within-Repeat\nPearson Correlation",
            np.array([[res[t].filter(pl.col("spread") == s_)["repeat_r"].item() for s_ in LABELS] for t, _ in TOOLS]
                     + [[0.0] * len(LABELS)]), "div"),
-          ("Improvement over guessing\nthe average",
+          ("Improvement over Guessing\nthe Average",
            np.array([[res[t].filter(pl.col("spread") == s_)["improvement"].item() for s_ in LABELS] for t, _ in TOOLS]
                     + [[0.0] * len(LABELS)]), "div")]
 top = fig.add_gridspec(1, 3, left=0.11, right=0.99, top=0.95, bottom=0.845, wspace=0.05)
