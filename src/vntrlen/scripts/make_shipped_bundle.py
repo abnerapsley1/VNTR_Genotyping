@@ -83,6 +83,15 @@ def export_new_repeat_model(d: Path) -> None:
     print(f"new-repeat model: {len(meta['features'])} inputs; held-out performance {meta['performance']}")
 
 
+def write_depth_check(d: Path) -> None:
+    """The depth-aware check settings (tuned in analyses/depth_check/step_e_dial.py) into the model
+    set.  vntrlen also falls back to the copy in vntrlen/data, so bundles made before it still work."""
+    from vntrlen import depthcheck
+    src = PKG / "vntrlen" / "data" / f"depth_check_{SET}.json"
+    (d / depthcheck.FILE).write_text(src.read_text())
+    print(f"depth-aware check settings -> {d / depthcheck.FILE}")
+
+
 def repack(d: Path, fp: str, out: Path) -> Path:
     tgz = out / "vntrlen-shipped-GRCh38-v1.tar.gz"
     with tarfile.open(tgz, "w:gz") as tf:
@@ -106,6 +115,7 @@ def main():
     if args.patch:
         write_conditions(d)
         export_new_repeat_model(d)
+        write_depth_check(d)
         repack(d, fp, args.out)
         return
     (d / "stack").mkdir(parents=True, exist_ok=True)
@@ -262,6 +272,7 @@ def main():
                          performance_people=52, truth="vamos v3.0 (TRCompDB) long-read genotypes",
                          trcompdb_annotation="TRCompDB mutation-rate table v3.0 (Gu & Chaisson)")
     write_conditions(d)
+    write_depth_check(d)
     export_new_repeat_model(d)
     repack(d, fp, args.out)
 

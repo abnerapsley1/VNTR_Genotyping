@@ -98,3 +98,14 @@ See section 6 (to be filled as decisions are made).
   90-91% by widening the intervals a little (5x, >=100 group: median width 105 -> 152 units). The 0-spread group
   sits at the floor of the shift grid (-0.5) at every depth and still covers 95-98%, so its intervals are
   already as narrow as the rule allows. These per-depth shifts feed step E.
+- 2026-12-23 steps E-G done (VALIDATION.md, "Depth-aware check, steps E-G"). Dials chosen on the 26
+  interval-group people: full off, 20x off, 15x -0.1, 10x 0.0, 5x 0.6. Implemented in vntrlen
+  (vntrlen/depthcheck.py; nearest tuned depth on a log scale; columns est_units_unadjusted and
+  held_at_usual, flag held_at_usual_range; `--no-depth-check`). 52 test people, improvement all calls
+  off -> on: full 0.53 = 0.53, 20x 0.44 = 0.44, 15x 0.39 -> 0.40, 10x 0.30 -> 0.32, 5x 0.09 -> 0.19
+  (5x: 0 bp -1.00 -> -0.02, 1-24 -0.37 -> -0.06). Interval coverage back to ~94% at every depth.
+  Costs: unusual people caught at 5x 22% -> 1%, at 10x about halved; correlation dips slightly.
+  Open: the 0-bp repeats at 10-20x are not helped, because the tie-break stays below the dial (~0.5)
+  where their intervals (calibrated at the narrowest shift) start to overlap the usual range. Options for
+  the user: a separate dial for that interval group, or a smaller tie-break margin. Bundle re-release
+  with depth_check.json inside needs approval (vntrlen reads the package copy meanwhile).
