@@ -26,13 +26,15 @@ from matplotlib.colors import LinearSegmentedColormap, LogNorm, SymLogNorm, TwoS
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "VNTR_Benchmark"))
+sys.path.insert(0, str(HERE))
 import compare_by_group as cbg  # noqa: E402
+import style  # noqa: E402
 from group_metrics import LABELS, PRETTY, score  # noqa: E402
 
 INK, INK2 = "#191919", "#666666"
 TOOLS = [("vntrlen", "vntrlen"), ("danbing_bc_ols", "danbing-tk"), ("gangstr", "GangSTR")]
 SCATTER_GROUPS = ["1-24", "100-299", ">=1000"]
-CMAP = LinearSegmentedColormap.from_list("div", ["#c8282a", "#f4a3a3", "#f7f7f7", "#84b9f3", "#1757ac"])
+CMAP = style.DIVERGING
 NORM = TwoSlopeNorm(vmin=-0.25, vcenter=0.0, vmax=1.0)
 
 d = cbg.load()
@@ -66,18 +68,18 @@ top = fig.add_gridspec(1, 3, left=0.11, right=0.99, top=0.945, bottom=0.865, wsp
 for c, (title, vals, kind) in enumerate(PANELS):
     ax = fig.add_subplot(top[0, c])
     if kind == "med":
-        ax.imshow(vals, cmap="Reds", norm=SymLogNorm(linthresh=1, vmin=0, vmax=max(vals.max(), 10)), aspect="auto")
+        mnorm = SymLogNorm(linthresh=1, vmin=0, vmax=max(vals.max(), 10))
+        ax.imshow(vals, cmap=style.SEQUENTIAL, norm=mnorm, aspect="auto")
     else:
         ax.imshow(np.clip(vals, -0.25, 1), cmap=CMAP, norm=NORM, aspect="auto")
     for a in range(vals.shape[0]):
         for b in range(vals.shape[1]):
             v = vals[a, b]
             if kind == "med":
-                txt, white = f"{v:,.0f}", v > 0.25 * vals.max() and v > 30
+                txt, tc = f"{v:,.0f}", style.text_on(style.SEQUENTIAL, mnorm, v)
             else:
-                txt, white = fmt(v), v > 0.62 or v < -0.15
-            ax.text(b, a, txt, ha="center", va="center", fontsize=7.2,
-                    color="white" if white else INK,
+                txt, tc = fmt(v), style.text_on(CMAP, NORM, np.clip(v, -0.25, 1))
+            ax.text(b, a, txt, ha="center", va="center", fontsize=7.2, color=tc,
                     fontweight="bold" if a == 0 else None)
     ax.set_yticks(range(len(ROWS)), [lab for _, lab in ROWS] if c == 0 else [], color=INK)
     if c == 0:
@@ -108,9 +110,9 @@ for j, s in enumerate(SCATTER_GROUPS):
     for i, (t, lab) in enumerate(TOOLS):
         ax = fig.add_subplot(gs[i, j])
         y = np.clip(g[f"{t}_bp"].to_numpy().astype(float), *lim)
-        hb = ax.hexbin(x, y, gridsize=40, extent=(*lim, *lim), cmap="Blues", norm=LogNorm(1, 1e4), mincnt=1,
+        hb = ax.hexbin(x, y, gridsize=40, extent=(*lim, *lim), cmap=style.SEQUENTIAL, norm=LogNorm(1, 1e4), mincnt=1,
                        linewidths=0)
-        ax.plot(lim, lim, color="#c8282a", lw=0.8, ls="--")
+        ax.plot(lim, lim, color="#191919", lw=0.7, ls="--")
         ax.set_xlim(lim)
         ax.set_ylim(lim)
         ax.set_aspect("equal")

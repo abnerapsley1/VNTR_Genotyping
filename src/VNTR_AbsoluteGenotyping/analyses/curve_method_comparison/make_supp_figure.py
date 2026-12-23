@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 import matplotlib
+import numpy as np
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import polars as pl
@@ -34,7 +35,12 @@ NAMES = {
     "mean": "Training-people average (baseline)",
 }
 INK, INK2 = "#191919", "#666666"
-CMAP = LinearSegmentedColormap.from_list("div", ["#c8282a", "#f4a3a3", "#f7f7f7", "#84b9f3", "#1757ac"])
+CMAP = matplotlib.colormaps["RdBu"]   # src/paper_figures/style.DIVERGING
+
+
+def _text_on(v):
+    r, g, b, _ = CMAP(NORM(np.clip(v, -0.25, 1)))
+    return INK if 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.5 else "white"
 NORM = TwoSlopeNorm(vmin=-0.25, vcenter=0.0, vmax=1.0)
 
 res = pl.read_csv(R / "by_group.tsv", separator="\t").filter(pl.col("spread") != "all")
@@ -61,7 +67,7 @@ def heat(ax, stage, order, metric, show_y, xnote=None):
     for i, row in enumerate(vals):
         for j, v in enumerate(row):
             ax.text(j, i, f"{v:.2f}", ha="center", va="center", fontsize=8,
-                    color="white" if v > 0.62 or v < -0.15 else INK,
+                    color=_text_on(v),
                     fontweight="bold" if order[i] == "ridge_iso" else None)
     ax.set_yticks(range(len(order)))
     ax.set_yticklabels([NAMES[m] for m in order] if show_y else [])

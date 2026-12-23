@@ -13,6 +13,7 @@ Input: src/VNTR_Benchmark/figures/robustness_by_group.tsv.
 
     python src/paper_figures/fig2_robustness_draft.py -> src/paper_figures/fig2_robustness_draft.{png,pdf}
 """
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -23,14 +24,17 @@ import polars as pl
 from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import style  # noqa: E402
 ROB = pl.read_csv(HERE.parent / "VNTR_Benchmark" / "figures" / "robustness_by_group.tsv", separator="\t",
                   infer_schema_length=None).filter(pl.col("scope") == "own")
 INK, INK2 = "#191919", "#666666"
-TOOLS = [("vntrlen", "vntrlen", "#257de0"), ("danbing", "danbing-tk", "#f47230"), ("gangstr", "GangSTR", "#00b894")]
+TOOLS = [("vntrlen", "vntrlen", style.TOOL["vntrlen"]), ("danbing", "danbing-tk", style.TOOL["danbing"]),
+         ("gangstr", "GangSTR", style.TOOL["gangstr"])]
 BANDS = [("Stable repeats\n(0–24 bp spread)", ["0", "1-24"]),
          ("Moderate\n(25–299 bp)", ["25-99", "100-299"]),
          ("Highly variable\n(≥300 bp)", ["300-999", ">=1000"])]
-CMAP = LinearSegmentedColormap.from_list("div", ["#c8282a", "#f4a3a3", "#f7f7f7", "#84b9f3", "#1757ac"])
+CMAP = style.DIVERGING
 NORM = TwoSlopeNorm(vmin=-1.0, vcenter=0.0, vmax=0.8)
 
 
@@ -109,7 +113,7 @@ def heat(gs_slot, rows, section, tools, label, title, note):
                 v = vals[a, b]
                 ax.text(b, a, ("running" if pend[a] else "n/a") if np.isnan(v) else fmt(v), ha="center", va="center",
                         fontsize=6.4 if np.isnan(v) else 7, color="#9a9a9a" if np.isnan(v) else
-                        ("white" if v > 0.55 or v < -0.7 else INK), fontweight="bold" if k == 0 else None)
+                        style.text_on(CMAP, NORM, np.clip(v, -1, 0.8)), fontweight="bold" if k == 0 else None)
             ax.text(len(BANDS), a, "" if rates[a] is None else f"{rates[a]:.0%}", ha="center", va="center",
                     fontsize=7, color=INK2)
         ax.set_xlim(-0.5, len(BANDS) + 0.5)

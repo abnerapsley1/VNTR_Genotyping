@@ -28,7 +28,9 @@ from group_metrics import LABELS, PRETTY  # noqa: E402
 
 TOOLS = [("vntrlen", "vntrlen"), ("danbing_bc_ols", "danbing-tk"), ("gangstr", "GangSTR")]
 INK, INK2 = "#191919", "#666666"
-CMAP = "Blues"
+sys.path.insert(0, str(HERE))
+import style  # noqa: E402
+CMAP = style.SEQUENTIAL
 
 d = cbg.load()
 c = d.filter(pl.all_horizontal([pl.col(t).is_finite() for t in cbg.TOOLS]))
@@ -70,7 +72,7 @@ def grid(kind: str):
             y = np.clip(ys[t], *lim)
             hb = ax.hexbin(x, y, gridsize=45, extent=(*lim, *lim), cmap=CMAP, norm=LogNorm(1, 1e5), mincnt=1,
                            linewidths=0)
-            ax.plot(lim, lim, color="#c8282a", lw=0.8, ls="--")
+            ax.plot(lim, lim, color="#191919", lw=0.7, ls="--")
             if kind == "deviation":
                 ax.axhline(0, color="#9e9e9e", lw=0.5)
                 ax.axvline(0, color="#9e9e9e", lw=0.5)

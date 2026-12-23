@@ -32,10 +32,10 @@ from group_metrics import LABELS, PRETTY, score  # noqa: E402
 
 V = SRC / "vntrlen" / "validation" / "work"
 INK, INK2 = "#191919", "#666666"
-TOOLS = [("vntrlen", "vntrlen", "#257de0"), ("danbing_bc_ols", "danbing-tk", "#f47230"),
-         ("gangstr", "GangSTR", "#00b894")]
+TOOLS = [("vntrlen", "vntrlen", "#0072B2"), ("danbing_bc_ols", "danbing-tk", "#D55E00"),
+         ("gangstr", "GangSTR", "#009E73")]
 GUESS = "#9e9e9e"
-TOOLS_COLOR = [("vntrlen", "#257de0"), ("danbing", "#f47230"), ("gangstr", "#00b894")]
+TOOLS_COLOR = [("vntrlen", "#0072B2"), ("danbing", "#D55E00"), ("gangstr", "#009E73")]
 
 # ---------------------------------------------------------------- A, B: tool comparison
 d = cbg.load()
@@ -110,7 +110,12 @@ SECTIONS = [
 # ---------------------------------------------------------------- figure
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8.5, "text.color": INK, "axes.edgecolor": "#bdbdbd",
                      "axes.spines.top": False, "axes.spines.right": False, "xtick.color": INK, "ytick.color": INK2})
-CMAP = LinearSegmentedColormap.from_list("div", ["#c8282a", "#f4a3a3", "#f7f7f7", "#84b9f3", "#1757ac"])
+CMAP = matplotlib.colormaps["RdBu"]   # style.DIVERGING
+
+
+def _ton(norm, v):
+    r, g, b, _ = CMAP(norm(v))
+    return INK if 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.5 else "white"
 fig = plt.figure(figsize=(11.5, 12.6))
 TOP_NORM = TwoSlopeNorm(vmin=-0.25, vcenter=0.0, vmax=1.0)       # as in the Stage 1 methods figure
 top = fig.add_gridspec(1, 2, left=0.115, right=0.985, top=0.935, bottom=0.835, wspace=0.05)
@@ -129,7 +134,7 @@ for c, (metric, title) in enumerate([("improvement", "Improvement over guessing 
         for b in range(vals.shape[1]):
             v = vals[a, b]
             ax.text(b, a, fmt(v), ha="center", va="center", fontsize=8,
-                    color="white" if v > 0.62 or v < -0.15 else INK, fontweight="bold" if a == 0 else None)
+                    color=_ton(TOP_NORM, np.clip(v, -0.25, 1)), fontweight="bold" if a == 0 else None)
     ax.set_yticks(range(len(TOOLS)), [lab for _, lab, _ in TOOLS] if c == 0 else [])
     if c == 0:
         ax.get_yticklabels()[0].set_fontweight("bold")
@@ -173,7 +178,7 @@ for i, (name, who, rows) in enumerate(SECTIONS):
                     ax.text(b, a, "n/a", ha="center", va="center", fontsize=6.2, color="#9a9a9a")
                 else:
                     ax.text(b, a, cfmt(v), ha="center", va="center", fontsize=6.6,
-                            color="white" if v > 0.55 or v < -0.7 else INK, fontweight="bold" if k == 0 else None)
+                            color=_ton(NORM, np.clip(v, -1, 0.8)), fontweight="bold" if k == 0 else None)
         ax.set_yticks(range(len(rows)), [r[0] for r in rows] if k == 0 else [])
         ax.set_xticks(range(len(LABELS)), [PRETTY[s] for s in LABELS] if i == len(SECTIONS) - 1 else [],
                       fontsize=6.8, rotation=45 if i == len(SECTIONS) - 1 else 0, ha="right" if i == len(SECTIONS) - 1 else "center",
