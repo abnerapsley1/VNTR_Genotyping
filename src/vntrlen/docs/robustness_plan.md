@@ -109,3 +109,13 @@ See section 6 (to be filled as decisions are made).
   where their intervals (calibrated at the narrowest shift) start to overlap the usual range. Options for
   the user: a separate dial for that interval group, or a smaller tie-break margin. Bundle re-release
   with depth_check.json inside needs approval (vntrlen reads the package copy meanwhile).
+- 2026-12-23 separate dial for stable repeats (user chose option 1; VALIDATION.md, "step E2/G2").
+  Stable = (P95 - P5) x bp per unit < 25 bp (matches the paper's 0 and 1-24 groups at 97% of repeats).
+  Stable dials chosen on the 26 interval-group people: full 0.5, 20x 0.5, 15x 0.6, 10x 0.8, 5x 1.2; other
+  repeats keep their dial. Settings file version 2 (`dial_stable`, `stable_max_bp`). 52 test people,
+  previous -> new: 0 bp full 0.24 -> 0.28, 20x 0.02 -> 0.18, 15x -0.11 -> 0.21, 10x -0.37 -> 0.20,
+  5x -0.02 -> 0.17; 1-24 bp 10x -0.06 -> 0.08; all calls 10x 0.325 -> 0.335; groups >= 100 bp unchanged.
+  Costs: stable repeats are now held at full depth too (0.4% of full-depth calls change); within-repeat
+  correlation at 0 bp roughly halves (full 0.22 -> 0.11); unusual people caught at stable repeats fall
+  sharply (full depth 1-24 bp 2,749 -> 658). Note: commit 2462bd8 had dropped the step D and E-G sections
+  from VALIDATION.md; restored from 5351788.

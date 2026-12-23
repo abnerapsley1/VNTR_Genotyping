@@ -1306,6 +1306,152 @@ Improvement over guessing the average, by spread group (bp). Shared calls first,
 
 ---
 
+## Depth-aware check, step D: 90% intervals at each depth (2026-12-23)
+
+Same calibration as the shipped intervals (26 people of the 90% prediction-interval group, one shift per
+core-spread group), repeated on runs thinned to 20x, 15x, 10x and 5x. Test people not used.
+Script: `src/VNTR_AbsoluteGenotyping/analyses/depth_check/step_d_shifts.py`; table: `results/step_d_shifts.tsv`.
+
+- Full depth reproduces the shipped shifts exactly.
+- With the shipped shifts, coverage falls as depth falls (all calls: full 94%, 20x 93%, 15x 93%, 10x 91%,
+  5x 88%); the variable groups fall most (5x: 79% at 5-19 and 20-99 units, 81% at >=100).
+- With each depth's own shifts every group is back at 90-91% (0-spread group 95-98%; it sits at the
+  narrowest shift allowed).
+
+| depth | group (units) | shipped shift | own shift | coverage, shipped | coverage, own |
+|---|---|---|---|---|---|
+| full | all groups | same | same | 90-98% | 90-98% |
+| 20x | 1 | -0.125 | -0.100 | 88% | 90% |
+| 15x | 1 | -0.125 | -0.090 | 87% | 90% |
+| 10x | 5-19 | -0.020 | 0.000 | 86% | 91% |
+| 10x | >=100 | 0.010 | 0.040 | 88% | 90% |
+| 5x | 1 | -0.125 | -0.055 | 81% | 91% |
+| 5x | 5-19 | -0.020 | 0.035 | 79% | 90% |
+| 5x | 20-99 | -0.010 | 0.080 | 79% | 90% |
+| 5x | >=100 | 0.010 | 0.120 | 81% | 90% |
+
+## Depth-aware check, steps E-G: tuning, vntrlen, test people (2026-12-23)
+
+**The check** (vntrlen/depthcheck.py, runs right after the models): each call's 90% interval is set for
+the sample's depth (step D shifts); that interval is widened by the depth's dial t (log1p scale); if it
+still overlaps the training people's usual range at the repeat ([P5 - 0.5, P95 + 0.5] units), the
+estimate is moved to the nearest end of [P5, P95] (flag `held_at_usual_range`, column
+`held_at_usual`; the unmoved estimate is in `est_units_unadjusted`). chrX/chrY calls are never held.
+vntrlen uses the tuned depth nearest the sample's measured depth on a log scale (full depth = 31.45x,
+the lowest full depth of the 26 people; a thinned 10x run measures 9.95x, so "the next depth down"
+would have been wrong). `--no-depth-check` turns it off. Settings:
+`vntrlen/data/depth_check_shipped_GRCh38_v1.json` (also written into the bundle by
+`make_shipped_bundle.py`; the published bundle is unchanged and vntrlen falls back to the package copy).
+
+**Step E: dial per depth** (26 people of the 90% prediction-interval group; test people not used;
+`analyses/depth_check/step_e_dial.py`, `results/step_e_*.tsv`). Rule agreed 2026-12-22: the dial with
+the most accurate calls overall (improvement over guessing the training average, all calls pooled),
+then the least cautious dial within 0.01 of that ("off" counts as least cautious).
+
+| depth | improvement, off | best (dial) | chosen dial | improvement, chosen |
+|---|---|---|---|---|
+| full | 0.523 | 0.523 (-0.1) | off | 0.523 |
+| 20x | 0.438 | 0.447 (0.05) | off | 0.438 |
+| 15x | 0.392 | 0.406 (0.1) | -0.1 | 0.397 |
+| 10x | 0.310 | 0.341 (0.8) | 0.0 | 0.332 |
+| 5x | 0.106 | 0.204 (2.0) | 0.6 | 0.202 |
+
+The accuracy curve has a step at a dial of ~0.5: the 0-unit-spread interval group is calibrated at the
+narrowest shift (-0.5), so its intervals only start to overlap the usual range once dial + shift > 0.
+Below that step, calls at the most stable repeats are almost never held.
+
+**Step F**: vntrlen implementation and tests (tests/test_depthcheck.py; suite 87 passed, 1 skipped).
+End to end: `vntrlen genotype` on HG00099 at 5x (measured 4.94x -> 5x setting, dial 0.6) matched the
+offline calculation used below on every estimate and hold decision (19 of 60,276 interval lower
+bounds differ by 1 unit, capped calls).
+
+**Step G: the 52 test people** (`analyses/depth_check/step_g_test.py`, `results/step_g_test.tsv`).
+Inputs: thinned runs re-done with raw intervals kept (`validation/run_test_depth_raw.py`; same thinning
+and models as Test 1; features came from the cache, so estimates equal Test 1's except one capped call),
+check applied with the shipped settings; full depth = the package's test predictions (check off there,
+so on = off). Improvement over guessing the training average, off -> on:
+
+| depth | 0 bp | 1-24 | 25-99 | 100-299 | 300-999 | >=1000 | all |
+|---|---|---|---|---|---|---|---|
+| full | 0.25 | 0.28 | 0.36 | 0.40 | 0.44 | 0.63 | 0.53 (unchanged) |
+| 20x | 0.02 | 0.13 | 0.23 | 0.27 | 0.35 | 0.56 | 0.44 (unchanged) |
+| 15x | -0.11 -> -0.11 | 0.06 -> 0.06 | 0.15 -> 0.16 | 0.20 -> 0.21 | 0.29 -> 0.31 | 0.52 -> 0.52 | 0.39 -> 0.40 |
+| 10x | -0.37 -> -0.37 | -0.08 -> -0.06 | 0.03 -> 0.07 | 0.08 -> 0.14 | 0.20 -> 0.24 | 0.44 -> 0.46 | 0.30 -> 0.32 |
+| 5x | -1.00 -> -0.02 | -0.37 -> -0.06 | -0.23 -> -0.04 | -0.17 -> -0.01 | -0.05 -> 0.09 | 0.26 -> 0.31 | 0.09 -> 0.19 |
+
+90% interval coverage, all calls, off -> on: full 94.8%; 20x 93.8 -> 94.2%; 15x 93.2 -> 94.1%;
+10x 91.8 -> 93.9%; 5x 88.7 -> 94.7% (every group 90-98% with the check on; intervals wider: 5x mean
+width 4.5 -> 6.7 units). Calls moved: 15x 0.5%, 10x 1.7%, 5x 5.6%.
+
+What got worse:
+- Within-repeat correlation dips slightly (all calls 5x 0.24 -> 0.23; 0 bp at 5x 0.06 -> 0.02; 10x and
+  15x change by <= 0.003).
+- Unusual people (true length outside the training P5-P95) called outside that range on the correct
+  side: 10x 16,235 -> 7,967 of 70,503; 5x 15,495 -> 665 (22% -> 1%). At full and 20x unchanged (19,164
+  and 17,910). Accepted trade-off (user priority 2026-12-22: accuracy for the majority first).
+- The most stable repeats (0 bp) are not helped at 10x-20x (10x stays at -0.37): the tie-break picks
+  low dials there, below the ~0.5 step where that group starts being held.
+
+---
+
+
+## Depth-aware check, step E2/G2: a separate dial for stable repeats (2026-12-23)
+
+**Why.** With one dial for all repeats, the 0 bp repeats were not helped at 10x-20x (step G above).
+Decision (user, 2026-12-23): a second dial, for stable repeats only; other repeats keep their dial.
+
+**Stable repeat** (what vntrlen can compute from the bundle): `cov_panel_core90_units x bp_per_unit`
+< 25 bp. This matches the paper's 0 and 1-24 bp groups (`panel_core_bp.parquet`) at 97% of repeats
+(616 repeats outside the 0/1-24 groups are called stable; 972 inside them are not). Results below
+are still reported by the paper groups.
+
+**Step E2: tuning** (`analyses/depth_check/step_e2_stable.py`, `results/step_e2_*.tsv`). On the 26
+interval-group people only: at each depth, the stable dial with the best improvement over guessing on
+stable-repeat calls, least cautious within 0.01. Chosen stable dials: full 0.5, 20x 0.5, 15x 0.6,
+10x 0.8, 5x 1.2 (other repeats unchanged: full off, 20x off, 15x -0.1, 10x 0.0, 5x 0.6). Accuracy on
+the stable calls jumps once the dial reaches ~0.5 (e.g. 10x: -0.03 at 0.4, 0.07 at 0.5, 0.12 at 0.8).
+At full depth the stable dial also helps (0.27 -> 0.30 on the 26 people), so stable repeats are now
+held at full depth too: full-depth output changes for 0.4% of calls (0.7% at 1-24 bp, 0.4% at 0 bp).
+
+**Step F2: vntrlen.** `depth_check_shipped_GRCh38_v1.json` version 2 adds `dial_stable` per depth and
+`stable_max_bp` (25); `depthcheck.py` uses `dial_stable` where (P95 - P5) x bp_per_unit < 25 bp and
+`dial` elsewhere (a version-1 file still uses one dial; a repeat with unknown bp per unit uses `dial`).
+Output columns and `--no-depth-check` unchanged. Tests: 88 passed, 1 skipped (new test for the two
+dials). The published bundle is unchanged (vntrlen reads the package copy).
+
+**Step G2: the 52 test people** (`analyses/depth_check/step_g2_test.py`, `results/step_g2_test.tsv`).
+All depths, full included, from vntrlen re-runs with the check off and raw intervals kept
+(`validation/run_test_depth_raw.py --depths full` added); previous and new check applied with the
+version-1 and version-2 settings exactly as vntrlen does. Improvement over guessing the average,
+off / previous / new:
+
+| depth | 0 bp | 1-24 | 25-99 | 100-299 | 300-999 | >=1000 | all |
+|---|---|---|---|---|---|---|---|
+| full | 0.24 / 0.24 / **0.28** | 0.27 / 0.27 / **0.30** | 0.36 / 0.36 / 0.36 | 0.40 | 0.44 | 0.63 | 0.531 / 0.531 / 0.533 |
+| 20x | 0.02 / 0.02 / **0.18** | 0.13 / 0.13 / **0.20** | 0.23 / 0.23 / 0.24 | 0.27 | 0.35 | 0.56 | 0.440 / 0.440 / 0.445 |
+| 15x | -0.11 / -0.11 / **0.21** | 0.06 / 0.06 / **0.15** | 0.15 / 0.16 / 0.16 | 0.20 / 0.21 / 0.21 | 0.30 / 0.31 / 0.31 | 0.52 | 0.390 / 0.396 / 0.403 |
+| 10x | -0.37 / -0.37 / **0.20** | -0.08 / -0.06 / **0.08** | 0.03 / 0.07 / 0.08 | 0.08 / 0.14 / 0.14 | 0.20 / 0.24 / 0.24 | 0.44 / 0.46 / 0.46 | 0.300 / 0.325 / 0.335 |
+| 5x | -1.00 / -0.02 / **0.17** | -0.37 / -0.06 / -0.04 | -0.23 / -0.04 / -0.04 | -0.17 / -0.01 / -0.01 | -0.05 / 0.09 / 0.09 | 0.26 / 0.31 / 0.31 | 0.085 / 0.192 / 0.194 |
+
+Groups from 100 bp up are unchanged by the new dial (single value where all three agree).
+
+90% interval coverage, 0 bp and 1-24 bp, new check: 95-99% at every depth (all calls 94.6-95.0%).
+Calls moved, all calls, new: full 0.4%, 20x 0.6%, 15x 1.4%, 10x 2.9%, 5x 5.7%.
+
+What got worse (stable repeats):
+- Within-repeat correlation falls at the stable repeats, at every depth. 0 bp: full 0.22 -> 0.11,
+  20x 0.16 -> 0.09, 10x 0.10 -> 0.01. 1-24 bp: full 0.33 -> 0.31, 10x 0.19 -> 0.17. All calls: full
+  0.48 -> 0.45, 10x 0.32 -> 0.30. More people at these repeats now get the usual-range answer, so
+  fewer are ranked.
+- Unusual people (true length outside P5-P95) called outside that range on the correct side, stable
+  repeats: full 0 bp 3,211 -> 1,521 of 12,936, 1-24 bp 2,749 -> 658 of 15,455; 10x 0 bp 2,186 -> 112,
+  1-24 bp 1,566 -> 80. All calls at full depth: 19,170 -> 15,298 of 70,503.
+- Full-depth output now changes (0.4% of calls), where before the check was off at full depth.
+Accepted trade-off per the user's priority (accuracy for the majority first); the stable-repeat
+outlier limitation (stable-repeat-outliers) becomes stronger, and should be stated in the paper.
+
+---
+
 ## Feature checks (input handling)
 
 Checks that a feature does what it says. These are not accuracy tests.
