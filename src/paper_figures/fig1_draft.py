@@ -1,7 +1,7 @@
 """DRAFT main figure 1: how accurate are the three tools on standard data (the 52 test people;
 NovaSeq 6000, PCR-free, 2x150, as in training)?  All panels use the test calls all three tools made.
 
-  A  median absolute error (bp) per tool and spread group
+  A  mean absolute error (bp) per tool and spread group
      (A-C in one row, each with guessing the training people's average at the repeat as a reference row;
      its correlation and improvement are 0 by definition)
   B  mean within-repeat correlation (Pearson r), per spread group
@@ -43,7 +43,7 @@ res = {t: score(common, t, pooled=False) for t, _ in TOOLS}
 common = common.with_columns(truth_bp=pl.col("truth") * pl.col("bp_per_unit"),
                              **{f"{t}_bp": pl.col(t).round().clip(lower_bound=0) * pl.col("bp_per_unit")
                                 for t, _ in TOOLS + [("baseline", "")]})
-MED = {t: common.group_by("spread").agg(m=(pl.col(f"{t}_bp") - pl.col("truth_bp")).abs().median())
+MED = {t: common.group_by("spread").agg(m=(pl.col(f"{t}_bp") - pl.col("truth_bp")).abs().mean())
        for t, _ in TOOLS + [("baseline", "")]}
 
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8.5, "text.color": INK, "axes.edgecolor": "#bdbdbd",
@@ -57,7 +57,7 @@ def fmt(v):
 
 ROWS = TOOLS + [("baseline", "guess the average")]
 MEDV = np.array([[MED[t].filter(pl.col("spread") == s_)["m"].item() for s_ in LABELS] for t, _ in ROWS])
-PANELS = [("Median absolute error\n(bp)", MEDV, "med"),
+PANELS = [("Mean absolute error\n(bp)", MEDV, "med"),
           ("Mean within-repeat correlation\n(Pearson r)",
            np.array([[res[t].filter(pl.col("spread") == s_)["repeat_r"].item() for s_ in LABELS] for t, _ in TOOLS]
                     + [[0.0] * len(LABELS)]), "div"),
