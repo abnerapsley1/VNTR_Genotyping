@@ -90,3 +90,11 @@ See section 6 (to be filled as decisions are made).
   5x -0.99 -> 0.21; all repeats 5x 0.09 -> 0.20, 10x 0.30 -> 0.34). The accuracy curve is flat beyond a dial of
   ~0.3, where nearly every call outside the range is pulled back and the catch rate for unusual people falls to
   ~0. Proposed tie-break for step E: the least cautious dial within 0.01 of the best accuracy.
+- 2026-12-23 step D done (`src/VNTR_AbsoluteGenotyping/analyses/depth_check/step_d_shifts.py`,
+  `results/step_d_shifts.tsv`). All 26 interval-group people run at full, 20x, 15x, 10x, 5x (1.52M calls each).
+  Full depth reproduces the shipped interval shifts exactly (every group). With the shipped shifts, the 90%
+  intervals hold at full and 20x but cover too little at lower depth, most at the variable repeats
+  (5x: 79-85% for 2-99 unit spread, 81% for >=100). Re-calibrating at each depth brings every group back to
+  90-91% by widening the intervals a little (5x, >=100 group: median width 105 -> 152 units). The 0-spread group
+  sits at the floor of the shift grid (-0.5) at every depth and still covers 95-98%, so its intervals are
+  already as narrow as the rule allows. These per-depth shifts feed step E.

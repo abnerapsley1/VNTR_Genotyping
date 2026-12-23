@@ -1304,6 +1304,32 @@ Improvement over guessing the average, by spread group (bp). Shared calls first,
 
 ---
 
+## Depth-aware check, step D: 90% intervals at each depth (2026-12-23)
+
+Same calibration as the shipped intervals (26 people of the 90% prediction-interval group, one shift per
+core-spread group), repeated on runs thinned to 20x, 15x, 10x and 5x. Test people not used.
+Script: `src/VNTR_AbsoluteGenotyping/analyses/depth_check/step_d_shifts.py`; table: `results/step_d_shifts.tsv`.
+
+- Full depth reproduces the shipped shifts exactly.
+- With the shipped shifts, coverage falls as depth falls (all calls: full 94%, 20x 93%, 15x 93%, 10x 91%,
+  5x 88%); the variable groups fall most (5x: 79% at 5-19 and 20-99 units, 81% at >=100).
+- With each depth's own shifts every group is back at 90-91% (0-spread group 95-98%; it sits at the
+  narrowest shift allowed).
+
+| depth | group (units) | shipped shift | own shift | coverage, shipped | coverage, own |
+|---|---|---|---|---|---|
+| full | all groups | same | same | 90-98% | 90-98% |
+| 20x | 1 | -0.125 | -0.100 | 88% | 90% |
+| 15x | 1 | -0.125 | -0.090 | 87% | 90% |
+| 10x | 5-19 | -0.020 | 0.000 | 86% | 91% |
+| 10x | >=100 | 0.010 | 0.040 | 88% | 90% |
+| 5x | 1 | -0.125 | -0.055 | 81% | 91% |
+| 5x | 5-19 | -0.020 | 0.035 | 79% | 90% |
+| 5x | 20-99 | -0.010 | 0.080 | 79% | 90% |
+| 5x | >=100 | 0.010 | 0.120 | 81% | 90% |
+
+---
+
 ## Feature checks (input handling)
 
 Checks that a feature does what it says. These are not accuracy tests.
