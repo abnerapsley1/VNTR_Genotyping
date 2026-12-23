@@ -6,7 +6,7 @@ NovaSeq 6000, PCR-free, 2x150, as in training)?  All panels use the test calls a
      its correlation and improvement are 0 by definition)
   B  mean within-repeat correlation (Pearson r), per spread group
   C  improvement over guessing the training people's average at the repeat, per spread group
-  D  estimate vs long-read truth (bp, linear axes) for three spread groups x three tools; density
+  D  estimate vs long-read truth (bp, linear axes) for five spread groups (all but 0 bp) x three tools; density
      (hexbin, log colour).  All six groups, and log / difference-from-average versions, are in the
      supplement (fig_scatter_tools*.png).
 
@@ -33,7 +33,7 @@ from group_metrics import LABELS, PRETTY, score  # noqa: E402
 
 INK, INK2 = "#191919", "#666666"
 TOOLS = [("vntrlen", "vntrlen"), ("danbing_bc_ols", "danbing-tk"), ("gangstr", "GangSTR")]
-SCATTER_GROUPS = ["1-24", "100-299", ">=1000"]
+SCATTER_GROUPS = ["1-24", "25-99", "100-299", "300-999", ">=1000"]
 CMAP = style.DIVERGING
 NORM = TwoSlopeNorm(vmin=-0.25, vcenter=0.0, vmax=1.0)
 
@@ -48,7 +48,7 @@ MED = {t: common.group_by("spread").agg(m=(pl.col(f"{t}_bp") - pl.col("truth_bp"
 
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8.5, "text.color": INK, "axes.edgecolor": "#bdbdbd",
                      "xtick.color": INK2, "ytick.color": INK2})
-fig = plt.figure(figsize=(11.5, 13.2))
+fig = plt.figure(figsize=(13, 10.2))
 
 
 def fmt(v):
@@ -64,7 +64,7 @@ PANELS = [("Mean absolute error\n(bp)", MEDV, "med"),
           ("Improvement over guessing\nthe average",
            np.array([[res[t].filter(pl.col("spread") == s_)["improvement"].item() for s_ in LABELS] for t, _ in TOOLS]
                     + [[0.0] * len(LABELS)]), "div")]
-top = fig.add_gridspec(1, 3, left=0.11, right=0.99, top=0.945, bottom=0.865, wspace=0.05)
+top = fig.add_gridspec(1, 3, left=0.11, right=0.99, top=0.95, bottom=0.845, wspace=0.05)
 for c, (title, vals, kind) in enumerate(PANELS):
     ax = fig.add_subplot(top[0, c])
     keys = [t for t, _ in TOOLS] + ["guess"]
@@ -96,12 +96,12 @@ for c, (title, vals, kind) in enumerate(PANELS):
     ax.set_title(title, fontsize=9.5, fontweight="bold", pad=6)
     ax.text(-0.02 if c else -0.02, 1.08, "ABC"[c], transform=ax.transAxes, fontsize=13, fontweight="bold",
             ha="right", va="bottom")
-fig.text(0.55, 0.822, "spread of lengths among training people at the repeat (bp)", ha="center", fontsize=8.5)
+fig.text(0.55, 0.79, "spread of lengths among training people at the repeat (bp)", ha="center", fontsize=8.5)
 
-# C: 3 x 3 density scatter, rows = tools, columns = spread groups
-fig.text(0.03, 0.785, "D", fontsize=13, fontweight="bold")
-fig.text(0.055, 0.785, "Estimate vs true length", fontsize=10, fontweight="bold")
-gs = fig.add_gridspec(3, 3, left=0.2, right=0.86, top=0.75, bottom=0.045, wspace=0.22, hspace=0.12)
+# D: 3 x 5 density scatter, rows = tools, columns = spread groups
+fig.text(0.03, 0.745, "D", fontsize=13, fontweight="bold")
+fig.text(0.055, 0.745, "Estimate vs true length", fontsize=10, fontweight="bold")
+gs = fig.add_gridspec(3, len(SCATTER_GROUPS), left=0.085, right=0.9, top=0.69, bottom=0.055, wspace=0.3, hspace=0.12)
 for j, s in enumerate(SCATTER_GROUPS):
     g = common.filter(pl.col("spread") == s)
     x = g["truth_bp"].to_numpy().astype(float)
@@ -113,7 +113,7 @@ for j, s in enumerate(SCATTER_GROUPS):
                        norm=LogNorm(1, 1e4), mincnt=1, linewidths=0)
         if j == len(SCATTER_GROUPS) - 1:
             pos = ax.get_position()
-            cax = fig.add_axes([0.875, pos.y0 + 0.15 * pos.height, 0.01, 0.7 * pos.height])
+            cax = fig.add_axes([0.915, pos.y0 + 0.15 * pos.height, 0.01, 0.7 * pos.height])
             fig.colorbar(hb, cax=cax).ax.tick_params(labelsize=7)
             if i == 1:
                 cax.set_ylabel("calls per hexagon", fontsize=8)
