@@ -42,6 +42,7 @@ repeats that assemble well, and may flatter performance at the hardest ones.
 | BED and output in hg19 or CHM13 coordinates (`--coords`) | Checked (feature check) | 99% of catalogue repeats convert; calls identical to GRCh38 runs |
 | Sex chromosomes (chrX, chrY) | **Tested** (52 test people), fixed | Women's chrX: error 1.03, intervals 94%. Men's chrX: now the length of the one copy, error 0.78, intervals 92% (before the fix: reported double, error 15). chrY: no calls for women; men's calls are LOW_CONF (no training data; error 1.9, intervals 67%) |
 | Exome / targeted panels | Not supported | Out of scope |
+| Comparison with danbing-tk and GangSTR under all of the above | **Tested** (Other tools under the validation conditions) | On calls all tools make, vntrlen is the most accurate overall at every depth, aligner and panel size and on single-end reads. Not ahead on: HiSeq X PCR-free under 300 bp (danbing-tk); Ultima (GangSTR, shared calls); MGI and HiSeq 2500 on each tool's own calls (danbing-tk). On MGI, HiSeq 2500, Element and Ultima no tool beats guessing the average |
 
 Until a condition is tested, results outside the first row should be treated as unvalidated.
 
@@ -918,6 +919,388 @@ The tables above are the original scoring (groups by spread in repeat units, unr
 not recommended; unusual GC patterns are flagged (`gc_coverage_untested`) instead. The model
 bundle does not include `gc_curve.json`, so the option only works with a model set that has one.
 PCR-plus libraries: see Test 2 (error +20%, flagged).
+
+---
+
+## Other tools under the validation conditions (2026-12-23)
+
+**Question.** Tests 1–5 showed vntrlen getting worse with lower depth, other platforms, single-end
+reads, other aligners and smaller panels. Do danbing-tk (with its bias correction, `danbing_bc_ols`)
+and GangSTR get worse in the same way, and does vntrlen stay ahead of them?
+
+**What was run.** Each tool got the same reads vntrlen got in Tests 1–5:
+
+- **Depth.** The same read thinning as Test 1 (the same reads kept for each person and depth). This
+  covered the 52 test people at 20, 15, 10 and 5×. danbing-tk was run on a fixed random 20 of them
+  (`random.Random(1).sample`), because each run takes about 3 hours.
+- **Platform.** The same 12 downloads and thinning as Test 2 (A0–A3, C0–C3, D, E, F, G).
+- **Single-end.** The same unpaired HG00099 reads as the single-end test.
+- **Aligners.** The same commands as Test 3 (bwa-mem2, bwa-mem2 on the primary-only reference,
+  minimap2, `vntrlen --realign`). These were run on HG00099 and HG02011; `--realign` on HG00099 only.
+- **Panel size.** danbing-tk's length line was refit on each Test 5 build's training people, with
+  the same people per build.
+
+**Scoring.** All scores use `group_metrics.py`, as in Test 0: estimates are rounded, and the score
+is improvement over guessing the training people's average. Groups are by how much the repeat's
+length varies among training people (bp). There are two views:
+
+- **Shared calls:** only calls every tool that could run made. This is the fair comparison.
+- **Own calls:** everything each tool reported, with its call rate. This is what a user gets.
+
+Results are in `src/VNTR_Benchmark/figures/robustness_by_group.tsv` and drawn in panel C of
+`src/paper_figures/fig_results1_draft.png`. Code: `src/VNTR_Benchmark/robustness/`
+(`score_robustness.py`, `table_robustness.py`).
+
+**Not applicable.**
+
+- danbing-tk counts k-mers without alignment, so the aligner rows don't apply to it.
+- danbing-tk pairs reads by name, so it can't use single-end reads (single-end and Ultima D).
+- GangSTR has no training step, so the panel-size rows don't apply to it.
+- The new-repeat model is vntrlen-only.
+
+**Checks that the reruns are exact.**
+
+- danbing-tk at full depth on HG00099 reproduced the original k-mer counts byte for byte (depth
+  36.31×). Its length estimates matched `danbing_bc_ols` exactly.
+- GangSTR on reads cut to the repeats ±20 kb gave the same calls as the whole-genome run on HG00099
+  and HG02011: every allele, filter and read count matched. This holds as long as the original
+  number of chunks is kept.
+- At full depth, the scores reproduce Test 0 / `compare_by_group` (shared calls: vntrlen 0.55,
+  GangSTR −9.68).
+
+**Deviations.**
+
+1. **danbing-tk crash fix.** danbing-tk names its shared locks from `srand(time(NULL))`. Runs that
+   start in the same second share locks and crash or hang. We built a copy seeded with
+   time ^ (pid << 8) instead (`robustness/build.sh`). Its output is byte-identical to the original.
+2. **GangSTR settings for Ultima (D) and single-end.** With default settings GangSTR made no calls
+   ("Error extracting read length"). It was rerun with `--readlength` (323 for D, 150 for
+   single-end) plus `--insertmean 400 --insertsdev 100`. The default-setting outputs are kept
+   next to the new ones.
+3. **Platform G re-download.** The first download of G failed a checksum when danbing-tk read it.
+   It was downloaded again; GangSTR's copy of the repeat reads was not affected.
+4. **Fewer people in some tests.** danbing-tk depth used 20 people. The aligner rows use 1–2 people
+   and the platform rows 1 person, as in Tests 2–3.
+
+**Results in plain words.**
+
+- **Depth.** All three tools get worse as depth drops. vntrlen stays ahead in every group at every
+  depth. danbing-tk drops below guessing at about 10×. GangSTR is far below guessing at every
+  depth, and its call rate falls from 78% at full depth to 65% at 5×.
+- **Platforms.** On NovaSeq (A0/A1, C0/C1), HiSeq X PCR-plus (A3, C3) and Element (E), vntrlen
+  leads on shared calls in nearly every group. It is not ahead everywhere:
+  - HiSeq X PCR-free (A2, C2; the libraries with the different fragment size): on shared calls,
+    danbing-tk beats vntrlen for repeats under 300 bp. Overall on A2: −0.10 vs −0.17.
+  - Ultima (D): GangSTR is better than vntrlen on shared calls (−1.72 vs −2.04), mostly at 0 and
+    1–24 bp. It makes only 58% of the calls.
+  - On each tool's own calls (what a user gets):
+    - MGI (F): danbing-tk −0.62 vs vntrlen −1.01; danbing-tk is also better at ≥300 bp.
+    - HiSeq 2500 (G): danbing-tk −0.69 vs vntrlen −0.79.
+
+  On E, F, G and D every tool is worse than guessing overall. The problem is not specific to vntrlen.
+- **Single-end.** The same unpaired HG00099 reads as the single-end test.
+- **Aligners.** The same commands as Test 3 (bwa-mem2, bwa-mem2 on the primary-only reference,
+  minimap2, `vntrlen --realign`). These were run on HG00099 and HG02011; `--realign` on HG00099 only.
+- **Panel size.** danbing-tk's length line was refit on each Test 5 build's training people, with
+  the same people per build.
+
+**Scoring.** All scores use `group_metrics.py`, as in Test 0: estimates are rounded, and the score
+is improvement over guessing the training people's average. Groups are by how much the repeat's
+length varies among training people (bp). There are two views:
+
+- **Shared calls:** only calls every tool that could run made. This is the fair comparison.
+- **Own calls:** everything each tool reported, with its call rate. This is what a user gets.
+
+Results are in `src/VNTR_Benchmark/figures/robustness_by_group.tsv` and drawn in panel C of
+`src/paper_figures/fig_results1_draft.png`. Code: `src/VNTR_Benchmark/robustness/`
+(`score_robustness.py`, `table_robustness.py`).
+
+**Not applicable.**
+
+- danbing-tk counts k-mers without alignment, so the aligner rows don't apply to it.
+- danbing-tk pairs reads by name, so it can't use single-end reads (single-end and Ultima D).
+- GangSTR has no training step, so the panel-size rows don't apply to it.
+- The new-repeat model is vntrlen-only.
+
+**Checks that the reruns are exact.**
+
+- danbing-tk at full depth on HG00099 reproduced the original k-mer counts byte for byte (depth
+  36.31×). Its length estimates matched `danbing_bc_ols` exactly.
+- GangSTR on reads cut to the repeats ±20 kb gave the same calls as the whole-genome run on HG00099
+  and HG02011: every allele, filter and read count matched. This holds as long as the original
+  number of chunks is kept.
+- At full depth, the scores reproduce Test 0 / `compare_by_group` (shared calls: vntrlen 0.55,
+  GangSTR −9.68).
+
+**Deviations.**
+
+1. **danbing-tk crash fix.** danbing-tk names its shared locks from `srand(time(NULL))`. Runs that
+   start in the same second share locks and crash or hang. We built a copy seeded with
+   time ^ (pid << 8) instead (`robustness/build.sh`). Its output is byte-identical to the original.
+2. **GangSTR settings for Ultima (D) and single-end.** With default settings GangSTR made no calls
+   ("Error extracting read length"). It was rerun with `--readlength` (323 for D, 150 for
+   single-end) plus `--insertmean 400 --insertsdev 100`. The default-setting outputs are kept
+   next to the new ones.
+3. **Platform G re-download.** The first download of G failed a checksum when danbing-tk read it.
+   It was downloaded again; GangSTR's copy of the repeat reads was not affected.
+4. **Fewer people in some tests.** danbing-tk depth used 20 people. The aligner rows use 1–2 people
+   and the platform rows 1 person, as in Tests 2–3.
+
+**Results in plain words.**
+
+- **Depth.** All three tools get worse as depth drops. vntrlen stays ahead in every group at every
+  depth. danbing-tk drops below guessing at about 10×. GangSTR is far below guessing at every
+  depth, and its call rate falls from 78% at full depth to 65% at 5×.
+- **Platforms.** On the NovaSeq / HiSeq X libraries (A, C) and Element (E), vntrlen leads on shared
+  calls. On calls each tool makes itself (what a user gets), vntrlen is not ahead everywhere:
+  - MGI (F): danbing-tk −0.62 vs vntrlen −1.01. danbing-tk is also better at ≥300 bp.
+  - HiSeq 2500 (G): danbing-tk −0.69 vs vntrlen −0.79.
+  - Ultima (D): GangSTR −1.72 vs vntrlen −1.53, but GangSTR makes only 58% of the calls. For
+    repeats that never or barely vary (0 and 1–24 bp), GangSTR is less bad than vntrlen.
+
+  On E, F, G and D every tool is worse than guessing overall. The problem is not specific to vntrlen.
+- **Single-end.** GangSTR loses less on single-end reads than on its own paired runs (−1.48 vs
+  about −8). Its read-pair model seems to drive much of its usual error. vntrlen is still better on
+  shared calls (−0.79 vs −1.48).
+- **Aligners.** Whatever the aligner, GangSTR scores about the same (−7.4 to −7.6). For vntrlen,
+  bwa-mem2 matches the original; minimap2 hurts long repeats; `--realign` fixes it.
+- **Panel size.** danbing-tk loses more than vntrlen as the panel shrinks. With 20 people,
+  danbing-tk is at about 0, while vntrlen stays at 0.17–0.38.
+
+**Claim.** At every depth, with every aligner, at every panel size and on single-end reads,
+vntrlen is the most accurate of the three tools overall on calls they all make. There are two small
+exceptions within groups:
+
+- Single-end reads, at 0 and 1–24 bp: GangSTR is less bad.
+- One 20-person build, at ≥1000 bp: danbing-tk 0.20 vs vntrlen 0.18.
+
+On other platforms vntrlen's lead is smaller and not universal:
+
+- On HiSeq X PCR-free, danbing-tk is better for repeats under 300 bp.
+- On Ultima, GangSTR is better overall on shared calls.
+- On MGI and HiSeq 2500, danbing-tk is better on each tool's own calls.
+
+On those platforms no tool beats guessing the average. Cross-platform calibration is an open
+problem for the field, not only for vntrlen (see `src/vntrlen/docs/robustness_plan.md`).
+
+
+### Tables
+
+Improvement over guessing the average, by spread group (bp). Shared calls first, then each tool's own calls with its call rate.
+
+#### Depth: shared calls
+
+| condition | tool | 0 | 1–24 | 25–99 | 100–299 | 300–999 | ≥1000 | all |
+|---|---|---|---|---|---|---|---|---|
+| full | vntrlen | 0.29 | 0.30 | 0.47 | 0.58 | 0.68 | 0.71 | 0.55 |
+| full | danbing-tk | -2.86 | -0.12 | 0.26 | 0.26 | 0.34 | 0.38 | 0.18 |
+| full | GangSTR | -144 | -19 | -10 | -5.35 | -2.40 | -1.05 | -9.74 |
+| 20 | vntrlen | 0.01 | 0.17 | 0.35 | 0.47 | 0.62 | 0.64 | 0.44 |
+| 20 | danbing-tk | -3.85 | -0.27 | 0.17 | 0.18 | 0.27 | 0.35 | 0.07 |
+| 20 | GangSTR | -138 | -18 | -9.30 | -4.94 | -2.21 | -0.91 | -9.63 |
+| 15 | vntrlen | -0.17 | 0.11 | 0.28 | 0.41 | 0.56 | 0.59 | 0.37 |
+| 15 | danbing-tk | -4.49 | -0.37 | 0.10 | 0.12 | 0.22 | 0.32 | -0.01 |
+| 15 | GangSTR | -134 | -18 | -8.86 | -4.73 | -2.08 | -0.81 | -9.59 |
+| 10 | vntrlen | -0.47 | -0.01 | 0.17 | 0.30 | 0.49 | 0.51 | 0.26 |
+| 10 | danbing-tk | -5.55 | -0.57 | -0.03 | 0.03 | 0.14 | 0.27 | -0.16 |
+| 10 | GangSTR | -130 | -18 | -8.30 | -4.43 | -1.88 | -0.75 | -9.69 |
+| 5 | vntrlen | -1.08 | -0.18 | -0.04 | 0.07 | 0.32 | 0.41 | 0.05 |
+| 5 | danbing-tk | -8.84 | -1.08 | -0.37 | -0.28 | -0.05 | 0.17 | -0.57 |
+| 5 | GangSTR | -138 | -19 | -7.31 | -3.95 | -1.54 | -0.53 | -10 |
+
+#### Depth: own calls
+
+| condition | tool | 0 | 1–24 | 25–99 | 100–299 | 300–999 | ≥1000 | all | call rate |
+|---|---|---|---|---|---|---|---|---|---|
+| full | vntrlen | 0.25 | 0.28 | 0.36 | 0.40 | 0.44 | 0.63 | 0.53 | 100% |
+| full | danbing-tk | -2.96 | -0.28 | 0.12 | 0.02 | 0.07 | 0.28 | 0.16 | 86% |
+| full | GangSTR | -90 | -18 | -9.91 | -5.29 | -2.08 | -0.71 | -8.06 | 78% |
+| 20 | vntrlen | 0.03 | 0.13 | 0.24 | 0.28 | 0.35 | 0.56 | 0.44 | 100% |
+| 20 | danbing-tk | -3.98 | -0.49 | -0.01 | -0.10 | -0.01 | 0.23 | 0.07 | 86% |
+| 20 | GangSTR | -91 | -17 | -9.18 | -4.99 | -1.85 | -0.59 | -7.87 | 75% |
+| 15 | vntrlen | -0.10 | 0.07 | 0.15 | 0.21 | 0.29 | 0.52 | 0.39 | 100% |
+| 15 | danbing-tk | -4.68 | -0.62 | -0.10 | -0.21 | -0.07 | 0.20 | 0.01 | 86% |
+| 15 | GangSTR | -88 | -16 | -8.78 | -4.77 | -1.74 | -0.53 | -7.81 | 74% |
+| 10 | vntrlen | -0.36 | -0.07 | 0.03 | 0.08 | 0.20 | 0.44 | 0.30 | 100% |
+| 10 | danbing-tk | -5.90 | -0.91 | -0.26 | -0.33 | -0.19 | 0.12 | -0.10 | 86% |
+| 10 | GangSTR | -86 | -16 | -8.22 | -4.44 | -1.55 | -0.45 | -7.77 | 71% |
+| 5 | vntrlen | -0.99 | -0.37 | -0.23 | -0.17 | -0.05 | 0.26 | 0.09 | 100% |
+| 5 | danbing-tk | -9.89 | -1.69 | -0.73 | -0.81 | -0.56 | -0.13 | -0.46 | 86% |
+| 5 | GangSTR | -87 | -16 | -7.28 | -3.90 | -1.24 | -0.32 | -7.97 | 65% |
+
+
+#### Platform (IDs as in Test 2): shared calls
+
+| condition | tool | 0 | 1–24 | 25–99 | 100–299 | 300–999 | ≥1000 | all |
+|---|---|---|---|---|---|---|---|---|
+| A0 | vntrlen | -0.54 | 0.04 | 0.11 | 0.19 | 0.58 | 0.74 | 0.35 |
+| A0 | danbing-tk | -2.28 | -0.37 | 0.14 | 0.12 | 0.16 | 0.36 | 0.06 |
+| A0 | GangSTR | -116 | -27 | -14 | -7.80 | -3.22 | -0.73 | -12 |
+| A1 | vntrlen | -2.22 | -0.40 | 0.15 | 0.26 | 0.46 | 0.66 | 0.17 |
+| A1 | danbing-tk | -2.24 | -0.39 | 0.09 | 0.07 | 0.11 | 0.28 | -0.02 |
+| A1 | GangSTR | -78 | -18 | -8.97 | -5.34 | -2.62 | -0.38 | -9.11 |
+| A2 | vntrlen | -3.21 | -0.74 | 0.01 | 0.07 | 0.16 | 0.39 | -0.17 |
+| A2 | danbing-tk | -1.94 | -0.32 | 0.16 | 0.21 | -0.03 | -0.02 | -0.10 |
+| A2 | GangSTR | -21 | -7.78 | -2.59 | -2.51 | -2.33 | -0.59 | -3.94 |
+| A3 | vntrlen | 0.08 | 0.15 | 0.38 | 0.39 | 0.48 | 0.48 | 0.37 |
+| A3 | danbing-tk | -2.23 | -0.30 | 0.17 | 0.10 | 0.19 | 0.09 | -0.02 |
+| A3 | GangSTR | -63 | -15 | -6.84 | -4.24 | -2.04 | -0.74 | -7.76 |
+| C0 | vntrlen | -0.97 | 0.07 | 0.15 | 0.24 | 0.55 | 0.74 | 0.36 |
+| C0 | danbing-tk | -4.79 | -0.32 | 0.12 | 0.10 | 0.17 | 0.18 | 0.03 |
+| C0 | GangSTR | -239 | -26 | -13 | -7.46 | -3.04 | -0.71 | -11 |
+| C1 | vntrlen | -4.18 | -0.27 | 0.10 | 0.28 | 0.50 | 0.70 | 0.20 |
+| C1 | danbing-tk | -5.11 | -0.43 | 0.10 | 0.10 | 0.16 | 0.15 | -0.05 |
+| C1 | GangSTR | -175 | -18 | -8.93 | -5.54 | -2.29 | -0.87 | -9.59 |
+| C2 | vntrlen | -7.37 | -0.59 | 0.12 | 0.02 | 0.24 | 0.35 | -0.10 |
+| C2 | danbing-tk | -4.96 | -0.31 | 0.16 | 0.21 | -0.51 | -0.39 | -0.26 |
+| C2 | GangSTR | -62 | -9.11 | -2.93 | -2.52 | -2.18 | -1.04 | -4.64 |
+| C3 | vntrlen | -1.91 | 0.01 | 0.31 | 0.24 | 0.41 | 0.30 | 0.22 |
+| C3 | danbing-tk | -5.35 | -0.40 | 0.18 | 0.14 | 0.18 | -0.21 | -0.11 |
+| C3 | GangSTR | -119 | -13 | -5.14 | -3.37 | -1.92 | -1.03 | -6.78 |
+| D | vntrlen | -16 | -3.19 | -0.96 | -0.38 | -0.42 | -1.39 | -2.04 |
+| D | GangSTR | -9.91 | -2.25 | -0.90 | -1.40 | -1.95 | -0.80 | -1.72 |
+| E | vntrlen | -1.10 | 0.02 | 0.28 | 0.33 | 0.45 | 0.46 | 0.29 |
+| E | danbing-tk | -6.97 | -0.50 | 0.05 | 0.01 | -0.03 | -0.09 | -0.21 |
+| E | GangSTR | -174 | -17 | -8.05 | -4.86 | -2.11 | -1.04 | -9.12 |
+| F | vntrlen | -1.41 | -0.18 | 0.17 | 0.19 | 0.18 | 0.32 | 0.06 |
+| F | danbing-tk | -2.53 | -0.58 | 0.11 | 0.05 | -0.03 | -0.11 | -0.24 |
+| F | GangSTR | -27 | -9.14 | -3.29 | -2.55 | -1.75 | -0.16 | -4.71 |
+| G | vntrlen | -3.49 | -0.65 | -0.35 | -0.68 | -0.24 | 0.10 | -0.36 |
+| G | danbing-tk | -9.54 | -1.64 | -0.15 | -0.44 | -0.46 | -0.19 | -0.55 |
+| G | GangSTR | -291 | -35 | -14 | -7.46 | -3.43 | -1.08 | -12 |
+
+#### Platform (IDs as in Test 2): own calls
+
+| condition | tool | 0 | 1–24 | 25–99 | 100–299 | 300–999 | ≥1000 | all | call rate |
+|---|---|---|---|---|---|---|---|---|---|
+| A0 | vntrlen | -0.43 | 0.11 | 0.05 | 0.06 | 0.31 | 0.57 | 0.40 | 100% |
+| A0 | danbing-tk | -2.35 | -0.46 | -0.00 | -0.20 | -0.22 | 0.22 | 0.01 | 86% |
+| A0 | GangSTR | -109 | -26 | -14 | -7.68 | -2.98 | -0.66 | -10 | 82% |
+| A1 | vntrlen | -1.82 | -0.32 | 0.04 | 0.05 | 0.17 | 0.43 | 0.26 | 100% |
+| A1 | danbing-tk | -2.59 | -0.58 | -0.14 | -0.34 | -0.33 | 0.10 | -0.11 | 86% |
+| A1 | GangSTR | -71 | -17 | -8.96 | -5.30 | -2.35 | -0.26 | -7.57 | 72% |
+| A2 | vntrlen | -3.27 | -0.69 | -0.19 | -0.20 | 0.01 | 0.23 | 0.05 | 100% |
+| A2 | danbing-tk | -2.60 | -0.53 | -0.14 | -0.27 | -0.35 | -0.30 | -0.33 | 86% |
+| A2 | GangSTR | -19 | -7.26 | -2.95 | -2.55 | -1.90 | -0.26 | -3.24 | 55% |
+| A3 | vntrlen | 0.04 | 0.17 | 0.15 | 0.01 | -0.07 | 0.22 | 0.13 | 100% |
+| A3 | danbing-tk | -2.56 | -0.47 | -0.32 | -0.37 | -0.30 | -0.20 | -0.28 | 86% |
+| A3 | GangSTR | -58 | -14 | -6.89 | -4.12 | -1.81 | -0.46 | -6.35 | 70% |
+| C0 | vntrlen | -0.67 | 0.07 | 0.06 | 0.10 | 0.27 | 0.45 | 0.33 | 100% |
+| C0 | danbing-tk | -5.02 | -0.56 | -0.10 | -0.20 | -0.23 | 0.16 | -0.03 | 86% |
+| C0 | GangSTR | -186 | -26 | -12 | -7.43 | -2.70 | -0.64 | -9.92 | 81% |
+| C1 | vntrlen | -2.98 | -0.31 | 0.00 | 0.05 | 0.14 | 0.36 | 0.22 | 100% |
+| C1 | danbing-tk | -6.02 | -0.82 | -0.12 | -0.35 | -0.38 | 0.09 | -0.13 | 86% |
+| C1 | GangSTR | -134 | -18 | -9.13 | -5.46 | -2.15 | -0.70 | -8.22 | 73% |
+| C2 | vntrlen | -5.30 | -0.68 | -0.13 | -0.15 | 0.07 | 0.33 | 0.14 | 100% |
+| C2 | danbing-tk | -5.33 | -0.66 | -0.13 | -0.34 | -0.36 | -0.24 | -0.31 | 86% |
+| C2 | GangSTR | -43 | -8.88 | -3.41 | -2.71 | -1.85 | -0.80 | -3.95 | 57% |
+| C3 | vntrlen | -1.21 | -0.08 | 0.01 | -0.16 | -0.21 | 0.21 | 0.05 | 100% |
+| C3 | danbing-tk | -5.28 | -0.77 | -0.12 | -0.60 | -0.59 | -0.44 | -0.50 | 86% |
+| C3 | GangSTR | -86 | -12 | -5.41 | -3.69 | -1.72 | -0.78 | -5.80 | 64% |
+| D | vntrlen | -19 | -4.53 | -2.19 | -1.34 | -1.24 | -1.15 | -1.53 | 100% |
+| D | GangSTR | -9.91 | -2.25 | -0.90 | -1.40 | -1.95 | -0.80 | -1.72 | 58% |
+| E | vntrlen | -1.19 | -0.19 | -0.15 | -0.20 | -0.38 | -0.41 | -0.36 | 100% |
+| E | danbing-tk | -8.05 | -1.06 | -0.36 | -0.55 | -0.55 | -0.50 | -0.56 | 86% |
+| E | GangSTR | -127 | -17 | -8.58 | -4.81 | -1.89 | -0.78 | -7.86 | 70% |
+| F | vntrlen | -1.84 | -0.43 | -0.40 | -0.63 | -0.93 | -1.19 | -1.01 | 100% |
+| F | danbing-tk | -3.75 | -1.34 | -0.34 | -0.74 | -0.57 | -0.55 | -0.62 | 86% |
+| F | GangSTR | -25 | -8.97 | -3.55 | -2.60 | -1.50 | -0.05 | -4.03 | 57% |
+| G | vntrlen | -2.85 | -0.73 | -0.50 | -0.93 | -0.90 | -0.74 | -0.79 | 100% |
+| G | danbing-tk | -10 | -1.86 | -0.34 | -0.83 | -0.70 | -0.57 | -0.69 | 87% |
+| G | GangSTR | -209 | -34 | -14 | -7.36 | -3.16 | -0.81 | -10 | 88% |
+
+
+#### Single-end: shared calls
+
+| condition | tool | 0 | 1–24 | 25–99 | 100–299 | 300–999 | ≥1000 | all |
+|---|---|---|---|---|---|---|---|---|
+| single-end | vntrlen | -27 | -2.01 | -0.35 | -0.07 | 0.17 | 0.14 | -0.79 |
+| single-end | GangSTR | -23 | -1.89 | -0.57 | -2.21 | -2.27 | -0.51 | -1.48 |
+
+#### Single-end: own calls
+
+| condition | tool | 0 | 1–24 | 25–99 | 100–299 | 300–999 | ≥1000 | all | call rate |
+|---|---|---|---|---|---|---|---|---|---|
+| single-end | vntrlen | -37 | -4.82 | -1.70 | -0.56 | -0.08 | 0.44 | -0.23 | 100% |
+| single-end | GangSTR | -23 | -1.89 | -0.57 | -2.21 | -2.27 | -0.51 | -1.48 | 44% |
+
+
+#### Aligners (HG00099 and HG02011; `--realign` HG00099 only): shared calls
+
+| condition | tool | 0 | 1–24 | 25–99 | 100–299 | 300–999 | ≥1000 | all |
+|---|---|---|---|---|---|---|---|---|
+| bwa-mem (original) | vntrlen | 0.39 | 0.32 | 0.44 | 0.56 | 0.59 | 0.61 | 0.52 |
+| bwa-mem (original) | GangSTR | -102 | -17 | -9.64 | -5.03 | -2.02 | -0.55 | -7.53 |
+| bwa-mem2 | vntrlen | 0.37 | 0.31 | 0.44 | 0.56 | 0.59 | 0.58 | 0.51 |
+| bwa-mem2 | GangSTR | -102 | -17 | -9.65 | -5.06 | -2.01 | -0.54 | -7.50 |
+| bwa-mem2-primary | vntrlen | 0.37 | 0.32 | 0.44 | 0.54 | 0.58 | 0.58 | 0.51 |
+| bwa-mem2-primary | GangSTR | -103 | -17 | -9.82 | -5.10 | -2.02 | -0.54 | -7.56 |
+| minimap2 | vntrlen | 0.27 | 0.24 | 0.33 | 0.32 | 0.40 | 0.19 | 0.29 |
+| minimap2 | GangSTR | -102 | -17 | -9.21 | -4.94 | -1.84 | -0.53 | -7.44 |
+| vntrlen --realign | vntrlen | 0.39 | 0.31 | 0.35 | 0.41 | 0.46 | 0.65 | 0.56 |
+
+#### Aligners (HG00099 and HG02011; `--realign` HG00099 only): own calls
+
+| condition | tool | 0 | 1–24 | 25–99 | 100–299 | 300–999 | ≥1000 | all | call rate |
+|---|---|---|---|---|---|---|---|---|---|
+| bwa-mem (original) | vntrlen | 0.34 | 0.29 | 0.36 | 0.40 | 0.45 | 0.65 | 0.55 | 100% |
+| bwa-mem (original) | GangSTR | -102 | -17 | -9.64 | -5.03 | -2.02 | -0.55 | -7.53 | 78% |
+| bwa-mem2 | vntrlen | 0.32 | 0.28 | 0.36 | 0.39 | 0.45 | 0.64 | 0.54 | 100% |
+| bwa-mem2 | GangSTR | -102 | -17 | -9.65 | -5.06 | -2.01 | -0.54 | -7.50 | 78% |
+| bwa-mem2-primary | vntrlen | 0.31 | 0.28 | 0.35 | 0.37 | 0.40 | 0.62 | 0.52 | 100% |
+| bwa-mem2-primary | GangSTR | -103 | -17 | -9.82 | -5.10 | -2.02 | -0.54 | -7.56 | 78% |
+| minimap2 | vntrlen | 0.19 | 0.16 | 0.08 | -0.07 | -0.16 | -0.33 | -0.22 | 100% |
+| minimap2 | GangSTR | -102 | -17 | -9.21 | -4.94 | -1.84 | -0.53 | -7.44 | 78% |
+| vntrlen --realign | vntrlen | 0.39 | 0.31 | 0.35 | 0.41 | 0.46 | 0.65 | 0.56 | 100% |
+
+
+#### Panel size (Test 5 builds): shared calls
+
+| condition | tool | 0 | 1–24 | 25–99 | 100–299 | 300–999 | ≥1000 | all |
+|---|---|---|---|---|---|---|---|---|
+| shipped catalogue | vntrlen | 0.09 | 0.29 | 0.39 | 0.41 | 0.45 | 0.66 | 0.54 |
+| shipped catalogue | danbing-tk | -3.87 | -0.30 | 0.11 | 0.11 | 0.06 | 0.35 | 0.18 |
+| new-repeat model | vntrlen | -24 | -3.96 | -1.41 | -0.71 | -0.60 | -0.00 | -0.65 |
+| 212 people (d1) | vntrlen | 0.11 | 0.38 | 0.41 | 0.41 | 0.45 | 0.67 | 0.55 |
+| 212 people (d1) | danbing-tk | -3.87 | -0.30 | 0.11 | 0.11 | 0.06 | 0.35 | 0.18 |
+| 100 people (d1) | vntrlen | 0.07 | 0.36 | 0.38 | 0.38 | 0.41 | 0.64 | 0.52 |
+| 100 people (d1) | danbing-tk | -6.55 | -0.27 | 0.06 | 0.11 | -0.17 | 0.34 | 0.11 |
+| 50 people (d1) | vntrlen | -0.17 | 0.20 | 0.34 | 0.31 | 0.36 | 0.61 | 0.47 |
+| 50 people (d1) | danbing-tk | -8.74 | -0.78 | 0.06 | 0.09 | 0.07 | 0.17 | 0.04 |
+| 50 people (d2) | vntrlen | -0.10 | 0.28 | 0.36 | 0.32 | 0.37 | 0.62 | 0.49 |
+| 50 people (d2) | danbing-tk | -8.52 | -0.50 | 0.07 | 0.04 | 0.07 | 0.33 | 0.13 |
+| 50 people (d3) | vntrlen | -0.18 | 0.28 | 0.35 | 0.33 | 0.36 | 0.60 | 0.47 |
+| 50 people (d3) | danbing-tk | -11 | -0.52 | -0.00 | 0.02 | 0.05 | 0.21 | 0.05 |
+| 20 people (d1) | vntrlen | -0.15 | 0.08 | 0.17 | 0.19 | 0.18 | 0.18 | 0.17 |
+| 20 people (d1) | danbing-tk | -10 | -0.94 | -0.14 | -0.16 | -0.02 | 0.20 | -0.03 |
+| 20 people (d2) | vntrlen | -0.27 | 0.17 | 0.23 | 0.18 | 0.23 | 0.46 | 0.34 |
+| 20 people (d2) | danbing-tk | -11 | -0.80 | -0.03 | -0.06 | -0.04 | 0.30 | 0.05 |
+| 20 people (d3) | vntrlen | -0.26 | 0.08 | 0.20 | 0.20 | 0.20 | 0.58 | 0.38 |
+| 20 people (d3) | danbing-tk | -12 | -0.89 | -0.00 | -0.07 | -0.02 | 0.35 | 0.05 |
+
+#### Panel size (Test 5 builds): own calls
+
+| condition | tool | 0 | 1–24 | 25–99 | 100–299 | 300–999 | ≥1000 | all | call rate |
+|---|---|---|---|---|---|---|---|---|---|
+| shipped catalogue | vntrlen | -0.00 | 0.31 | 0.36 | 0.39 | 0.43 | 0.61 | 0.51 | 100% |
+| shipped catalogue | danbing-tk | -3.87 | -0.30 | 0.11 | 0.11 | 0.06 | 0.35 | 0.18 | 86% |
+| new-repeat model | vntrlen | -24 | -3.96 | -1.41 | -0.71 | -0.60 | -0.00 | -0.65 | 100% |
+| 212 people (d1) | vntrlen | 0.37 | 0.36 | 0.38 | 0.39 | 0.44 | 0.62 | 0.53 | 100% |
+| 212 people (d1) | danbing-tk | -3.87 | -0.30 | 0.11 | 0.11 | 0.06 | 0.35 | 0.18 | 86% |
+| 100 people (d1) | vntrlen | 0.35 | 0.36 | 0.35 | 0.37 | 0.41 | 0.61 | 0.51 | 100% |
+| 100 people (d1) | danbing-tk | -6.55 | -0.27 | 0.06 | 0.11 | -0.17 | 0.34 | 0.11 | 86% |
+| 50 people (d1) | vntrlen | 0.13 | 0.19 | 0.31 | 0.28 | 0.36 | 0.58 | 0.46 | 100% |
+| 50 people (d1) | danbing-tk | -8.74 | -0.78 | 0.06 | 0.09 | 0.07 | 0.17 | 0.04 | 86% |
+| 50 people (d2) | vntrlen | 0.24 | 0.29 | 0.32 | 0.32 | 0.34 | 0.58 | 0.47 | 100% |
+| 50 people (d2) | danbing-tk | -8.52 | -0.50 | 0.07 | 0.04 | 0.07 | 0.33 | 0.13 | 86% |
+| 50 people (d3) | vntrlen | 0.19 | 0.28 | 0.31 | 0.30 | 0.37 | 0.57 | 0.46 | 100% |
+| 50 people (d3) | danbing-tk | -11 | -0.52 | -0.00 | 0.02 | 0.05 | 0.21 | 0.05 | 86% |
+| 20 people (d1) | vntrlen | -0.49 | 0.05 | 0.14 | 0.19 | 0.20 | 0.24 | 0.21 | 100% |
+| 20 people (d1) | danbing-tk | -10 | -0.94 | -0.14 | -0.16 | -0.02 | 0.20 | -0.03 | 87% |
+| 20 people (d2) | vntrlen | -0.45 | 0.16 | 0.20 | 0.19 | 0.24 | 0.47 | 0.35 | 100% |
+| 20 people (d2) | danbing-tk | -11 | -0.80 | -0.03 | -0.06 | -0.04 | 0.30 | 0.05 | 87% |
+| 20 people (d3) | vntrlen | -0.39 | 0.07 | 0.19 | 0.20 | 0.21 | 0.53 | 0.37 | 100% |
+| 20 people (d3) | danbing-tk | -12 | -0.89 | -0.00 | -0.07 | -0.02 | 0.35 | 0.05 | 87% |
 
 ---
 
