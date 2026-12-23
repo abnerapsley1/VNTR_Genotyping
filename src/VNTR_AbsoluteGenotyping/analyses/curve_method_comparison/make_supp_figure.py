@@ -37,7 +37,7 @@ NAMES = {
 INK, INK2 = "#191919", "#666666"
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "paper_figures"))
 import style  # noqa: E402
-CMAP = style.DIVERGING
+CMAP = style.tool_div("vntrlen")   # every row is a vntrlen variant: its colour above 0, muted red below
 
 
 def _text_on(v):

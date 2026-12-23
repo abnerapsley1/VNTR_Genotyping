@@ -106,14 +106,15 @@ def heat(gs_slot, rows, section, tools, label, title, note):
         rates = [rate(section, c, t) for _, c in rows]
         ax.imshow(np.full((len(rows), len(BANDS) + 1), 0.0), cmap=LinearSegmentedColormap.from_list("na", ["#e4e4e4"] * 2),
                   aspect="auto", extent=(-0.5, len(BANDS) + 0.5, len(rows) - 0.5, -0.5))
-        ax.imshow(np.ma.masked_invalid(np.clip(vals, -1, 0.8)), cmap=CMAP, norm=NORM, aspect="auto",
+        tcm = style.tool_div(t)     # the tool's own colour above 0, muted red below 0
+        ax.imshow(np.ma.masked_invalid(np.clip(vals, -1, 0.8)), cmap=tcm, norm=NORM, aspect="auto",
                   extent=(-0.5, len(BANDS) - 0.5, len(rows) - 0.5, -0.5))
         for a in range(len(rows)):
             for b in range(len(BANDS)):
                 v = vals[a, b]
                 ax.text(b, a, ("running" if pend[a] else "n/a") if np.isnan(v) else fmt(v), ha="center", va="center",
                         fontsize=6.4 if np.isnan(v) else 7, color="#9a9a9a" if np.isnan(v) else
-                        style.text_on(CMAP, NORM, np.clip(v, -1, 0.8)), fontweight="bold" if k == 0 else None)
+                        style.text_on(tcm, NORM, np.clip(v, -1, 0.8)), fontweight="bold" if k == 0 else None)
             ax.text(len(BANDS), a, "" if rates[a] is None else f"{rates[a]:.0%}", ha="center", va="center",
                     fontsize=7, color=INK2)
         ax.set_xlim(-0.5, len(BANDS) + 0.5)

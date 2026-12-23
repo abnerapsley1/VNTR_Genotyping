@@ -3,9 +3,10 @@
   Tools (from the muted Tableau set; this trio passes colour-blind checks for every pair):
       vntrlen steel blue #4E79A7, danbing-tk amber #F28E2B, GangSTR teal #76B7B2
       (sage green #59A14F was not used: it is indistinguishable from amber for red-green colour blindness)
-  Two-sided scores (improvement, correlation; 0 = no better than guessing):
-      coral red #E15759 (worse) - white (0) - steel blue #4E79A7 (better), darkened at the ends
-  One-sided amounts (error, density): white -> muted violet #B07AA1 -> deep violet
+  Each tool has its own gradient, white at 0 deepening to its colour (tool_seq); every value below 0
+  uses one muted red (tool_div: muted red - white at 0 - the tool's colour).  Used for score heatmaps
+  (rows = tools), the error heatmap and each tool's scatter density.  Guessing the average: grey.
+  DIVERGING / SEQUENTIAL (coral-steel, violet) remain for figures whose rows are not tools.
 
     import sys; sys.path.insert(0, "<repo>/src/paper_figures"); import style
     style.TOOL["vntrlen"], style.DIVERGING, style.SEQUENTIAL, style.text_on(cmap, norm, v)
@@ -23,6 +24,26 @@ INK, INK2 = "#191919", "#666666"
 DIVERGING = LinearSegmentedColormap.from_list(
     "coral_steel", ["#7a1f20", CORAL, "#f3c4c4", "#f7f7f7", "#c3d3e6", STEEL, "#1f3a5c"])
 SEQUENTIAL = LinearSegmentedColormap.from_list("violet", ["#ffffff", "#eadcea", VIOLET, "#6e4566", "#2f1c2c"])
+
+
+NEG = "#C2554F"   # muted red for values below 0
+
+
+def _deep(hex_, f):
+    from matplotlib.colors import to_rgb
+    return tuple(c * f for c in to_rgb(hex_))
+
+
+def tool_seq(tool: str):
+    """white (0) -> the tool's colour -> a deeper shade of it.  tool 'guess' gives greys."""
+    c = GUESS if tool == "guess" else TOOL[tool]
+    return LinearSegmentedColormap.from_list(f"seq_{tool}", ["#ffffff", c, _deep(c, 0.45)])
+
+
+def tool_div(tool: str):
+    """muted red (below 0) - white (0) - the tool's colour (above 0); use with TwoSlopeNorm(vcenter=0)."""
+    c = GUESS if tool == "guess" else TOOL[tool]
+    return LinearSegmentedColormap.from_list(f"div_{tool}", [_deep(NEG, 0.55), NEG, "#ffffff", c, _deep(c, 0.45)])
 
 
 def text_on(cmap, norm, v) -> str:

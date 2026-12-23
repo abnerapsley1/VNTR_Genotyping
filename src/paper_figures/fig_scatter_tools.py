@@ -70,9 +70,15 @@ def grid(kind: str):
         for i, (t, lab) in enumerate(TOOLS):
             ax = axes[i, j]
             y = np.clip(ys[t], *lim)
-            hb = ax.hexbin(x, y, gridsize=45, extent=(*lim, *lim), cmap=CMAP, norm=LogNorm(1, 1e5), mincnt=1,
+            hb = ax.hexbin(x, y, gridsize=45, extent=(*lim, *lim), cmap=style.tool_seq("danbing" if t == "danbing_bc_ols" else t), norm=LogNorm(1, 1e5), mincnt=1,
                            linewidths=0)
             ax.plot(lim, lim, color="#191919", lw=0.7, ls="--")
+            if j == len(LABELS) - 1:
+                pos = ax.get_position()
+                cb = fig.colorbar(hb, cax=fig.add_axes([0.945, pos.y0 + 0.1 * pos.height, 0.008, 0.8 * pos.height]))
+                cb.ax.tick_params(labelsize=6.5)
+                if i == 1:
+                    cb.set_label("calls per hexagon", fontsize=8)
             if kind == "deviation":
                 ax.axhline(0, color="#9e9e9e", lw=0.5)
                 ax.axvline(0, color="#9e9e9e", lw=0.5)
@@ -93,8 +99,6 @@ def grid(kind: str):
                               fontsize=8.5, fontweight="bold" if i == 0 else None)
             if i == 2:
                 ax.set_xlabel("truth − average (bp)" if kind == "deviation" else "true length (bp)", fontsize=8)
-    cax = fig.add_axes([0.945, 0.25, 0.01, 0.5])
-    fig.colorbar(hb, cax=cax, label="calls per hexagon")
     title = {"raw": "Estimate vs true combined length (log scale)",
              "linear": "Estimate vs true combined length",
              "deviation": "Each person's difference from the training people's average at the repeat: estimate vs truth"}[kind]

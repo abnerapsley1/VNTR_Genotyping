@@ -67,20 +67,19 @@ PANELS = [("Median absolute error\n(bp)", MEDV, "med"),
 top = fig.add_gridspec(1, 3, left=0.11, right=0.99, top=0.945, bottom=0.865, wspace=0.05)
 for c, (title, vals, kind) in enumerate(PANELS):
     ax = fig.add_subplot(top[0, c])
-    if kind == "med":
-        mnorm = SymLogNorm(linthresh=1, vmin=0, vmax=max(vals.max(), 10))
-        ax.imshow(vals, cmap=style.SEQUENTIAL, norm=mnorm, aspect="auto")
-    else:
-        ax.imshow(np.clip(vals, -0.25, 1), cmap=CMAP, norm=NORM, aspect="auto")
-    for a in range(vals.shape[0]):
+    keys = [t for t, _ in TOOLS] + ["guess"]
+    mnorm = SymLogNorm(linthresh=1, vmin=0, vmax=max(MEDV.max(), 10))
+    rgba = np.zeros(vals.shape + (4,))
+    for a, key in enumerate(keys):
+        # each tool its own colour, white at 0; below 0 one muted red
+        cm, nm = (style.tool_seq(key), mnorm) if kind == "med" else (style.tool_div(key), NORM)
         for b in range(vals.shape[1]):
-            v = vals[a, b]
-            if kind == "med":
-                txt, tc = f"{v:,.0f}", style.text_on(style.SEQUENTIAL, mnorm, v)
-            else:
-                txt, tc = fmt(v), style.text_on(CMAP, NORM, np.clip(v, -0.25, 1))
-            ax.text(b, a, txt, ha="center", va="center", fontsize=7.2, color=tc,
+            v = vals[a, b] if kind == "med" else np.clip(vals[a, b], -0.25, 1)
+            rgba[a, b] = cm(nm(v))
+            txt = f"{vals[a, b]:,.0f}" if kind == "med" else fmt(vals[a, b])
+            ax.text(b, a, txt, ha="center", va="center", fontsize=7.2, color=style.text_on(cm, nm, v),
                     fontweight="bold" if a == 0 else None)
+    ax.imshow(rgba, aspect="auto")
     ax.set_yticks(range(len(ROWS)), [lab for _, lab in ROWS] if c == 0 else [], color=INK)
     if c == 0:
         ax.get_yticklabels()[0].set_fontweight("bold")
@@ -110,8 +109,14 @@ for j, s in enumerate(SCATTER_GROUPS):
     for i, (t, lab) in enumerate(TOOLS):
         ax = fig.add_subplot(gs[i, j])
         y = np.clip(g[f"{t}_bp"].to_numpy().astype(float), *lim)
-        hb = ax.hexbin(x, y, gridsize=40, extent=(*lim, *lim), cmap=style.SEQUENTIAL, norm=LogNorm(1, 1e4), mincnt=1,
-                       linewidths=0)
+        hb = ax.hexbin(x, y, gridsize=40, extent=(*lim, *lim), cmap=style.tool_seq(t if t != "danbing_bc_ols" else "danbing"),
+                       norm=LogNorm(1, 1e4), mincnt=1, linewidths=0)
+        if j == len(SCATTER_GROUPS) - 1:
+            pos = ax.get_position()
+            cax = fig.add_axes([0.875, pos.y0 + 0.15 * pos.height, 0.01, 0.7 * pos.height])
+            fig.colorbar(hb, cax=cax).ax.tick_params(labelsize=7)
+            if i == 1:
+                cax.set_ylabel("calls per hexagon", fontsize=8)
         ax.plot(lim, lim, color="#191919", lw=0.7, ls="--")
         ax.set_xlim(lim)
         ax.set_ylim(lim)
@@ -129,8 +134,6 @@ for j, s in enumerate(SCATTER_GROUPS):
             ax.set_ylabel(f"{lab}\nestimate (bp)", fontsize=9, fontweight="bold" if i == 0 else None, color=INK)
         r = res[t].filter(pl.col("spread") == s)["improvement"].item()
         ax.text(0.04, 0.95, f"improvement {fmt(r)}", transform=ax.transAxes, fontsize=7, va="top", color=INK2)
-cax = fig.add_axes([0.885, 0.27, 0.012, 0.25])
-fig.colorbar(hb, cax=cax, label="calls per hexagon")
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig1_draft.{ext}", dpi=250, facecolor="white")
 print("wrote", HERE / "fig1_draft.png")
