@@ -11,7 +11,7 @@ NovaSeq 6000, PCR-free, 2x150, as in training)?  All panels use the test calls a
      supplement (fig_scatter_tools*.png).
   E  spread of the within-repeat correlations (smoothed histogram, mirrored at -1 and 1) per tool, for
      the same five groups, over repeats where the tool varied its answer; the share where it gave every
-     person the same answer is printed in each panel.
+     person the same answer is not shown.
 
 Paper metrics: src/VNTR_Benchmark/group_metrics.py (estimates rounded to whole units, floored at 0).
 
@@ -66,7 +66,7 @@ def fmt(v):
     return f"{v:.2f}" if abs(v) < 10 else f"{v:.0f}"
 
 
-ROWS = TOOLS + [("baseline", "guess the average")]
+ROWS = TOOLS + [("baseline", "guess the\naverage")]
 MEDV = np.array([[MED[t].filter(pl.col("spread") == s_)["m"].item() for s_ in LABELS] for t, _ in ROWS])
 PANELS = [("Mean Absolute Error\n(bp)", MEDV, "med"),
           ("Mean Within-Repeat\nPearson Correlation",
@@ -75,7 +75,7 @@ PANELS = [("Mean Absolute Error\n(bp)", MEDV, "med"),
           ("Improvement over Guessing\nthe Average",
            np.array([[res[t].filter(pl.col("spread") == s_)["improvement"].item() for s_ in LABELS] for t, _ in TOOLS]
                     + [[0.0] * len(LABELS)]), "div")]
-top = fig.add_gridspec(1, 3, left=0.11, right=0.99, top=yf(0.51), bottom=yf(1.58), wspace=0.05)
+top = fig.add_gridspec(1, 3, left=0.085, right=0.99, top=yf(0.51), bottom=yf(1.58), wspace=0.05)
 for c, (title, vals, kind) in enumerate(PANELS):
     ax = fig.add_subplot(top[0, c])
     keys = [t for t, _ in TOOLS] + ["guess"]
@@ -166,14 +166,10 @@ for j, s in enumerate(SCATTER_GROUPS):
         col = style.TOOL[t if t != "danbing_bc_ols" else "danbing"]
         ax.fill_between(xs, yv, color=col, alpha=0.18, lw=0)
         ax.plot(xs, yv, color=col, lw=1.6, label=lab)
-        ax.text(0.03, 0.95 - 0.13 * i, f"{100 * g['flat'].mean():.0f}%", transform=ax.transAxes, va="top",
-                fontsize=7, color=col, fontweight="bold")
     if j == 0:
-        ax.text(0.03, 1.13, "same answer for everyone:", transform=ax.transAxes, va="top", fontsize=7, color=INK2)
         ax.set_ylabel("density of repeats", fontsize=8.5)
     if j == len(SCATTER_GROUPS) - 1:
         ax.legend(frameon=False, fontsize=7.5, loc="center left", bbox_to_anchor=(1.04, 0.5))
-    ax.axvline(0, color="#bdbdbd", lw=0.6)
     ax.set_xlim(-1, 1)
     ax.set_ylim(bottom=0)
     ax.set_xticks([-1, -0.5, 0, 0.5, 1])
