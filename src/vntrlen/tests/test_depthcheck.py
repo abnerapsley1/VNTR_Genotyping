@@ -76,7 +76,7 @@ def test_shipped_settings_present_two_dials():
     assert st is not None and st.get("version") == 2 and st["stable_max_bp"] == 25.0
     assert all("dial_stable" in s for s in st["settings"])
     full = max(st["settings"], key=lambda s: s["depth"])
-    assert full["dial"] is None                               # only stable repeats held at full depth
+    assert full["dial"] is None and full["dial_stable"] is None  # nothing held at full depth
     assert full["shift_by_group"]["0"] == -0.5                # the shipped shifts
 
 

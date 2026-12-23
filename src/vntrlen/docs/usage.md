@@ -137,8 +137,8 @@ percentile), moves the estimate to the nearest end of that range (flag `held_at_
 Calls with clear evidence of an unusual length are left alone. The settings were tuned per depth
 (5x, 10x, 15x, 20x, full) on 26 people not used for training or testing; vntrlen uses the tuned
 depth nearest the sample's (on a log scale). Stable repeats (training spread under 25 bp) have
-their own, stronger setting, because their intervals are already as narrow as possible; it also
-applies at full depth. Other repeats are not held at full depth or 20x. On the 52 test people it raised accuracy at 5x-15x and brought the 90% intervals
+their own, stronger setting, because their intervals are already as narrow as possible (5x-20x).
+Nothing is held at full depth, so full-depth output is unchanged; other repeats are not held at 20x either. On the 52 test people it raised accuracy at 5x-15x and brought the 90% intervals
 back to ~94% coverage, at the cost of catching fewer people with truly unusual lengths at low
 depth (VALIDATION.md, depth-aware check). `--no-depth-check` turns it off.
 

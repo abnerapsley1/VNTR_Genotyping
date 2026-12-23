@@ -20,7 +20,8 @@ within 0.01 of the best:
                stable_max_bp (25 bp): the most accurate stable-repeat calls (step E2).  Their
                intervals are already as narrow as the method allows, so they need a stronger dial.
   dial         every other repeat: the most accurate calls overall (step E).
-At full depth only stable repeats can be held (dial null); the shifts there are the shipped ones.
+At full depth nothing is held (dial and dial_stable null; decision 2026-12-23: full-depth output
+unchanged, check only below ~25x); the shifts there are the shipped ones.
 A version-1 settings file (no dial_stable) uses `dial` for every repeat.
 
 Settings: depth_check.json in the model set directory, else vntrlen/data/depth_check_<set>.json

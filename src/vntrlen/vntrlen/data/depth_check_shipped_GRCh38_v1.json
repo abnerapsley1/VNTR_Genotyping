@@ -1,7 +1,7 @@
 {
  "model_set": "shipped_GRCh38_v1",
  "made_by": "src/VNTR_AbsoluteGenotyping/analyses/depth_check/step_e_dial.py (dial, shifts); step_e2_stable.py (dial_stable)",
- "source": "26 people of the 90% prediction-interval group thinned to each depth (steps D-E, E2; VALIDATION.md). dial: all repeats except stable ones, most accurate calls overall; dial_stable: stable repeats (training spread core90_units x bp_per_unit < stable_max_bp), most accurate stable-repeat calls; both least cautious within 0.01; null = no estimates held",
+ "source": "26 people of the 90% prediction-interval group thinned to each depth (steps D-E, E2; VALIDATION.md). dial: all repeats except stable ones, most accurate calls overall; dial_stable: stable repeats (training spread core90_units x bp_per_unit < stable_max_bp), most accurate stable-repeat calls; both least cautious within 0.01; null = no estimates held; full depth: dial_stable set to null by decision 2026-12-23 (user chose option 2: leave full-depth output unchanged; tuned value was 0.5)",
  "settings": [
   {
    "depth": 5.0,
@@ -76,7 +76,7 @@
     "20-99": -0.01,
     ">=100": 0.01
    },
-   "dial_stable": 0.5
+   "dial_stable": null
   }
  ],
  "version": 2,

@@ -119,3 +119,8 @@ See section 6 (to be filled as decisions are made).
   correlation at 0 bp roughly halves (full 0.22 -> 0.11); unusual people caught at stable repeats fall
   sharply (full depth 1-24 bp 2,749 -> 658). Note: commit 2462bd8 had dropped the step D and E-G sections
   from VALIDATION.md; restored from 5351788.
+- 2026-12-23 (user, option 2): **no holding at full depth.** The stable-repeat dial at full depth is set to
+  null (was 0.5), so vntrlen's full-depth output is exactly as before the depth check; the check acts only on
+  samples nearest the 5x-20x settings (measured depth below ~25x). Reason: at full depth the gain was small
+  (0 bp 0.24 -> 0.28) while 0 bp correlation halved and most unusual-people catches were lost; paper figure 1
+  (full depth, check off) stays valid. Settings file, docs and test updated; 88 passed, 1 skipped.

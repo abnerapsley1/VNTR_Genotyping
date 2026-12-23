@@ -1452,6 +1452,11 @@ outlier limitation (stable-repeat-outliers) becomes stronger, and should be stat
 
 ---
 
+**Update 2026-12-23 (user decision): no holding at full depth.** The full-depth stable-repeat dial is now
+null instead of 0.5, so full-depth output is identical to vntrlen without the check (the "off" column above
+is the shipped full-depth result). The check acts only when the sample's depth is nearest the 5x-20x settings
+(below ~25x); the 5x-20x results above are unchanged. Tests: 88 passed, 1 skipped.
+
 ## Feature checks (input handling)
 
 Checks that a feature does what it says. These are not accuracy tests.
