@@ -34,6 +34,7 @@ def pi_people() -> list[str]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--workers", type=int, default=12)
+    ap.add_argument("--reverse", action="store_true", help="take people in reverse order (a second runner)")
     a = ap.parse_args()
     os.environ[genotype.KEEP_RAW_ENV] = "1"
     if not store.all_sets(checks.reference_fingerprint(rd.REF)):
@@ -43,7 +44,7 @@ def main() -> None:
     log = out / "run_log.tsv"
     if not log.exists():
         log.write_text("depth\tsample_id\tmeasured_depth\tfraction\tseconds\tstatus\n")
-    todo = pi_people()
+    todo = pi_people()[::-1] if a.reverse else pi_people()
     while todo:
         ready = [p for p in todo if (CRAM / f"{p}.cram.crai").exists()]
         if not ready:
@@ -51,6 +52,10 @@ def main() -> None:
             continue
         sid = ready[0]
         todo.remove(sid)
+        try:   # one runner per person: several runners can share the queue
+            os.close(os.open(out / f".lock_{sid}", os.O_CREAT | os.O_EXCL))
+        except FileExistsError:
+            continue
         md = rd.measured_depth(sid)
         for d in DEPTHS:
             (out / d).mkdir(exist_ok=True)
@@ -65,6 +70,10 @@ def main() -> None:
             t0, status = time.time(), "ok"
             try:
                 run_dir = out / d / f"_{sid}"
+                if run_dir.exists():   # left by an interrupted run
+                    for f in run_dir.iterdir():
+                        f.unlink()
+                    run_dir.rmdir()
                 res = genotype.run(str(rd.REF), None, [Sample(sid, alignment=str(CRAM / f"{sid}.cram"))],
                                    run_dir, None, a.workers, 8)
                 res.write_csv(dest, separator="\t", float_precision=4)
