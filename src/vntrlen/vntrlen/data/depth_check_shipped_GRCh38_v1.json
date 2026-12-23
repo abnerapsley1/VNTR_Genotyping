@@ -1,7 +1,7 @@
 {
  "model_set": "shipped_GRCh38_v1",
- "made_by": "src/VNTR_AbsoluteGenotyping/analyses/depth_check/step_e_dial.py",
- "source": "26 people of the 90% prediction-interval group thinned to each depth (steps D-E, VALIDATION.md); dial = most accurate calls overall, least cautious within 0.01; dial null = no estimates held",
+ "made_by": "src/VNTR_AbsoluteGenotyping/analyses/depth_check/step_e_dial.py (dial, shifts); step_e2_stable.py (dial_stable)",
+ "source": "26 people of the 90% prediction-interval group thinned to each depth (steps D-E, E2; VALIDATION.md). dial: all repeats except stable ones, most accurate calls overall; dial_stable: stable repeats (training spread core90_units x bp_per_unit < stable_max_bp), most accurate stable-repeat calls; both least cautious within 0.01; null = no estimates held",
  "settings": [
   {
    "depth": 5.0,
@@ -15,7 +15,8 @@
     "5-19": 0.035,
     "20-99": 0.08,
     ">=100": 0.12
-   }
+   },
+   "dial_stable": 1.2
   },
   {
    "depth": 10.0,
@@ -29,7 +30,8 @@
     "5-19": 0.0,
     "20-99": 0.02,
     ">=100": 0.04
-   }
+   },
+   "dial_stable": 0.8
   },
   {
    "depth": 15.0,
@@ -43,7 +45,8 @@
     "5-19": -0.015,
     "20-99": 0.0,
     ">=100": 0.015
-   }
+   },
+   "dial_stable": 0.6
   },
   {
    "depth": 20.0,
@@ -57,7 +60,8 @@
     "5-19": -0.02,
     "20-99": -0.005,
     ">=100": 0.005
-   }
+   },
+   "dial_stable": 0.5
   },
   {
    "depth": 31.45,
@@ -71,7 +75,10 @@
     "5-19": -0.02,
     "20-99": -0.01,
     ">=100": 0.01
-   }
+   },
+   "dial_stable": 0.5
   }
- ]
+ ],
+ "version": 2,
+ "stable_max_bp": 25.0
 }

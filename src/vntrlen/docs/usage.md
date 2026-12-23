@@ -136,8 +136,9 @@ widened a little, still overlaps the repeat's usual range (the training people's
 percentile), moves the estimate to the nearest end of that range (flag `held_at_usual_range`).
 Calls with clear evidence of an unusual length are left alone. The settings were tuned per depth
 (5x, 10x, 15x, 20x, full) on 26 people not used for training or testing; vntrlen uses the tuned
-depth nearest the sample's (on a log scale). At full depth nothing changes; at 20x only the
-intervals change. On the 52 test people it raised accuracy at 5x-15x and brought the 90% intervals
+depth nearest the sample's (on a log scale). Stable repeats (training spread under 25 bp) have
+their own, stronger setting, because their intervals are already as narrow as possible; it also
+applies at full depth. Other repeats are not held at full depth or 20x. On the 52 test people it raised accuracy at 5x-15x and brought the 90% intervals
 back to ~94% coverage, at the cost of catching fewer people with truly unusual lengths at low
 depth (VALIDATION.md, depth-aware check). `--no-depth-check` turns it off.
 
@@ -159,7 +160,7 @@ sequencing conditions. Otherwise the call is `LOW_CONF`; `NA` means no estimate.
 | `chrY_untrained` | the sample has a Y: this chrY call is the length of the one copy; no training data on chrY, so never PASS |
 | `no_chrY_in_sample` | the sample has no Y: no call at this chrY repeat |
 | `sex_chromosome_copies_unclear` | the copies of X or Y could not be read clearly from the data (or too few repeats to measure): this chrX/chrY call is not adjusted and never PASS |
-| `held_at_usual_range` | below ~30x the read evidence could not tell this person from the repeat's usual range (the training people's 5th-95th percentile), so the estimate was moved to the nearest end of that range; the unmoved estimate is in `est_units_unadjusted`. Turn off with `--no-depth-check` |
+| `held_at_usual_range` | the read evidence (below ~30x, or at a stable repeat) could not tell this person from the repeat's usual range (the training people's 5th-95th percentile), so the estimate was moved to the nearest end of that range; the unmoved estimate is in `est_units_unadjusted`. Turn off with `--no-depth-check` |
 | `estimate_capped` | the estimate was more than 3 times the longest length seen at this repeat in the long-read panel and was capped there (with its interval); never PASS. Usually a sign of misplaced reads in the flanks |
 | `new_repeat_model` | repeat outside the catalogue; general model (mean error ~2.5 units on held-out repeats) |
 | `motif_inferred` | motif inferred from the reference (new repeats without BED columns 4-5) |

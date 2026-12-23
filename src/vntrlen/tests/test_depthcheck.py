@@ -71,9 +71,25 @@ def test_sex_chromosomes_and_missing_range_never_held():
     assert not depthcheck.apply(_df([40.0], [25.0], [60.0], [None], [None]), s)["held_at_usual"][0]
 
 
-def test_shipped_settings_present_and_full_depth_unchanged():
+def test_shipped_settings_present_two_dials():
     st = depthcheck.load("/nonexistent", "shipped_GRCh38_v1")
-    assert st is not None
+    assert st is not None and st.get("version") == 2 and st["stable_max_bp"] == 25.0
+    assert all("dial_stable" in s for s in st["settings"])
     full = max(st["settings"], key=lambda s: s["depth"])
-    assert full["dial"] is None                               # no holds at full depth
+    assert full["dial"] is None                               # only stable repeats held at full depth
     assert full["shift_by_group"]["0"] == -0.5                # the shipped shifts
+
+
+def test_stable_repeats_use_their_own_dial():
+    # usual range 20-30 units; interval 45-100 is clear of 30.5 at dial 0 but not at 0.6.
+    # bp per unit 2 -> spread 20 bp (stable); bp per unit 3 -> 30 bp (not stable).
+    df = _df([80.0, 80.0], [45.0, 45.0], [100.0, 100.0], [20.0, 20.0], [30.0, 30.0]).with_columns(
+        bp_per_unit=pl.Series([2.0, 3.0]))
+    s = {"depth": 10, "dial": 0.0, "dial_stable": 0.6, "stable_max_bp": 25.0, "shift_all": 0.0, "shift_by_group": {}}
+    assert depthcheck.apply(df, s)["held_at_usual"].to_list() == [True, False]
+    s_off = dict(s, dial=0.6, dial_stable=None)                # no stable holds; other repeats held
+    assert depthcheck.apply(df, s_off)["held_at_usual"].to_list() == [False, True]
+    v1 = {k: v for k, v in s.items() if k not in ("dial_stable", "stable_max_bp")}
+    assert depthcheck.apply(df, v1)["held_at_usual"].to_list() == [False, False]   # version 1: one dial
+    no_bpu = df.drop("bp_per_unit")                            # spread unknown: the other dial
+    assert depthcheck.apply(no_bpu, s)["held_at_usual"].to_list() == [False, False]

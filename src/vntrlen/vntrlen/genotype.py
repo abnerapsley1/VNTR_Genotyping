@@ -397,7 +397,8 @@ def run(reference: str | None, bed_path: str | None, samples: list, out: Path, m
             dset = depthcheck.choose(depthcheck.load(ms.dir, ms.name), prof.get("depth")) if depth_check else None
             sample_info[smp.sample_id] = dict(profile=prof, flags=sflags, paired=paired, reference=ref_info,
                                               gc_corrected=gc_correct, sex_chromosomes=sexchr,
-                                              depth_check=(dict(tuned_depth=dset["depth"], dial=dset.get("dial"))
+                                              depth_check=(dict(tuned_depth=dset["depth"], dial=dset.get("dial"),
+                                                                dial_stable=dset.get("dial_stable"))
                                                            if dset else ("off" if not depth_check else "not applied")))
             if cflags and not is_new:
                 print(f"[{smp.sample_id}] outside the conditions model set '{ms.name}' was trained on: "

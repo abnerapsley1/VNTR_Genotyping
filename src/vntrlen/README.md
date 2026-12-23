@@ -158,7 +158,8 @@ Also: `genotypes_matrix.tsv` (repeats x samples), `skipped_repeats.tsv` (with re
   `depth_below_validated:10x`, `aligner_untested:dragen`).
 - `NA`: no estimate (e.g. no reads).
 
-Below ~30x, a depth-aware check keeps weak estimates at the repeat's usual range (flag
+A depth-aware check keeps weak estimates at the repeat's usual range (below ~30x; at stable
+repeats also at full depth; flag
 `held_at_usual_range`; the unmoved estimate is in `est_units_unadjusted`) and widens the 90%
 intervals for the sample's depth. `--no-depth-check` turns it off; see `docs/usage.md`.
 

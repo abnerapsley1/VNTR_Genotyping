@@ -14,9 +14,14 @@ At low depth the read signal is noisier and the models' estimates scatter.  For 
      The interval is extended to contain the held estimate.
 chrX / chrY calls are never held (they are halved later for one-copy samples).
 
-The dial per depth was chosen on the same 26 people (step E): the most accurate calls overall,
-least cautious within 0.01.  At full depth the check is off and the shifts are the shipped
-ones, so full-depth output is unchanged.
+Two dials per depth (settings version 2), both chosen on the same 26 people, least cautious
+within 0.01 of the best:
+  dial_stable  stable repeats, training spread cov_panel_core90_units x bp_per_unit below
+               stable_max_bp (25 bp): the most accurate stable-repeat calls (step E2).  Their
+               intervals are already as narrow as the method allows, so they need a stronger dial.
+  dial         every other repeat: the most accurate calls overall (step E).
+At full depth only stable repeats can be held (dial null); the shifts there are the shipped ones.
+A version-1 settings file (no dial_stable) uses `dial` for every repeat.
 
 Settings: depth_check.json in the model set directory, else vntrlen/data/depth_check_<set>.json
 (shipped models).  The setting used is the tuned depth nearest the sample's measured depth on
@@ -56,13 +61,27 @@ def choose(settings: dict | None, depth: float | None) -> dict | None:
     return min(settings["settings"], key=lambda s: abs(math.log(depth) - math.log(s["depth"])))
 
 
-def held_mask(lo, hi, groups, sex, p5, p95, shift_all: float, shifts: dict, dial: float | None) -> np.ndarray:
+def held_mask(lo, hi, groups, sex, p5, p95, shift_all: float, shifts: dict, dial) -> np.ndarray:
+    """`dial`: one value for every call, None (no call held), or an array per call (NaN: not held)."""
     if dial is None:
         return np.zeros(len(lo), bool)
+    dial = np.broadcast_to(np.asarray(dial, dtype=float), (len(lo),))
     s = np.array([shifts.get(g, shift_all) for g in groups], dtype=float) + dial
     a, b = np.expm1(lo - s), np.expm1(hi + s)
-    ok = np.isfinite(p5) & np.isfinite(p95) & np.isfinite(lo) & np.isfinite(hi) & ~sex
+    ok = np.isfinite(p5) & np.isfinite(p95) & np.isfinite(lo) & np.isfinite(hi) & ~sex & np.isfinite(dial)
     return ok & (a <= p95 + 0.5) & (b >= p5 - 0.5)
+
+
+def dials(df: pl.DataFrame, setting: dict, p5: np.ndarray, p95: np.ndarray):
+    """The dial for each call: dial_stable at stable repeats, dial elsewhere (NaN = not held)."""
+    other = setting.get("dial")
+    if "dial_stable" not in setting:
+        return other
+    nanf = lambda v: np.nan if v is None else float(v)  # noqa: E731
+    bpu = (df["bp_per_unit"].cast(pl.Float64).fill_null(np.nan).to_numpy() if "bp_per_unit" in df.columns
+           else np.full(df.height, np.nan))
+    stable = (p95 - p5) * bpu < float(setting.get("stable_max_bp", 25.0))   # NaN compares False
+    return np.where(stable, nanf(setting["dial_stable"]), nanf(other))
 
 
 def apply(df: pl.DataFrame, setting: dict | None) -> pl.DataFrame:
@@ -78,7 +97,8 @@ def apply(df: pl.DataFrame, setting: dict | None) -> pl.DataFrame:
     nan = lambda c: df[c].cast(pl.Float64).fill_null(np.nan).to_numpy() if c in df.columns else np.full(df.height, np.nan)  # noqa: E731
     p5, p95 = nan("cov_panel_p5_units"), nan("cov_panel_p95_units")
     sex = df["chrom"].cast(pl.Utf8).fill_null("").str.contains(SEX).to_numpy()
-    h = held_mask(lo, hi, g, sex, p5, p95, setting["shift_all"], setting["shift_by_group"], setting.get("dial"))
+    h = held_mask(lo, hi, g, sex, p5, p95, setting["shift_all"], setting["shift_by_group"],
+                  dials(df, setting, p5, p95))
     est = df["est_units"].cast(pl.Float64).to_numpy()
     new = np.where(h, np.clip(est, p5, p95), est)
     pt = np.round(np.clip(new, 0, None))
