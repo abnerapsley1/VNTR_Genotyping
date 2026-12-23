@@ -53,7 +53,7 @@ def rate(section, cond, tool):
     return None if r.height == 0 else float(r["call_rate"].item())
 
 
-PENDING = {("platform", "F", "danbing"), ("aligners", "minimap2", "gangstr"), ("aligners", "vntrlen --realign", "gangstr")}
+PENDING = {("aligners", "vntrlen --realign", "gangstr")}
 
 
 def fmt(v):
