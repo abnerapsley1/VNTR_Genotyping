@@ -58,7 +58,7 @@ def fmt(v):
 ROWS = TOOLS + [("baseline", "guess the average")]
 MEDV = np.array([[MED[t].filter(pl.col("spread") == s_)["m"].item() for s_ in LABELS] for t, _ in ROWS])
 PANELS = [("Mean absolute error\n(bp)", MEDV, "med"),
-          ("Mean within-repeat correlation\n(Pearson r)",
+          ("Mean within-repeat\nPearson correlation",
            np.array([[res[t].filter(pl.col("spread") == s_)["repeat_r"].item() for s_ in LABELS] for t, _ in TOOLS]
                     + [[0.0] * len(LABELS)]), "div"),
           ("Improvement over guessing\nthe average",
@@ -96,7 +96,7 @@ for c, (title, vals, kind) in enumerate(PANELS):
     ax.set_title(title, fontsize=9.5, fontweight="bold", pad=6)
     ax.text(-0.02 if c else -0.02, 1.08, "ABC"[c], transform=ax.transAxes, fontsize=13, fontweight="bold",
             ha="right", va="bottom")
-fig.text(0.55, 0.79, "spread of lengths among training people at the repeat (bp)", ha="center", fontsize=8.5)
+fig.text(0.55, 0.79, "VNTR core spread (in bp) among training cohort", ha="center", fontsize=8.5)
 
 # D: 3 x 5 density scatter, rows = tools, columns = spread groups
 fig.text(0.03, 0.745, "D", fontsize=13, fontweight="bold")
