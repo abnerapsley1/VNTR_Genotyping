@@ -126,14 +126,13 @@ for j, s in enumerate(SCATTER_GROUPS):
         ax.ticklabel_format(style="plain")
         if i < 2:
             ax.set_xticklabels([])
-        else:
-            ax.set_xlabel("true length (bp)", fontsize=8)
         if i == 0:
             ax.set_title(f"{PRETTY[s]} bp spread\n{g.height / 1e3:,.0f}k calls", fontsize=9)
         if j == 0:
             ax.set_ylabel(f"{lab}\nestimate (bp)", fontsize=9, fontweight="bold" if i == 0 else None, color=INK)
         r = res[t].filter(pl.col("spread") == s)["improvement"].item()
         ax.text(0.04, 0.95, f"improvement {fmt(r)}", transform=ax.transAxes, fontsize=7, va="top", color=INK2)
+fig.text((0.085 + 0.9) / 2, 0.022, "long-read genotype length (bp)", ha="center", fontsize=9)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig1_draft.{ext}", dpi=250, facecolor="white")
 print("wrote", HERE / "fig1_draft.png")
