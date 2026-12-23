@@ -1,0 +1,7 @@
+# build outputs (sources: crcthin.c, crcthin_bam.c, membuf.c, danbing_uniqsem.cpp)
+crcthin
+crcthin_bam
+membuf
+danbing-tk-uniqsem
+__pycache__/
+danbing_uniqsem.cpp
