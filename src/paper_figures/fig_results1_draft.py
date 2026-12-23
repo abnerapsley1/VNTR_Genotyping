@@ -28,14 +28,16 @@ HERE = Path(__file__).resolve().parent
 SRC = HERE.parent
 sys.path.insert(0, str(SRC / "VNTR_Benchmark"))
 import compare_by_group as cbg  # noqa: E402
+sys.path.insert(0, str(HERE))
+import style  # noqa: E402
 from group_metrics import LABELS, PRETTY, score  # noqa: E402
 
 V = SRC / "vntrlen" / "validation" / "work"
 INK, INK2 = "#191919", "#666666"
-TOOLS = [("vntrlen", "vntrlen", "#0072B2"), ("danbing_bc_ols", "danbing-tk", "#D55E00"),
-         ("gangstr", "GangSTR", "#009E73")]
+TOOLS = [("vntrlen", "vntrlen", style.TOOL["vntrlen"]), ("danbing_bc_ols", "danbing-tk", style.TOOL["danbing"]),
+         ("gangstr", "GangSTR", style.TOOL["gangstr"])]
 GUESS = "#9e9e9e"
-TOOLS_COLOR = [("vntrlen", "#0072B2"), ("danbing", "#D55E00"), ("gangstr", "#009E73")]
+TOOLS_COLOR = [(k, style.TOOL[k]) for k in ("vntrlen", "danbing", "gangstr")]
 
 # ---------------------------------------------------------------- A, B: tool comparison
 d = cbg.load()
@@ -110,7 +112,7 @@ SECTIONS = [
 # ---------------------------------------------------------------- figure
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8.5, "text.color": INK, "axes.edgecolor": "#bdbdbd",
                      "axes.spines.top": False, "axes.spines.right": False, "xtick.color": INK, "ytick.color": INK2})
-CMAP = matplotlib.colormaps["RdBu"]   # style.DIVERGING
+CMAP = style.DIVERGING
 
 
 def _ton(norm, v):

@@ -35,7 +35,9 @@ NAMES = {
     "mean": "Training-people average (baseline)",
 }
 INK, INK2 = "#191919", "#666666"
-CMAP = matplotlib.colormaps["RdBu"]   # src/paper_figures/style.DIVERGING
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "paper_figures"))
+import style  # noqa: E402
+CMAP = style.DIVERGING
 
 
 def _text_on(v):
