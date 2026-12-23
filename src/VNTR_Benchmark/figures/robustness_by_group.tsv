@@ -1112,10 +1112,24 @@ aligners	vntrlen --realign	own	vntrlen	100-299	5782	5782	0.9436	0.0316	0.8231	21
 aligners	vntrlen --realign	own	vntrlen	300-999	4107	4107	2.5547	0.0491	0.6348	60.4583	0.4584	NaN	0	1.0000	1
 aligners	vntrlen --realign	own	vntrlen	>=1000	1967	1967	10.7321	0.1339	0.3584	286.8545	0.6502	NaN	0	1.0000	1
 aligners	vntrlen --realign	own	vntrlen	all	59517	59517	0.7428	0.0196	0.9218	17.8615	0.5572	NaN	0	1.0000	1
-aligners	vntrlen --realign	common	vntrlen	0	18735	18735	0.0124	0.0014	0.9987	0.3654	0.3927	NaN	0		1
-aligners	vntrlen --realign	common	vntrlen	1-24	18932	18932	0.1279	0.0130	0.9901	1.6671	0.3068	NaN	0		1
-aligners	vntrlen --realign	common	vntrlen	25-99	9994	9994	0.4501	0.0246	0.9342	8.7660	0.3523	NaN	0		1
-aligners	vntrlen --realign	common	vntrlen	100-299	5782	5782	0.9436	0.0316	0.8231	21.5332	0.4136	NaN	0		1
-aligners	vntrlen --realign	common	vntrlen	300-999	4107	4107	2.5547	0.0491	0.6348	60.4583	0.4584	NaN	0		1
-aligners	vntrlen --realign	common	vntrlen	>=1000	1967	1967	10.7321	0.1339	0.3584	286.8545	0.6502	NaN	0		1
-aligners	vntrlen --realign	common	vntrlen	all	59517	59517	0.7428	0.0196	0.9218	17.8615	0.5572	NaN	0		1
+aligners	vntrlen --realign	own	gangstr	0	16780	16780	3.4428	0.2487	0.6516	91.0080	-178.4130	NaN	0	0.8956	1
+aligners	vntrlen --realign	own	gangstr	1-24	16761	16761	3.9323	0.2433	0.6559	58.9041	-19.8312	NaN	0	0.8853	1
+aligners	vntrlen --realign	own	gangstr	25-99	7733	7733	7.6184	0.4282	0.3988	155.9307	-9.8296	NaN	0	0.7738	1
+aligners	vntrlen --realign	own	gangstr	100-299	3290	3290	9.4410	0.5538	0.1988	265.0560	-5.5877	NaN	0	0.5690	1
+aligners	vntrlen --realign	own	gangstr	300-999	1276	1276	11.6019	0.5672	0.2524	376.6478	-2.2738	NaN	0	0.3107	1
+aligners	vntrlen --realign	own	gangstr	>=1000	276	276	50.2500	0.7065	0.1522	1778.4751	-0.5179	NaN	0	0.1403	1
+aligners	vntrlen --realign	own	gangstr	all	46116	46116	5.2547	0.3101	0.5644	120.6461	-7.8765	NaN	0	0.7748	1
+aligners	vntrlen --realign	common	vntrlen	0	16780	16780	0.0100	0.0010	0.9992	0.2275	0.4814	NaN	0		1
+aligners	vntrlen --realign	common	vntrlen	1-24	16761	16761	0.1233	0.0142	0.9920	1.3234	0.3470	NaN	0		1
+aligners	vntrlen --realign	common	vntrlen	25-99	7733	7733	0.3997	0.0279	0.9510	7.6239	0.4318	NaN	0		1
+aligners	vntrlen --realign	common	vntrlen	100-299	3290	3290	0.6334	0.0367	0.8903	14.8199	0.5580	NaN	0		1
+aligners	vntrlen --realign	common	vntrlen	300-999	1276	1276	1.3158	0.0610	0.7978	34.4592	0.6287	NaN	0		1
+aligners	vntrlen --realign	common	vntrlen	>=1000	276	276	15.9457	0.4419	0.4783	556.7485	0.5183	NaN	0		1
+aligners	vntrlen --realign	common	vntrlen	all	46116	46116	0.2925	0.0172	0.9720	7.1850	0.5059	NaN	0		1
+aligners	vntrlen --realign	common	gangstr	0	16780	16780	3.4428	0.2487	0.6516	91.0080	-178.4130	NaN	0		1
+aligners	vntrlen --realign	common	gangstr	1-24	16761	16761	3.9323	0.2433	0.6559	58.9041	-19.8312	NaN	0		1
+aligners	vntrlen --realign	common	gangstr	25-99	7733	7733	7.6184	0.4282	0.3988	155.9307	-9.8296	NaN	0		1
+aligners	vntrlen --realign	common	gangstr	100-299	3290	3290	9.4410	0.5538	0.1988	265.0560	-5.5877	NaN	0		1
+aligners	vntrlen --realign	common	gangstr	300-999	1276	1276	11.6019	0.5672	0.2524	376.6478	-2.2738	NaN	0		1
+aligners	vntrlen --realign	common	gangstr	>=1000	276	276	50.2500	0.7065	0.1522	1778.4751	-0.5179	NaN	0		1
+aligners	vntrlen --realign	common	gangstr	all	46116	46116	5.2547	0.3101	0.5644	120.6461	-7.8765	NaN	0		1
