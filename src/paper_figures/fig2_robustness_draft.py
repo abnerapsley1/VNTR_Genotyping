@@ -157,8 +157,8 @@ fig.text(0.03, 0.29, "C", fontsize=13, fontweight="bold")
 fig.text(0.055, 0.29, "Aligner and reference (HG00099, HG02011)", fontsize=10, fontweight="bold")
 heat(gc[0, 0], ALN, "aligners", [TOOLS[0], TOOLS[2]], "C", "", "")
 se = {t: imp("singleend", "single-end", t, [g for _, gs in BANDS for g in gs]) for t, _, _ in TOOLS}
-fig.text(0.22, 0.065, "Not applicable to danbing-tk (it does not use alignments).  DRAFT: HG02011 and some GangSTR "
-         "rows are still running.\n"
+fig.text(0.22, 0.065, "Not applicable to danbing-tk (it does not use alignments).  DRAFT: GangSTR on the vntrlen "
+         "realignment is still running.\n"
          f"Single-end reads (HG00099), all repeats: vntrlen {fmt(se['vntrlen'])}, GangSTR {fmt(se['gangstr'])} "
          "(read length and fragment size entered by hand).", fontsize=7.2, color=INK2)
 fig.text(0.22, 0.02, "Colour capped at −1 (twice the error of guessing); printed values are exact.  0 = no better than "
