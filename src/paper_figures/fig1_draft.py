@@ -100,7 +100,7 @@ fig.text(0.55, 0.79, "VNTR core spread (in bp) among training cohort", ha="cente
 
 # D: 3 x 5 density scatter, rows = tools, columns = spread groups
 fig.text(0.03, 0.745, "D", fontsize=13, fontweight="bold")
-fig.text(0.055, 0.745, "Estimate vs true length", fontsize=10, fontweight="bold")
+fig.text(0.055, 0.745, "Comparison of Long-Read Genotypes with Tool Estimates", fontsize=10, fontweight="bold")
 gs = fig.add_gridspec(3, len(SCATTER_GROUPS), left=0.085, right=0.9, top=0.69, bottom=0.055, wspace=0.3, hspace=0.12)
 for j, s in enumerate(SCATTER_GROUPS):
     g = common.filter(pl.col("spread") == s)
