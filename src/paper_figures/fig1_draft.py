@@ -2,10 +2,10 @@
 NovaSeq 6000, PCR-free, 2x150, as in training)?  All panels use the test calls all three tools made.
 
   A  mean absolute error (bp) per tool and spread group
-     (A-C in one row, each with guessing the training people's average at the repeat as a reference row;
+     (A-C in one row, each with guessing the long-read panel's average at the repeat as a reference row;
      its correlation and improvement are 0 by definition)
   B  mean within-repeat correlation (Pearson r), per spread group
-  C  improvement over guessing the training people's average at the repeat, per spread group
+  C  improvement over guessing the long-read panel's average at the repeat, per spread group
   D  estimate vs long-read truth (bp, linear axes) for five spread groups (all but 0 bp) x three tools; density
      (hexbin, log colour).  All six groups, and log / difference-from-average versions, are in the
      supplement (fig_scatter_tools*.png).

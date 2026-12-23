@@ -161,7 +161,7 @@ fig.text(0.22, 0.065, "Not applicable to danbing-tk (it does not use alignments)
          f"Single-end reads (HG00099), all repeats: vntrlen {fmt(se['vntrlen'])}, GangSTR {fmt(se['gangstr'])} "
          "(read length and fragment size entered by hand).", fontsize=7.2, color=INK2)
 fig.text(0.22, 0.02, "Colour capped at −1 (twice the error of guessing); printed values are exact.  0 = no better than "
-         "guessing the training people's average length at the repeat; 1 = perfect.", fontsize=7.2, color=INK2)
+         "guessing the long-read panel's average length at the repeat; 1 = perfect.", fontsize=7.2, color=INK2)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig2_robustness_draft.{ext}", dpi=250, facecolor="white")
 print("wrote", HERE / "fig2_robustness_draft.png")

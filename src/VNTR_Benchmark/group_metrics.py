@@ -6,7 +6,8 @@ mislead: about half of all calls are at repeats where nearly everyone has the sa
 variable repeats carry a third of all error.
 
 Variability group ("spread"): width of the central 90% (P95 - P5) of combined lengths among
-the training people at the repeat, in bp: 0, 1-24, 25-99, 100-299, 300-999, >=1000 bp. Groups
+the long-read panel at the repeat (all long-read people except the 78 held-out
+prediction-interval and test people; up to 338), in bp: 0, 1-24, 25-99, 100-299, 300-999, >=1000 bp. Groups
 are in bp, not repeat units, because a unit is 2 bp at some repeats and over 100 bp at others
 (decided 2026-12-21). Source: make_panel_core_bp.py.
 
@@ -19,7 +20,7 @@ Metrics per group (all on the same calls for every method being compared):
   mean_abs_err_bp    the same in bp (error in units x the repeat's bp per unit), when the data
                      has a bp_per_unit column
   improvement        1 - mean_abs_err / mean_abs_err of the baseline, where the baseline guesses
-                     the training people's average length at the repeat for everyone (also
+                     the long-read panel's average length at the repeat (held-out people excluded) for everyone (also
                      rounded). 0 = no
                      better than that guess, 1 = perfect, negative = worse than the guess.
   repeat_r           mean over repeats of the Pearson correlation between estimate and truth
@@ -48,7 +49,7 @@ EDGES = [1, 25, 100, 300, 1000]
 LABELS = ["0", "1-24", "25-99", "100-299", "300-999", ">=1000"]
 PRETTY = {"0": "0", "1-24": "1–24", "25-99": "25–99", "100-299": "100–299", "300-999": "300–999",
           ">=1000": "≥1,000", "all": "all (pooled)"}
-AXIS = "spread of lengths among training people at the repeat (bp)"
+AXIS = "VNTR core spread (bp) among long-read panel"
 MIN_PEOPLE_R = 20
 
 
@@ -107,7 +108,7 @@ def score(d: pl.DataFrame, est: str, truth: str = "truth", base: str = "baseline
           lo: str | None = None, hi: str | None = None, pooled: bool = True) -> pl.DataFrame:
     """Metrics per variability group (and pooled, labelled 'all') for one estimate column.
 
-    d needs columns locus_id, spread, `truth`, `base` (training-people mean at the repeat,
+    d needs columns locus_id, spread, `truth`, `base` (long-read panel mean at the repeat,
     unrounded) and `est`; rows with a missing estimate are dropped, so pass the same rows for
     every method being compared.
     """
