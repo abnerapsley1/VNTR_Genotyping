@@ -9,6 +9,9 @@ NovaSeq 6000, PCR-free, 2x150, as in training)?  All panels use the test calls a
   D  estimate vs long-read truth (bp, linear axes) for five spread groups (all but 0 bp) x three tools; density
      (hexbin, log colour).  All six groups, and log / difference-from-average versions, are in the
      supplement (fig_scatter_tools*.png).
+  E  spread of the within-repeat correlations (smoothed histogram, mirrored at -1 and 1) per tool, for
+     the same five groups, over repeats where the tool varied its answer; the share where it gave every
+     person the same answer is printed in each panel.
 
 Paper metrics: src/VNTR_Benchmark/group_metrics.py (estimates rounded to whole units, floored at 0).
 
@@ -22,6 +25,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import polars as pl
+from scipy.stats import gaussian_kde
 from matplotlib.colors import LinearSegmentedColormap, LogNorm, SymLogNorm, TwoSlopeNorm
 
 HERE = Path(__file__).resolve().parent
@@ -48,7 +52,14 @@ MED = {t: common.group_by("spread").agg(m=(pl.col(f"{t}_bp") - pl.col("truth_bp"
 
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8.5, "text.color": INK, "axes.edgecolor": "#bdbdbd",
                      "xtick.color": INK2, "ytick.color": INK2})
-fig = plt.figure(figsize=(13, 10.2))
+FIG_H = 12.9
+fig = plt.figure(figsize=(13, FIG_H))
+
+
+def yf(inch):
+    """Figure fraction for a distance in inches from the top."""
+    return 1 - inch / FIG_H
+
 
 
 def fmt(v):
@@ -64,7 +75,7 @@ PANELS = [("Mean Absolute Error\n(bp)", MEDV, "med"),
           ("Improvement over Guessing\nthe Average",
            np.array([[res[t].filter(pl.col("spread") == s_)["improvement"].item() for s_ in LABELS] for t, _ in TOOLS]
                     + [[0.0] * len(LABELS)]), "div")]
-top = fig.add_gridspec(1, 3, left=0.11, right=0.99, top=0.95, bottom=0.845, wspace=0.05)
+top = fig.add_gridspec(1, 3, left=0.11, right=0.99, top=yf(0.51), bottom=yf(1.58), wspace=0.05)
 for c, (title, vals, kind) in enumerate(PANELS):
     ax = fig.add_subplot(top[0, c])
     keys = [t for t, _ in TOOLS] + ["guess"]
@@ -96,12 +107,12 @@ for c, (title, vals, kind) in enumerate(PANELS):
     ax.set_title(title, fontsize=9.5, fontweight="bold", pad=6)
     ax.text(-0.02 if c else -0.02, 1.08, "ABC"[c], transform=ax.transAxes, fontsize=13, fontweight="bold",
             ha="right", va="bottom")
-fig.text(0.55, 0.79, "VNTR core spread (in bp) among training cohort", ha="center", fontsize=8.5)
+fig.text(0.55, yf(2.14), "VNTR core spread (in bp) among training cohort", ha="center", fontsize=8.5)
 
 # D: 3 x 5 density scatter, rows = tools, columns = spread groups
-fig.text(0.03, 0.745, "D", fontsize=13, fontweight="bold")
-fig.text(0.055, 0.745, "Comparison of Long-Read Genotypes with Tool Estimates", fontsize=10, fontweight="bold")
-gs = fig.add_gridspec(3, len(SCATTER_GROUPS), left=0.085, right=0.9, top=0.69, bottom=0.055, wspace=0.3, hspace=0.12)
+fig.text(0.03, yf(2.6), "D", fontsize=13, fontweight="bold")
+fig.text(0.055, yf(2.6), "Comparison of Long-Read Genotypes with Tool Estimates", fontsize=10, fontweight="bold")
+gs = fig.add_gridspec(3, len(SCATTER_GROUPS), left=0.085, right=0.9, top=yf(3.16), bottom=yf(9.64), wspace=0.3, hspace=0.12)
 for j, s in enumerate(SCATTER_GROUPS):
     g = common.filter(pl.col("spread") == s)
     x = g["truth_bp"].to_numpy().astype(float)
@@ -132,7 +143,44 @@ for j, s in enumerate(SCATTER_GROUPS):
             ax.set_ylabel(f"{lab}\nestimate (bp)", fontsize=9, fontweight="bold" if i == 0 else None, color=INK)
         r = res[t].filter(pl.col("spread") == s)["improvement"].item()
         ax.text(0.04, 0.95, f"improvement {fmt(r)}", transform=ax.transAxes, fontsize=7, va="top", color=INK2)
-fig.text((0.085 + 0.9) / 2, 0.022, "long-read genotype length (bp)", ha="center", fontsize=9)
+fig.text((0.085 + 0.9) / 2, yf(9.98), "long-read genotype length (bp)", ha="center", fontsize=9)
+
+# E: smoothed spread of the within-repeat correlations, same five groups, in line with D
+from group_metrics import MIN_PEOPLE_R  # noqa: E402
+RR = {t: (common.with_columns(_e=pl.col(t).round().clip(lower_bound=0)).group_by("spread", "locus_id")
+          .agg(n=pl.len(), st=pl.col("truth").std(), se=pl.col("_e").std(), r=pl.corr("_e", "truth"))
+          .filter((pl.col("n") >= MIN_PEOPLE_R) & (pl.col("st") > 0))
+          .with_columns(flat=~(pl.col("se") > 0), r=pl.col("r").fill_nan(0.0)))
+      for t, _ in TOOLS}
+fig.text(0.03, yf(10.45), "E", fontsize=13, fontweight="bold")
+fig.text(0.055, yf(10.45), "Within-Repeat Pearson Correlation Across VNTRs", fontsize=10, fontweight="bold")
+ge = fig.add_gridspec(1, len(SCATTER_GROUPS), left=0.085, right=0.9, top=yf(10.85), bottom=yf(12.25), wspace=0.3)
+xs = np.linspace(-1, 1, 401)
+for j, s in enumerate(SCATTER_GROUPS):
+    ax = fig.add_subplot(ge[0, j])
+    for i, (t, lab) in enumerate(TOOLS):
+        g = RR[t].filter(pl.col("spread") == s)
+        r = g.filter(~pl.col("flat"))["r"].to_numpy()
+        kde = gaussian_kde(np.concatenate([r, 2 - r, -2 - r]), bw_method=0.06 * 3 ** 0.2)  # mirrored at -1, 1
+        yv = kde(xs) * 3
+        col = style.TOOL[t if t != "danbing_bc_ols" else "danbing"]
+        ax.fill_between(xs, yv, color=col, alpha=0.18, lw=0)
+        ax.plot(xs, yv, color=col, lw=1.6, label=lab)
+        ax.text(0.03, 0.95 - 0.13 * i, f"{100 * g['flat'].mean():.0f}%", transform=ax.transAxes, va="top",
+                fontsize=7, color=col, fontweight="bold")
+    if j == 0:
+        ax.text(0.03, 1.13, "same answer for everyone:", transform=ax.transAxes, va="top", fontsize=7, color=INK2)
+        ax.set_ylabel("density of repeats", fontsize=8.5)
+    if j == len(SCATTER_GROUPS) - 1:
+        ax.legend(frameon=False, fontsize=7.5, loc="center left", bbox_to_anchor=(1.04, 0.5))
+    ax.axvline(0, color="#bdbdbd", lw=0.6)
+    ax.set_xlim(-1, 1)
+    ax.set_ylim(bottom=0)
+    ax.set_xticks([-1, -0.5, 0, 0.5, 1])
+    ax.tick_params(labelsize=7)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+fig.text((0.085 + 0.9) / 2, yf(12.68), "within-repeat Pearson correlation", ha="center", fontsize=9)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig1_draft.{ext}", dpi=250, facecolor="white")
 print("wrote", HERE / "fig1_draft.png")
