@@ -187,3 +187,9 @@ interval-group people and A0-A3, G; test people and C0-C3, D, E, F scored only a
   library copies at several depths, more training people with thinned copies, two seeds); platforms improved
   but not solved, keep the mismatch warning. Depth-check dials were not re-tuned for the retrained models (their
   per-depth interval shifts were re-calibrated on the 26 interval-group people, as shipped).
+- 2026-12-24 correction to the ideas 2 and 6 entry (2026-12-23): the self-calibration scoring scripts
+  (`validation/run_selfcal.py`, `analyses/selfcal/score_selfcal.py`) scored dataset E (Element) against HG002's
+  truth; its reads are HG005. Fixed in both scripts and E re-scored. E, improvement over guessing, all calls,
+  correction off -> on: -0.360 -> -0.357 (previously printed -0.759 -> -0.763); 0 bp -1.20 -> -1.13. The entry's
+  conclusion ("E/F unchanged") stands; only E's level changes (now matching Test 2's E baseline). VALIDATION.md's
+  self-calibration table is corrected with a dated note. Mismatch scores do not use truth and are unaffected.

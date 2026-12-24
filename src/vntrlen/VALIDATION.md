@@ -1521,10 +1521,19 @@ on = fragment-length shift + depth by length):
 | C2 (unseen) | -5.31 -> -5.28 | -0.68 -> -0.70 | -0.13 -> -0.10 | -0.16 -> -0.13 | 0.07 -> 0.07 | 0.33 -> 0.33 | 0.135 -> 0.140 |
 | C3 (unseen) | -1.22 -> -1.23 | -0.09 -> -0.10 | 0.01 -> 0.03 | -0.16 -> -0.15 | -0.22 -> -0.22 | 0.21 -> 0.22 | 0.053 -> 0.060 |
 | D (unseen) | -18.8 -> -19.1 | -4.51 -> -4.60 | -2.21 -> -2.33 | -1.37 -> -1.48 | -1.23 -> -1.34 | -1.06 -> -1.06 | -1.480 -> -1.534 |
-| E (unseen) | -0.72 -> -0.67 | -0.46 -> -0.45 | -0.55 -> -0.55 | -0.63 -> -0.62 | -0.71 -> -0.71 | -0.85 -> -0.85 | -0.759 -> -0.763 |
+| E (unseen; corrected 2026-12-24) | -1.20 -> -1.13 | -0.20 -> -0.22 | -0.15 -> -0.15 | -0.20 -> -0.22 | -0.38 -> -0.38 | -0.41 -> -0.40 | -0.360 -> -0.357 |
 | F (unseen) | -1.84 -> -2.02 | -0.44 -> -0.49 | -0.41 -> -0.43 | -0.58 -> -0.59 | -0.80 -> -0.80 | -0.91 -> -0.91 | -0.810 -> -0.814 |
 | G | -2.85 -> -2.49 | -0.73 -> -0.68 | -0.50 -> -0.42 | -0.93 -> -0.85 | -0.85 -> -0.83 | -0.74 -> -0.74 | -0.775 -> -0.751 |
 | 52 test people | unchanged | | | | | | 0.531 = 0.531 (0 of 3.1M calls changed) |
+
+Correction (2026-12-24): the E row first printed here (-0.759 -> -0.763 overall; 0 bp -0.72 -> -0.67)
+was scored against the wrong person's long-read truth. The self-calibration scoring scripts
+(`validation/run_selfcal.py`, `analyses/selfcal/score_selfcal.py`) labelled E as HG002, but the Element
+data is HG005 (BAM header `SM:HG005`; Test 2 above uses HG005). Re-scored against HG005 the row is as
+shown; it now agrees with Test 2's E baseline (-0.36 overall). The conclusion is unchanged: the
+correction makes essentially no difference on Element (+0.003 overall). Only the E row was affected
+(the scripts' other datasets were checked, and every other row of `results/scores.tsv` is identical).
+The mismatch scores and gaps above do not use truth and are unaffected.
 
 Variants tried on A0-A3 and G first: correcting all four fragment signals (shift, median, 10th and 90th
 percentile) made stable repeats much worse (A1 0 bp -1.82 -> -4.79; A1 all 0.261 -> 0.179); depth by GC

@@ -27,7 +27,7 @@ from vntrlen.samples import Sample  # noqa: E402
 OUT = rd.WORK / "selfcal"
 KEEP = rd.WORK / "platform" / "reads" / "keep"
 PLATFORM = {"A0": "HG002", "A1": "HG002", "A2": "HG002", "A3": "HG002", "C0": "HG005", "C1": "HG005",
-            "C2": "HG005", "C3": "HG005", "D": "HG002", "E": "HG002", "F": "HG002", "G": "HG00514"}
+            "C2": "HG005", "C3": "HG005", "D": "HG002", "E": "HG005", "F": "HG002", "G": "HG00514"}
 PI_CRAM = rd.ROOT / "data" / "Benchmark" / "cram_pi"
 
 

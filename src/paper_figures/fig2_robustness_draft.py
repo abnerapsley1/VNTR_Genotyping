@@ -138,7 +138,7 @@ PLAT = [("HG002, NovaSeq, PCR-free", "A0"), ("HG005, NovaSeq, PCR-free", "C0"),
         ("HG002, NovaSeq, PCR-plus", "A1"), ("HG005, NovaSeq, PCR-plus", "C1"),
         ("HG002, HiSeq X, PCR-free", "A2"), ("HG005, HiSeq X, PCR-free", "C2"),
         ("HG002, HiSeq X, PCR-plus", "A3"), ("HG005, HiSeq X, PCR-plus", "C3"),
-        ("HG00514, HiSeq 2500, 2×126", "G"), ("HG002, Element AVITI", "E"),
+        ("HG00514, HiSeq 2500, 2×126", "G"), ("HG005, Element AVITI", "E"),
         ("HG002, MGI DNBSEQ", "F"), ("HG002, Ultima UG100 (single-end)*", "D")]
 gb = fig.add_gridspec(1, 1, left=0.22, right=0.985, top=0.635, bottom=0.36)
 fig.text(0.03, 0.70, "B", fontsize=13, fontweight="bold")

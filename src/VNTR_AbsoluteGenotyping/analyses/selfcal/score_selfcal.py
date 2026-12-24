@@ -21,7 +21,7 @@ import score_robustness as sr  # noqa: E402
 gm = sr.gm
 S = ROOT / "src/vntrlen/validation/work/selfcal"
 PLATFORM = {"A0": "HG002", "A1": "HG002", "A2": "HG002", "A3": "HG002", "C0": "HG005", "C1": "HG005",
-            "C2": "HG005", "C3": "HG005", "D": "HG002", "E": "HG002", "F": "HG002", "G": "HG00514"}
+            "C2": "HG005", "C3": "HG005", "D": "HG002", "E": "HG005", "F": "HG002", "G": "HG00514"}
 
 
 def score(files: dict[str, Path], label: str, arm: str) -> pl.DataFrame | None:
