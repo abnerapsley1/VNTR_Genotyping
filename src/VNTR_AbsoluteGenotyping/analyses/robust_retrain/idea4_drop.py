@@ -13,7 +13,10 @@ curves too):
   mapq    mapping-quality-0 share and the MAPQ>=0 / >=60 depth ratios
   shape   depth shape along the repeat (CV, end/middle ratio)
 
-    python idea4_drop.py ARM [ARM ...]      (ARM: R0 or drop_<group>)
+    python idea4_drop.py ARM [ARM ...]
+        ARM: R0 | drop_<g>[+<g>...]       (groups dropped from curves and stages 2-3)
+                | dropstack_<g>[+<g>...]  (dropped from stages 2-3 only; curves keep every signal)
+                | dropcurve_<g>[+<g>...]  (dropped from the curves only)
 """
 from __future__ import annotations
 
@@ -43,11 +46,25 @@ GROUPS = {
 }
 
 
+def members(spec: str) -> list[str]:
+    return [x for g in spec.split("+") for x in GROUPS[g]]
+
+
 def arm(name: str):
+    from vntrlen import curves
     if name == "R0":
         return R.build("R0", [], info=dict(idea=4, what="all signals (reproduction of the shipped design)"))
-    g = name.removeprefix("drop_")
-    return R.build(name, GROUPS[g], info=dict(idea=4, what=f"without signal group {g}"))
+    kind, spec = name.split("_", 1)
+    drop = members(spec)
+    if kind == "drop":
+        return R.build(name, drop, info=dict(idea=4, what=f"without signal group(s) {spec}"))
+    if kind == "dropstack":
+        return R.build(name, drop, shortlist=list(curves.SIGNAL_SHORTLIST),
+                       info=dict(idea=4, what=f"without {spec} in stages 2-3 (curves unchanged)"))
+    if kind == "dropcurve":
+        return R.build(name, [], shortlist=[x for x in curves.SIGNAL_SHORTLIST if x not in drop],
+                       info=dict(idea=4, what=f"without {spec} in the curves only"))
+    raise SystemExit(f"unknown arm {name}")
 
 
 if __name__ == "__main__":

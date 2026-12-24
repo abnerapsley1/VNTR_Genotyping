@@ -36,7 +36,13 @@ FRAG_COPIES = 1
 FRAG_RANGE = (-20.0, 100.0)
 FRAG_COLS = ["spanning_tlen_median", "spanning_tlen_p10", "spanning_tlen_p90", "spanning_tlen_shift",
              "nuis_insert_median", "nuis_insert_p10", "nuis_insert_p90"]
-BASES: dict[str, list[str]] = {"all": []}     # filled from idea4 decisions (see README)
+from idea4_drop import members  # noqa: E402
+
+# signal sets the copies are added to: every signal, or the idea-4 design (no absolute depth/counts,
+# no fragment length), or the idea-4 design keeping the sample's measured depth as an input (so the
+# models can tell a thinned copy from a full-depth person)
+BASES: dict[str, list[str]] = {"all": [], "I4": members("abs+frag"),
+                               "I4d": [x for x in members("abs+frag") if x != "nuis_depth_median"]}
 
 
 def local_people() -> list[str]:

@@ -149,3 +149,28 @@ See section 6 (to be filled as decisions are made).
   - Open: matching a library's whole fragment-size distribution rather than its median; training the
     models to lean less on fragment-length signals (ideas 3-4); the worst datasets (D, E, F, G) are not
     explained by gaps visible at the rulers.
+
+### Ideas 3-4 (retraining; experimental, nothing shipped)
+
+Full record, scripts and tables: `src/VNTR_AbsoluteGenotyping/analyses/robust_retrain/README.md`. Model sets in an
+isolated store (`src/vntrlen/validation/work/robust_retrain/home`). Designs chosen on training people, the 26
+interval-group people and A0-A3, G; test people and C0-C3, D, E, F scored only after the designs are fixed.
+
+- 2026-12-24 set-up: only 35 of the 212 training people have full CRAMs locally, so idea 3's real thinned /
+  re-libraried copies use those 35 (the rest exist only as feature tables). A retrain with every signal (R0)
+  matches the shipped models within noise (full depth 0.524 vs 0.523). Found: the idea-2 harness labels platform
+  dataset E (Element) HG002, but its reads are HG005, so idea 2's E scores used the wrong truth (not fixed there;
+  correct here).
+- 2026-12-24 idea 4 step 1 (drop one signal group, 7 groups): absolute depth/raw counts are fragile for depth
+  (dropping them: +0.02..+0.05 at 20x-5x, nothing lost at full depth); fragment length (spanning-pair insert
+  sizes, mainly the curves' insert-shift signal) is fragile for platforms at stable repeats (other-lab 0-bp group
+  e.g. A1 -3.3 -> -0.2); read-pair counts and mapping quality are useful (dropping hurts); clipping, motif
+  composition neutral; depth shape mixed.
+- 2026-12-24 idea 4 design fixed: drop absolute depth/counts + fragment length. Design data: full 0.523 -> 0.519;
+  10x 0.341 -> 0.363; 5x 0.203 -> 0.239; platforms A0-A3,G stable repeats 0 bp -1.67 -> -0.73, 1-24 bp -0.30 ->
+  -0.05; long repeats on platforms slightly worse (>=1000 bp 0.14 -> 0.12); G (HiSeq 2500, 126 bp, 73x) stays
+  very poor in every arm.
+- 2026-12-24 idea 3: thinned copies at 10x (35 people) and "short-library" copies (same reads, pairs kept with a
+  probability falling with insert size: median insert ~440 -> ~375 bp, ~13x); 20x and 5x copies dropped to free
+  the machine (20x is near full depth; the depth check already handles 5x). Feature-space fragment-offset copies
+  for all 212 people as a cheaper alternative.

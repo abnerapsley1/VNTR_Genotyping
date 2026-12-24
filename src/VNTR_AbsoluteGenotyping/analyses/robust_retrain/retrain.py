@@ -265,7 +265,7 @@ def build(name: str, drop: list[str] = (), shortlist: list[str] | None = None,
     rows = stage_rows(cv, extra)
     tf = [x for x in TRANSFER_FEATURES if x not in drop]
     sf = [x for x in STACK_FEATURES if x not in drop]
-    tkey = _h("transfer", tf, shortlist, info.get("augment") if info else None)
+    tkey = _h("transfer", tf, info.get("augment") if info else None)   # transfer does not use the curves
     oof, tpath = fit_transfer(rows, tf, tkey)
     rows = rows.with_columns(transfer_pred=pl.Series(oof))
     sd = CACHE / f"stack_{name}"
