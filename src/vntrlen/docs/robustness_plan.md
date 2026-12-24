@@ -174,3 +174,16 @@ interval-group people and A0-A3, G; test people and C0-C3, D, E, F scored only a
   probability falling with insert size: median insert ~440 -> ~375 bp, ~13x); 20x and 5x copies dropped to free
   the machine (20x is near full depth; the depth check already handles 5x). Feature-space fragment-offset copies
   for all 212 people as a cheaper alternative.
+- 2026-12-24 idea 3 design fixed on design data: every signal + 10x thinned copies + short-library copies (35
+  people). Feature-space fragment offsets were beaten by the real copies. With fragment signals removed, the
+  short-library copies (all ~11-16x) taught the models a depth/library shortcut (bad at 15-20x).
+- 2026-12-24 final scoring (once, after the designs were fixed). 52 test people, improvement shipped -> idea 3:
+  full 0.531 -> 0.531, 20x 0.444 -> 0.469, 15x 0.403 -> 0.431, 10x 0.334 -> 0.374, 5x 0.194 -> 0.257 (every
+  spread group better at every lower depth; 5x 1-24 bp -0.04 -> +0.03). Held-back platforms C0-C3, D, E, F, mean
+  over datasets, shipped / idea 4 / idea 3 / 3+4: all -0.27 / -0.24 / -0.20 / -0.15; 0 bp -4.6 / -3.1 / -2.1 /
+  -2.0; 1-24 bp -0.89 / -0.70 / -0.32 / -0.46. 3+4 is better than shipped on every held-back dataset but worse at
+  15x/10x on test people (0.355, 0.308). Ultima unstable under any retrain; G (HiSeq 2500) poor in every design.
+  Recommendation (user to decide; nothing shipped): adopt idea 3 for lower depth after one more round (short-
+  library copies at several depths, more training people with thinned copies, two seeds); platforms improved
+  but not solved, keep the mismatch warning. Depth-check dials were not re-tuned for the retrained models (their
+  per-depth interval shifts were re-calibrated on the 26 interval-group people, as shipped).

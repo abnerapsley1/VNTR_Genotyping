@@ -15,7 +15,13 @@ models, scripts and results are untouched.  The outcome is a recommendation for 
 | Small result tables | `results/` |
 | Experimental model sets (isolated `VNTRLEN_HOME`) | `src/vntrlen/validation/work/robust_retrain/home/models/52ec291b8f70/<arm>/` |
 | Thinned read signals of 35 training people | `src/vntrlen/validation/work/robust_retrain/home/cache/features/` |
-| Per-set scores, logs, caches | `src/vntrlen/validation/work/robust_retrain/{scores,cache,*.out}` |
+| Per-set scores, logs | `src/vntrlen/validation/work/robust_retrain/{scores,*.out}` |
+
+Kept after clean-up (2026-12-24): model sets R0, drop_abs+frag (idea 4), aug_all_thin+short (idea 3),
+aug_I4_thin+short (3+4), the thinned and short-library read signals (~1.3 GB; ~10 h of extraction), all scores and
+logs.  Deleted: training caches (`cache/`, 7 GB) and the other 17 model sets; every one can be rebuilt with
+`idea4_drop.py` / `idea3_augment.py` (about 15-40 min each on one GPU).  Summary tables: `results/`
+(`scores_design_all_arms.tsv`: every arm on the design data; `scores_final_test_held.tsv`: final scoring).
 
 Scripts:
 
@@ -148,3 +154,92 @@ repeats, without losing accuracy at long repeats (removing them cost ~0.02 there
   and also help the platform datasets.
 - With thinned + fragment copies, dropping the absolute-depth signals is no longer needed (idea 3 alone is as good
   as the combination).  Idea 4 alone remains best at the 1-24 bp repeats on the platforms (-0.05).
+
+### 2026-12-24 — idea 3, short-library copies; idea-3 design fixed (design data)
+
+Short-library copies of the 35 people came out at median insert 368-399 bp (training people 395-463) and
+10.7-15.6x depth.
+
+| arm | full | 20x | 15x | 10x | 5x | A0 | A1 | A2 | A3 | G | platforms 0 bp | 1-24 bp | >=1000 bp | all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| shipped | 0.523 | 0.442 | 0.403 | 0.341 | 0.203 | 0.398 | 0.261 | 0.045 | 0.129 | -0.775 | -1.67 | -0.30 | 0.141 | 0.012 |
+| all signals + 10x + short-library copies | 0.523 | 0.465 | 0.428 | 0.377 | 0.263 | 0.382 | 0.296 | 0.162 | 0.130 | -0.708 | -0.69 | -0.09 | 0.163 | 0.052 |
+| all signals + fragment-offset + 10x + short-library copies | 0.523 | 0.462 | 0.425 | 0.374 | 0.259 | 0.410 | 0.257 | 0.119 | 0.116 | -0.723 | -1.08 | -0.16 | 0.158 | 0.036 |
+| idea-4 signals keeping sample depth + 10x + short-library copies | 0.520 | 0.227 | 0.220 | 0.372 | 0.261 | 0.456 | 0.325 | 0.063 | 0.113 | -0.791 | -0.55 | -0.01 | 0.128 | 0.033 |
+
+- **Idea-3 design = every signal + 10x thinned + short-library copies (`aug_all_thin+short`)**: best on the
+  platforms overall and at long repeats, best at every lower depth, nothing lost at full depth.  Real copies beat
+  the feature-space fragment offsets (adding those on top made it worse).
+- Warning seen: with the fragment signals removed but the sample's depth kept, the models learned "depth ~10-15x
+  means a short library" (all short-library copies are at that depth) and broke at 15-20x (0.22 instead of 0.42).
+  Short-library copies at several depths would remove this confound.
+
+### 2026-12-24 — combination of the two designs; all designs fixed
+
+| arm | full | 20x | 15x | 10x | 5x | A0 | A1 | A2 | A3 | G | platforms 0 bp | 1-24 bp | >=1000 bp | all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| idea 4 signals + 10x + short-library copies (`aug_I4_thin+short`) | 0.516 | 0.429 | 0.354 | 0.312 | 0.223 | 0.457 | 0.305 | 0.159 | 0.129 | -0.762 | -0.49 | -0.01 | 0.149 | 0.057 |
+
+Best on the platforms' stable repeats, but worse than the shipped models at 15x and 10x (same depth/library
+confound as above).  Designs carried to the final scoring (test people, C0-C3, D, E, F), fixed before any of
+those were looked at: idea 4 `drop_abs+frag`, idea 3 `aug_all_thin+short`, combination `aug_I4_thin+short`, with
+R0 (retrain, all signals) for retraining noise.
+
+### 2026-12-24 — final scoring: 52 test people and held-back platforms C0-C3, D, E, F
+
+Scored once, after the designs above were fixed.  Improvement over guessing the panel average (rounded estimates);
+`results/scores_final_test_held.tsv` has every metric (also mean bp error, repeat_r, interval coverage).
+
+52 test people, all repeats (and the two stable groups):
+
+| depth | shipped | idea 4 | idea 3 | 3+4 | shipped 0 / 1-24 bp | idea 3 0 / 1-24 bp |
+|---|---|---|---|---|---|---|
+| full | 0.531 | 0.529 | 0.531 | 0.527 | 0.242 / 0.272 | 0.258 / 0.275 |
+| 20x | 0.444 | 0.464 | 0.469 | 0.435 | 0.182 / 0.199 | 0.200 / 0.222 |
+| 15x | 0.403 | 0.423 | 0.431 | 0.355 | 0.210 / 0.154 | 0.220 / 0.186 |
+| 10x | 0.334 | 0.358 | 0.374 | 0.308 | 0.200 / 0.076 | 0.225 / 0.128 |
+| 5x | 0.194 | 0.231 | 0.257 | 0.216 | 0.166 / -0.041 | 0.216 / 0.033 |
+
+Mean error, all repeats (bp), test people: full 18.7 / 18.8 / 18.7 / 18.9; 10x 28.0 / 26.8 / 26.1 / 29.6;
+5x 34.7 / 32.8 / 31.6 / 33.9 (shipped / idea 4 / idea 3 / 3+4).  Within-repeat ranking (repeat_r, all) full
+0.481 / 0.479 / 0.476 / 0.468; 5x 0.223 / 0.233 / 0.234 / 0.234.  90% intervals still cover 94.6-94.9%.
+
+Held-back platform datasets, all repeats:
+
+| dataset | shipped | idea 4 | idea 3 | 3+4 |
+|---|---|---|---|---|
+| C0 HG005 NovaSeq PCR-free (other lab) | 0.360 | 0.418 | 0.339 | 0.433 |
+| C1 HG005 NovaSeq PCR-plus | 0.222 | 0.331 | 0.266 | 0.319 |
+| C2 HG005 HiSeq X PCR-free | 0.135 | 0.153 | 0.136 | 0.210 |
+| C3 HG005 HiSeq X PCR-plus | 0.053 | 0.018 | 0.068 | 0.086 |
+| D HG002 Ultima (single-end) | -1.480 | -1.516 | -1.052 | -1.159 |
+| E HG005 Element | -0.360 | -0.302 | -0.320 | -0.259 |
+| F HG002 MGI | -0.810 | -0.790 | -0.837 | -0.706 |
+| mean, 0 bp repeats | -4.58 | -3.10 | -2.11 | -1.99 |
+| mean, 1-24 bp repeats | -0.89 | -0.70 | -0.32 | -0.46 |
+| mean, >=1000 bp repeats | -0.14 | -0.12 | -0.14 | -0.07 |
+| mean, all | -0.27 | -0.24 | -0.20 | -0.15 |
+
+(idea 4 = `drop_abs+frag`; idea 3 = `aug_all_thin+short`; 3+4 = `aug_I4_thin+short`.)
+
+Reading:
+- **Lower depth: idea 3 is a clear, consistent win** on the test people, at every depth and in every spread group
+  (5x: 0.194 -> 0.257, and the 1-24 bp group goes from worse than guessing to better), with nothing lost at full
+  depth (0.531 = 0.531; 18.7 bp = 18.7 bp).
+- **Other platforms: all three help on average, mostly at the stable repeats** (the majority), but stable repeats on
+  other platforms stay worse than guessing, so the mismatch warning is still needed.  Per dataset the picture is
+  mixed for idea 3 (C0 and F slightly worse), while 3+4 is better than shipped on every held-back dataset -- but
+  3+4 loses at 15x and 10x on the test people (0.355 vs 0.403; 0.308 vs 0.334), the depth/library confound of the
+  short-library copies (they are all at ~11-16x).
+- Ultima (D) is unstable under retraining: a plain retrain with every signal (R0) scored -3.98 vs -1.48 shipped
+  (single-end reads lack all read-pair signals, which no training person lacks).  D numbers say little about the
+  methods.
+- G (HiSeq 2500, 126 bp reads, 73x) stays very poor under every design (-0.71 to -0.84); nothing tried here
+  addresses it.
+
+Recommendation (for the user to decide; nothing shipped): adopt the idea-3 retraining for lower depth -- it is
+the only change that helped everywhere on the test people without a cost at full depth.  Before a release:
+(1) make short-library copies at several depths (removes the confound, which should let the idea-4 signal set
+keep its platform gains without the 10-15x loss); (2) give more training people thinned copies (only 35 of 212
+had reads locally); (3) retrain twice with different seeds to size the noise.  Platform robustness improves but
+is not solved; keep the mismatch warning.
