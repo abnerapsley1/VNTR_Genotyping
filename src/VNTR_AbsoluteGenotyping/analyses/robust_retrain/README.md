@@ -115,3 +115,36 @@ scored (held back until the idea-3 designs are fixed too).
   depth as an input ("I4d"), so the models can tell a thinned copy from a full-depth person.
 - Copies train stages 2-3 only; stage-1 curves stay fitted on the original full-depth people; a copy's curve
   estimate uses the curve fitted without its person's fold (as the originals).
+
+### 2026-12-24 — idea 3, first arms (design data)
+
+Feature-space fragment-offset copies (one copy of every training row, each person given one random offset of
+-20..+100 bp added to the spanning-pair insert-size signals and to the sample's insert-size profile; the copy's
+curve estimate recomputed from the shifted signal):
+
+| arm | full | 20x | 15x | 10x | 5x | A0 | A1 | A2 | A3 | G | platforms 0 bp | 1-24 bp | >=1000 bp |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| shipped | 0.523 | 0.442 | 0.403 | 0.341 | 0.203 | 0.398 | 0.261 | 0.045 | 0.129 | -0.775 | -1.67 | -0.30 | 0.141 |
+| idea 4 (no abs, no fragment) | 0.519 | 0.460 | 0.421 | 0.363 | 0.239 | 0.450 | 0.316 | 0.038 | 0.100 | -0.810 | -0.73 | -0.05 | 0.122 |
+| all signals + fragment copies | 0.524 | 0.454 | 0.408 | 0.346 | 0.205 | 0.412 | 0.329 | 0.104 | 0.127 | -0.788 | -0.73 | -0.13 | 0.142 |
+| no abs + fragment copies | 0.522 | 0.464 | 0.423 | 0.363 | 0.236 | 0.412 | 0.309 | 0.112 | 0.120 | -0.736 | -0.69 | -0.09 | 0.147 |
+
+Teaching the models that the fragment signals can be off works about as well as removing them at the stable
+repeats, without losing accuracy at long repeats (removing them cost ~0.02 there) and with no cost at full depth.
+"No abs + fragment copies" (`aug_A_frag`) is the best all-round arm so far.
+
+### 2026-12-24 — idea 3, thinned copies (10x) and combinations (design data)
+
+| arm | full | 20x | 15x | 10x | 5x | A0 | A1 | A2 | A3 | G | platforms 0 bp | 1-24 bp | >=1000 bp | all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| shipped | 0.523 | 0.442 | 0.403 | 0.341 | 0.203 | 0.398 | 0.261 | 0.045 | 0.129 | -0.775 | -1.67 | -0.30 | 0.141 | 0.012 |
+| idea 4 (no abs, no fragment) | 0.519 | 0.460 | 0.421 | 0.363 | 0.239 | 0.450 | 0.316 | 0.038 | 0.100 | -0.810 | -0.73 | -0.05 | 0.122 | 0.019 |
+| no abs (keep sample depth) + 10x copies | 0.523 | 0.465 | 0.427 | 0.375 | 0.260 | 0.399 | 0.301 | 0.090 | 0.134 | -0.733 | -0.91 | -0.15 | 0.148 | 0.038 |
+| no abs (keep sample depth) + fragment + 10x copies | 0.524 | 0.466 | 0.428 | 0.374 | 0.257 | 0.417 | 0.311 | 0.092 | 0.125 | -0.762 | -0.88 | -0.12 | 0.137 | 0.037 |
+| idea 3 alone: all signals + fragment + 10x copies | 0.523 | 0.459 | 0.425 | 0.373 | 0.256 | 0.416 | 0.311 | 0.098 | 0.127 | -0.732 | -0.75 | -0.11 | 0.149 | 0.044 |
+
+- Thinned copies of only 35 people (one 10x copy each, 1.9M extra rows vs 11.4M originals) help every lower
+  depth, 5x most (0.203 -> 0.26; at 5x the 1-24 bp group goes from -0.01 to +0.04), cost nothing at full depth,
+  and also help the platform datasets.
+- With thinned + fragment copies, dropping the absolute-depth signals is no longer needed (idea 3 alone is as good
+  as the combination).  Idea 4 alone remains best at the 1-24 bp repeats on the platforms (-0.05).

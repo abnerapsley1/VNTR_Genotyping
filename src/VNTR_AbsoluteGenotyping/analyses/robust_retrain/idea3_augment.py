@@ -42,7 +42,10 @@ from idea4_drop import members  # noqa: E402
 # no fragment length), or the idea-4 design keeping the sample's measured depth as an input (so the
 # models can tell a thinned copy from a full-depth person)
 BASES: dict[str, list[str]] = {"all": [], "I4": members("abs+frag"),
-                               "I4d": [x for x in members("abs+frag") if x != "nuis_depth_median"]}
+                               "I4d": [x for x in members("abs+frag") if x != "nuis_depth_median"],
+                               # added 2026-12-24 after aug_all_frag: fragment copies instead of dropping fragment signals
+                               "A": members("abs"),
+                               "Ad": [x for x in members("abs") if x != "nuis_depth_median"]}
 
 
 def local_people() -> list[str]:
