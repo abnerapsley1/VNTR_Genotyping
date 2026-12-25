@@ -243,3 +243,82 @@ the only change that helped everywhere on the test people without a cost at full
 keep its platform gains without the 10-15x loss); (2) give more training people thinned copies (only 35 of 212
 had reads locally); (3) retrain twice with different seeds to size the noise.  Platform robustness improves but
 is not solved; keep the mismatch warning.
+
+## Round 2 (idea 3 with many more training people)
+
+### 2026-12-24 — idea-2 Element fix (outside this folder)
+
+The self-calibration scripts scored dataset E against HG002's truth; its reads are HG005. Fixed in
+`src/vntrlen/validation/run_selfcal.py` and `analyses/selfcal/score_selfcal.py`; E re-scored (only E's rows of
+`analyses/selfcal/results/scores.tsv` changed). E, improvement over guessing, all calls, correction off -> on:
+-0.360 -> -0.357 (was printed as -0.759 -> -0.763). VALIDATION.md (self-calibration table) and robustness_plan.md
+carry dated correction notes. Checked for the same bug elsewhere: the benchmark robustness tables
+(`src/VNTR_Benchmark/robustness/score_robustness.py`, `figures/robustness_by_group.tsv`) take E's person from
+`validation/run_platform.py` (HG005) and were right; figure 2's draft (`src/paper_figures/fig2_robustness_draft.py`)
+drew the right numbers but labelled the row "HG002, Element AVITI" -- label fixed to HG005 and the figure re-drawn
+(only the label pixels changed). This folder already used HG005 for E.
+
+### 2026-12-24 — round-2 set-up
+
+Goal (coordinator, approved by the user): copies of many more training people, with depth and library no longer
+tied together; retrain idea 3 (and 3+4); repeat the chosen design with other thinning seeds; re-tune the depth
+check's dials for the new models; same fairness rules; score test people and held-back platforms once at the end.
+
+- `fetch_train_regions.py` downloads 1000 Genomes NYGC 30x CRAMs of training people (public AWS mirror; the 177
+  without a local CRAM, fixed random order) and cuts them to the repeat regions + depth windows, as
+  `validation/fetch_pi_regions.py` did; `--local` cuts the 35 local ones.  Cut copies are BAM, not CRAM (reading many
+  small regions: BAM ~20x faster in a test), and live on the fast local disk while waiting (the /data hard drive
+  was the bottleneck with many streams: ~25% of time waiting on the disk); each is deleted as soon as its signals
+  are extracted.
+- `extract_train_copies.py` makes 7 copies per person in one pass over the reads (each repeat's reads decoded once
+  and offered to every copy), by vntrlen's own signal code on a read filter:
+  `t20/t10/t5` thinned usual library; `s12` short library (round 1's "shortlib", ~12x) and `s5`; `m18` a milder
+  short library (pairs kept with probability min(1, exp(-0.008 (insert - 350))), ~18x) and `m10`.  So ~10-12x has
+  three libraries, ~18-20x two, 5x two.  Every copy is made twice, with two sets of hash seeds (set 1: thinning 2,
+  short 3, mild 4 -- set 1's t10 and s12 are exactly round 1's copies; set 2: 5, 6, 7), for the repeat-retrain
+  check.  Check: t10 and s12 for HG00096 equal round 1's tables made by `vntrlen.extract` itself (every column
+  identical, 60,504 repeats).
+- `dials.py` re-tunes the depth check's two dials per depth for a model set by the shipped procedure
+  (`analyses/depth_check/step_e_dial.py` then `step_e2_stable.py`) on the 26 interval-group people; full depth stays
+  null ("nothing held at full depth").  Check: applied to the shipped models it picks exactly the shipped dials
+  (5x 0.6 / 1.2, 10x 0.0 / 0.8, 15x -0.1 / 0.6, 20x off / 0.5).
+- `idea3_round2.py` builds arms `r2_<base>_<copies>[_s<share%>][_g<gbm seed>][_set<seed set>]`.
+
+### 2026-12-24 — round-2 extraction: two fixes on the way
+
+- **Hash dependence.** vntrlen's thinning hash is crc32(seed + read name).  crc32 with two different seeds is not
+  independent (crc is affine, so the two hashes differ by a fixed XOR): 30% thinning with seeds 2 and 5 kept the
+  same pair 18% of the time instead of 9%; seeds 2 and 3 only 4%.  It showed up as a short-library copy thinned to
+  10x coming out at 6x.  Fix: a copy's second filter and every filter of seed set 2 use blake2b keyed by the seed
+  (set 1's single filters keep crc32, so they still equal round 1's copies).  The 2 people extracted before the
+  fix were deleted and redone.  Round 1 was not affected (it never combined two filters, and its training copies
+  used seed 2 on people the evaluation, seed 1, never uses).
+- **Cost.** Each person's copies take ~4-5 CPU-hours (vntrlen's per-read signal code; the read filters were then
+  vectorised with identical decisions, checked on 300 repeats x 8 copies: 0 differences).  To keep this practical
+  each person gets 3 of the 7 kinds of copy (rotating, so each kind gets about the same number of people), in both
+  seed sets.  Four extraction runners in parallel, ~7-8 people an hour.
+
+### 2026-12-25 — design arms on a snapshot of 43 people (design data only)
+
+Four arms trained on the same 43 people's copies (`RR2_PEOPLE` snapshot), each with its own re-tuned dials,
+scored on the design data.  Improvement over guessing, all repeats (stable 0 bp / 1-24 bp groups for platforms):
+
+| design data | shipped | round-1 idea 3 | r2 all signals | r2 drop abs. depth | r2 drop abs.+fragment (I4) | r2 I4 keep depth (I4d) |
+|---|---|---|---|---|---|---|
+| 26 people full | 0.523 | 0.523 | 0.522 | 0.521 | 0.514 | 0.519 |
+| 20x | 0.442 | 0.465 | 0.467 | 0.467 | 0.436 | 0.449 |
+| 15x | 0.403 | 0.428 | 0.427 | 0.430 | 0.376 | 0.302 |
+| 10x | 0.341 | 0.377 | 0.370 | 0.371 | 0.323 | 0.327 |
+| 5x | 0.203 | 0.263 | 0.271 | 0.272 | 0.228 | 0.227 |
+| platforms A0-A3, G mean, all | 0.012 | 0.052 | 0.063 | 0.077 | 0.075 | 0.048 |
+| ... 0 bp | -1.67 | -0.69 | -0.58 | -0.51 | -0.45 | -0.47 |
+| ... 1-24 bp | -0.30 | -0.09 | -0.05 | -0.02 | 0.01 | 0.01 |
+
+(round-1 idea 3 = `aug_all_thin+short` with the shipped dials; r2 arms = `r2_all_every`, `r2_A_every`,
+`r2_I4_every`, `r2_I4d_every`.)
+
+Reading: with depth and library crossed, dropping the fragment-length signals (I4, I4d) still costs 0.04-0.12 at
+10-20x, so round 1's 3+4 loss was not only the confound; the fragment signals carry real information at lower
+depth.  Dropping only the absolute depth/count signals (`A`) is as good as keeping everything at every depth and
+a little better on every design platform.  Provisional design: copies + drop absolute depth/counts; final choice
+after rebuilding with all extracted people.

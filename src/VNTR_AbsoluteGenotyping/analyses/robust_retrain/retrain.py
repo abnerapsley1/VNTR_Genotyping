@@ -35,6 +35,7 @@ import common as c
 from vntrlen import curves, gbm, stack
 
 SEED = 20260831
+GBM_SEED = SEED          # boosting seed (its random 10% early-stopping rows); idea3_round2 _g<seed> arms change it
 K = 5
 MIN_N = 8
 SHIP_META = json.loads((c.SHIPPED / "stack" / "stack.json").read_text())
@@ -170,11 +171,11 @@ def fit_transfer(rows: pl.DataFrame, feats: list[str], key: str) -> tuple[np.nda
     X = _X(rows, feats)
     y = np.log1p(np.clip(rows["combined_units"].to_numpy().astype(float), 0, None))
     fold = rows["fold"].to_numpy()
-    gbm.save(gbm.train(X, y, seed=SEED), d / "transfer.json")
+    gbm.save(gbm.train(X, y, seed=GBM_SEED), d / "transfer.json")
     oof = np.full(len(y), np.nan)
     for f in range(K):
         held = fold == f
-        b = gbm.train(X[~held], y[~held], seed=SEED)
+        b = gbm.train(X[~held], y[~held], seed=GBM_SEED)
         gbm.save(b, d / f"transfer_fold{f}.json")
         oof[held] = gbm.predict(b, X[held])
     oof = np.clip(np.expm1(oof), 0, None)
@@ -188,9 +189,9 @@ def fit_stack(rows: pl.DataFrame, feats: list[str], d: Path) -> None:
     a = np.log1p(stack.anchor(rows))
     X = _X(rows, feats)
     r = (np.log1p(rows["combined_units"].to_numpy().astype(float)) - a)
-    gbm.save(gbm.train(X, r, seed=SEED), d / "point.json")
-    gbm.save(gbm.train(X, r, quantile=stack.ALPHA / 2, seed=SEED), d / "q_lo.json")
-    gbm.save(gbm.train(X, r, quantile=1 - stack.ALPHA / 2, seed=SEED), d / "q_hi.json")
+    gbm.save(gbm.train(X, r, seed=GBM_SEED), d / "point.json")
+    gbm.save(gbm.train(X, r, quantile=stack.ALPHA / 2, seed=GBM_SEED), d / "q_lo.json")
+    gbm.save(gbm.train(X, r, quantile=1 - stack.ALPHA / 2, seed=GBM_SEED), d / "q_hi.json")
     print(f"correction models ({len(feats)} inputs, {len(r):,} rows) trained in {time.time() - t0:.0f}s", flush=True)
 
 
