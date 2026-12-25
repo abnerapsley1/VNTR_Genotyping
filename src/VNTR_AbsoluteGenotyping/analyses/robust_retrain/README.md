@@ -322,3 +322,120 @@ Reading: with depth and library crossed, dropping the fragment-length signals (I
 depth.  Dropping only the absolute depth/count signals (`A`) is as good as keeping everything at every depth and
 a little better on every design platform.  Provisional design: copies + drop absolute depth/counts; final choice
 after rebuilding with all extracted people.
+
+### 2026-12-25 — round-2 copies done: 83 training people
+
+48 downloaded (public 1000 Genomes NYGC 30x CRAMs; 4.2 GB repeat regions each, deleted after extraction) + the
+35 local ones = 83 of the 212 training people (round 1: 35).  Stopped there for time (~7-8 people an hour; the
+other 82 queued people were skipped, listed in `<WORK>/reads/capped_not_fetched.txt`).  3 kinds of copy per
+person, each in two seed sets; 249 copies per set, 4.5 GB of signals per set.  Median over people (set 1; set 2
+the same to 0.1x / 1 bp):
+
+| copy | people | depth | median insert (full data: 438 bp) |
+|---|---|---|---|
+| t20 / t10 / t5 (usual library) | 38 / 38 / 36 | 20.0 / 10.0 / 5.0 | 437-439 |
+| s12 (short library) / s5 | 32 / 35 | 12.1 (9.8-17.6) / 5.0 | 388 / 387 |
+| m18 (second short library) / m10 | 35 / 35 | 18.3 (16-30) / 10.0 | 383 / 383 |
+
+So the short libraries now exist at 5, 10, ~12 and ~18x (round 1: only ~12x).
+
+### 2026-12-25 — round-2 arms on all 83 people; design fixed (design data only)
+
+Same arms rebuilt on all 83 people's copies, each with re-tuned dials; the two candidates repeated with the other
+seed set (`_set2`: every copy re-made with other thinning / library hashes) and one with another boosting seed
+(`_g7`).  `results/scores_round2_design.tsv` has every number.  Improvement over guessing, all repeats:
+
+| design data | shipped | round-1 idea 3 | r2 all signals (set 1 / set 2) | r2 drop abs. depth (set 1 / set 2 / g7) | r2 I4 |
+|---|---|---|---|---|---|
+| 26 people full | 0.523 | 0.523 | 0.521 / 0.521 | 0.519 / 0.519 / 0.519 | 0.512 |
+| 20x | 0.442 | 0.465 | 0.467 / 0.467 | 0.467 / 0.467 / 0.467 | 0.428 |
+| 15x | 0.403 | 0.428 | 0.429 / 0.429 | 0.431 / 0.431 / 0.431 | 0.368 |
+| 10x | 0.341 | 0.377 | 0.374 / 0.375 | 0.375 / 0.375 / 0.375 | 0.314 |
+| 5x | 0.203 | 0.263 | 0.275 / 0.275 | 0.275 / 0.275 / 0.275 | 0.230 |
+| platforms A0-A3, G mean, all | 0.012 | 0.052 | 0.081 / 0.078 | 0.086 / 0.084 / 0.085 | 0.090 |
+| ... 0 bp | -1.67 | -0.69 | -0.51 / -0.47 | -0.69 / -0.47 / -0.56 | -0.39 |
+| ... 1-24 bp | -0.30 | -0.09 | -0.02 / -0.01 | -0.04 / -0.01 / -0.02 | 0.03 |
+
+(Round-1 idea 3 with re-tuned dials, `r1dials_aug_all_thin+short`: 0.523 / 0.465 / 0.427 / 0.371 / 0.262 -- the
+re-tuning rule picks the gentlest dial within 0.01 of the best, so it can cost up to 0.01.)
+
+Reading and decision:
+- Repeat retrains agree to 0.001 on the 26 people at every depth.  Single platform datasets move more between
+  repeats (A0 0.409 vs 0.378 for the same design), and the stable-repeat groups on platforms most of all (A1 0 bp:
+  -0.86 / -0.13 / -0.42 across the three repeats of the drop-abs. design).
+- "All signals" and "drop absolute depth" are the same within that noise at every depth; drop-abs. is 0.002 lower
+  at full depth and swings more at stable repeats on platforms.  I4 still loses 0.04-0.06 at 10-20x.
+- **Design fixed: `r2_all_every`** (idea 3 alone: every signal, all 7 kinds of copy, re-tuned dials).  Its repeat
+  with seed set 2 (`r2_all_every_set2`) and a third repeat with boosting seed 7 (`r2_all_every_g7`, built next)
+  measure the noise.  Final scoring (test people, held-back platforms) also includes `r2_A_every` and
+  `r2_I4_every` for the record (3+4 variants), and round-1 idea 3 and shipped as before.
+
+### 2026-12-25 — round 2 final scoring: 52 test people and held-back platforms C0-C3, D, E, F
+
+Scored once, after the design was fixed.  `results/scores_round2_final_test_held.tsv` has every metric.
+Round 2 = `r2_all_every` (3 repeats: seed set 1, seed set 2, boosting seed 7); round-1 idea 3 =
+`aug_all_thin+short`; 3+4 = `r2_I4_every`.  Improvement over guessing (rounded estimates, floored at 0):
+
+52 test people, all repeats:
+
+| depth | shipped | round-1 idea 3 | round 2 (3 repeats) | round-2 3+4 | shipped 0 / 1-24 bp | round 2 0 / 1-24 bp |
+|---|---|---|---|---|---|---|
+| full | 0.531 | 0.531 | 0.530 / 0.530 / 0.531 | 0.522 | 0.242 / 0.272 | 0.256 / 0.275 |
+| 20x | 0.445 | 0.469 | 0.472 / 0.472 / 0.472 | 0.430 | 0.182 / 0.199 | 0.204 / 0.226 |
+| 15x | 0.403 | 0.431 | 0.433 / 0.432 / 0.432 | 0.363 | 0.210 / 0.154 | 0.227 / 0.193 |
+| 10x | 0.335 | 0.374 | 0.371 / 0.371 / 0.370 | 0.307 | 0.200 / 0.076 | 0.204 / 0.141 |
+| 5x | 0.194 | 0.257 | 0.268 / 0.268 / 0.268 | 0.221 | 0.166 / -0.042 | 0.160 / 0.059 |
+
+Mean error, all repeats (bp), shipped / round 1 / round 2: full 18.7 / 18.7 / 18.8; 10x 28.0 / 26.1 / 26.2; 5x
+34.7 / 31.6 / 31.2.  Long repeats (>=1000 bp) at 5x: 0.314 / 0.388 / 0.400.  Within-repeat ranking (repeat_r, all)
+full 0.481 / 0.476 / 0.469; 5x 0.223 / 0.234 / 0.238.  90% intervals cover 94.6-94.9% in every arm and depth.
+
+Held-back platform datasets, all repeats:
+
+| dataset | shipped | round-1 idea 3 | round 2 (3 repeats) | round-2 3+4 |
+|---|---|---|---|---|
+| C0 HG005 NovaSeq PCR-free (other lab) | 0.360 | 0.339 | 0.367 / 0.339 / 0.367 | 0.435 |
+| C1 HG005 NovaSeq PCR-plus | 0.222 | 0.266 | 0.260 / 0.254 / 0.254 | 0.322 |
+| C2 HG005 HiSeq X PCR-free | 0.135 | 0.136 | 0.223 / 0.219 / 0.218 | 0.247 |
+| C3 HG005 HiSeq X PCR-plus | 0.053 | 0.068 | 0.139 / 0.138 / 0.133 | 0.132 |
+| D HG002 Ultima (single-end) | -1.480 | -1.052 | -1.037 / -0.854 / -1.041 | -1.204 |
+| E HG005 Element | -0.359 | -0.320 | -0.271 / -0.261 / -0.268 | -0.209 |
+| F HG002 MGI | -0.810 | -0.837 | -0.745 / -0.727 / -0.728 | -0.638 |
+| mean of 6 without Ultima, all | -0.067 | -0.058 | -0.004 / -0.006 / -0.004 | 0.048 |
+| ... 0 bp | -2.21 | -0.54 | -0.32 / -0.30 / -0.34 | -0.05 |
+| ... 1-24 bp | -0.28 | -0.03 | 0.02 / 0.04 / 0.04 | 0.08 |
+| ... >=1000 bp | 0.01 | -0.01 | 0.03 / 0.02 / 0.03 | 0.09 |
+| mean of all 7, all | -0.27 | -0.20 | -0.15 / -0.13 / -0.15 | -0.13 |
+
+Reading:
+- **Lower depth: round 2 keeps round 1's gain and adds a little at 5x** (0.268 vs 0.257; shipped 0.194); 20x and
+  15x +0.002-0.003, 10x -0.003.  The three repeat retrains agree to 0.001 at every depth: the noise between retrains
+  is far smaller than the gains.  One cost: at 5x and 10x the 0 bp group is lower than round 1's (5x 0.160 vs
+  0.216) because the re-tuned dials are gentler than the shipped ones (the rule takes the gentlest dial within
+  0.01 of the best on all calls); the 1-24 bp group gains (5x 0.059 vs 0.033).
+- **Full depth unchanged in accuracy** (0.530 vs 0.531, 18.8 vs 18.7 bp); within-repeat ranking slightly lower
+  (0.469 vs 0.481 shipped).
+- **Other platforms: clearly better than round 1.**  Without Ultima, the average goes from -0.058 (round 1) and
+  -0.067 (shipped) to about -0.005; HiSeq X (C2, C3) almost doubles, Element and MGI improve by ~0.05-0.09, stable
+  repeats move most (0 bp -2.21 shipped, -0.54 round 1, ~-0.32 round 2).  Single datasets move by up to 0.03
+  between repeats (C0), Ultima by 0.19; read single-dataset differences smaller than that as noise.
+- **3+4 (also dropping fragment-length and absolute depth signals)** is best on platforms (+0.05 without Ultima)
+  but loses 0.04-0.07 at 10-20x on test people, as on the design data -- with depth and library now crossed, so
+  the loss is real, not the round-1 confound.
+- Ultima (D) remains unstable under any retrain; HiSeq 2500 (G, design data) stays very poor.
+
+Recommendation (for the user; nothing shipped): adopt the round-2 idea-3 models (`r2_all_every`, with its re-tuned
+dials) -- same accuracy at full depth, the low-depth gains of round 1 (a bit more at 5x), clearly better on other
+platforms, and stable across repeat retrains.  Open choices for the user: (1) keep the shipped, more cautious
+stable-repeat dials at 5-10x instead of the re-tuned ones (would trade some 1-24 bp gain back for the 0 bp group);
+(2) whether more people (83 of 212 had copies) would add more -- 43 -> 83 people changed little on the design data;
+(3) platforms are better but stable repeats are still worse than guessing there: keep the mismatch warning.
+
+### 2026-12-25 — clean-up
+
+Kept: model sets `r2_all_every` (+ `_set2`, `_g7`), `r2_A_every`, `r2_I4_every`, and round 1's four; round-2 copies'
+read signals (`home/cache/copies`, `copies_set2`, 9 GB; ~11 h of extraction on 32 cores); all scores and logs;
+`reads/fetch_log.tsv` and `reads/capped_not_fetched.txt`.  Deleted: all downloaded / cut reads (each deleted as soon
+as its signals were extracted), training caches (`cache/`, 4.4 GB), lock files, the parity-check tables, and the
+superseded arms (`r2_I4d_every`, `r2_A_every_set2`, `r2_A_every_g7`, the round-1 re-tuned-dials copy, the shipped
+dial-procedure check copy).  No processes left running.

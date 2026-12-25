@@ -193,3 +193,17 @@ interval-group people and A0-A3, G; test people and C0-C3, D, E, F scored only a
   correction off -> on: -0.360 -> -0.357 (previously printed -0.759 -> -0.763); 0 bp -1.20 -> -1.13. The entry's
   conclusion ("E/F unchanged") stands; only E's level changes (now matching Test 2's E baseline). VALIDATION.md's
   self-calibration table is corrected with a dated note. Mismatch scores do not use truth and are unaffected.
+- 2026-12-25 ideas 3-4, round 2 (coordinator, user-approved; full record: analyses/robust_retrain/README.md).
+  Copies of 83 of the 212 training people (48 downloaded from the public 1000 Genomes mirror, regions only, reads
+  deleted after use, + the 35 local): thinned 20/10/5x and two shorter-fragment libraries at ~5, 10, 12 and 18x, so
+  depth and library are no longer tied; every copy made twice with different thinning seeds.  Found on the way:
+  crc32 thinning hashes with different seeds are not independent (affine), so combined filters use blake2b.
+  Depth-check dials re-tuned per model set by the shipped step E/E2 procedure on the 26 interval-group people
+  (full depth null).  Design (chosen on design data): idea 3 with every signal (`r2_all_every`); dropping fragment
+  signals still costs 0.04-0.06 at 10-20x.  Final scoring (once): 52 test people, improvement shipped -> round 1 ->
+  round 2: full 0.531 / 0.531 / 0.530; 20x 0.445 / 0.469 / 0.472; 10x 0.335 / 0.374 / 0.371; 5x 0.194 / 0.257 /
+  0.268.  Held-back platforms without Ultima, mean: -0.067 / -0.058 / -0.004 (0 bp -2.21 / -0.54 / -0.32); C2, C3,
+  E, F all better than round 1.  Repeat retrains (other thinning seeds; other boosting seed) agree to 0.001 on test
+  people at every depth; single platform datasets move up to 0.03 (Ultima 0.19).  Recommendation (user to decide;
+  nothing shipped): adopt round-2 idea 3; keep the mismatch warning.  Open: re-tuned 5-10x dials are gentler than
+  shipped (0 bp group at 5x 0.16 vs 0.22 with round 1).
