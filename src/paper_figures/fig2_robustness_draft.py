@@ -9,7 +9,8 @@ all of its own calls (score_robustness.py scope 'own'), with the share of repeat
   C  aligner, reference and single-end reads (HG00099, HG02011 where finished)
 
 Improvement pooled over spread groups as 1 - sum(n x error) / sum(n x guess error).
-Input: src/VNTR_Benchmark/figures/robustness_by_group.tsv.
+Input: src/VNTR_Benchmark/figures/robustness_by_group.tsv; panel A from
+robustness_by_group_depthcheck.tsv (vntrlen with its default depth-aware check, which acts below ~25x).
 
     python src/paper_figures/fig2_robustness_draft.py -> src/paper_figures/fig2_robustness_draft.{png,pdf}
 """
@@ -26,8 +27,13 @@ from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import style  # noqa: E402
-ROB = pl.read_csv(HERE.parent / "VNTR_Benchmark" / "figures" / "robustness_by_group.tsv", separator="\t",
-                  infer_schema_length=None).filter(pl.col("scope") == "own")
+_FIG = HERE.parent / "VNTR_Benchmark" / "figures"
+# depth section: vntrlen with its default depth-aware check on (score_robustness_depthcheck.py, 2026-12-26);
+# every other section from the original table
+ROB = pl.concat([pl.read_csv(_FIG / "robustness_by_group.tsv", separator="\t", infer_schema_length=None)
+                 .filter(pl.col("section") != "depth"),
+                 pl.read_csv(_FIG / "robustness_by_group_depthcheck.tsv", separator="\t", infer_schema_length=None)
+                 .drop("vntrlen_depth_check")], how="diagonal_relaxed").filter(pl.col("scope") == "own")
 INK, INK2 = "#191919", "#666666"
 TOOLS = [("vntrlen", "vntrlen", style.TOOL["vntrlen"]), ("danbing", "danbing-tk", style.TOOL["danbing"]),
          ("gangstr", "GangSTR", style.TOOL["gangstr"])]
@@ -91,7 +97,7 @@ for k, (title, groups) in enumerate(BANDS):
         ax.set_ylabel("improvement over guessing\nthe average (0 = no better)")
         ax.legend(frameon=False, fontsize=8, loc="upper left")
 fig.text(0.08, 0.725, "vntrlen and GangSTR: 52 test people; danbing-tk: a fixed random 20 of them.  Each tool on all "
-         "its own calls.\nShare of repeats called at full depth → 5×: vntrlen 100% → 100%, danbing-tk "
+         "its own calls; vntrlen with its default depth check.\nShare of repeats called at full depth → 5×: vntrlen 100% → 100%, danbing-tk "
          f"{rate('depth', 'full', 'danbing'):.0%} → {rate('depth', '5', 'danbing'):.0%}, GangSTR "
          f"{rate('depth', 'full', 'gangstr'):.0%} → {rate('depth', '5', 'gangstr'):.0%}.", fontsize=7.4, color=INK2)
 
