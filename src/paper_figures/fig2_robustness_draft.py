@@ -1,8 +1,8 @@
 """DRAFT main figure 2: how do the three tools hold up away from standard data?  Each tool is scored on
 all of its own calls (score_robustness.py scope 'own'), with the share of repeats it called alongside.
 
-  A  sequencing depth: improvement over guessing vs depth, for stable (0-24 bp spread), moderate
-     (25-299 bp) and highly variable (>=300 bp) repeats.  vntrlen and GangSTR: 52 test people;
+  A  sequencing depth: improvement over guessing vs depth, one plot per bp spread group as in figure 1's
+     scatter plots (1-24, 25-99, 100-299, 300-999, >=1000 bp; the 0 bp group is left out, as there).  vntrlen and GangSTR: 52 test people;
      danbing-tk: a fixed random 20 of them.
   B  platform and library: one person per dataset (HG002, HG005 from other labs; HG00514); improvement
      per repeat band and the share of repeats each tool called
@@ -40,6 +40,9 @@ TOOLS = [("vntrlen", "vntrlen", style.TOOL["vntrlen"]), ("danbing", "danbing-tk"
 BANDS = [("Stable repeats\n(0–24 bp spread)", ["0", "1-24"]),
          ("Moderate\n(25–299 bp)", ["25-99", "100-299"]),
          ("Highly variable\n(≥300 bp)", ["300-999", ">=1000"])]
+# panel A: the five spread groups of figure 1's scatter plots (0 bp spread left out, as there)
+A_GROUPS = [(f"{t} bp spread", [g]) for t, g in [("1–24", "1-24"), ("25–99", "25-99"), ("100–299", "100-299"),
+                                                   ("300–999", "300-999"), ("≥1,000", ">=1000")]]
 CMAP = style.DIVERGING
 NORM = TwoSlopeNorm(vmin=-1.0, vcenter=0.0, vmax=0.8)
 
@@ -72,11 +75,11 @@ fig = plt.figure(figsize=(11.5, 13.2))
 
 # ---------------------------------------------------------------- A: depth
 DEPTHS = [("5", 5), ("10", 10), ("15", 15), ("20", 20), ("full", 30)]
-YMIN = -1.5
-ga = fig.add_gridspec(1, 3, left=0.08, right=0.985, top=0.93, bottom=0.77, wspace=0.18)
+YMIN = -2.2
+ga = fig.add_gridspec(1, 5, left=0.08, right=0.985, top=0.93, bottom=0.77, wspace=0.12)
 fig.text(0.03, 0.965, "A", fontsize=13, fontweight="bold")
 fig.text(0.055, 0.965, "Sequencing depth", fontsize=10, fontweight="bold")
-for k, (title, groups) in enumerate(BANDS):
+for k, (title, groups) in enumerate(A_GROUPS):
     ax = fig.add_subplot(ga[0, k])
     ax.axhline(0, color="#9e9e9e", lw=0.8)
     for t, lab, col in TOOLS:
@@ -86,18 +89,28 @@ for k, (title, groups) in enumerate(BANDS):
         yy = [max(y, YMIN) if y is not None else np.nan for y in ys]
         ax.plot(xs, yy, color=col, lw=2, marker="o", ms=4.5, zorder=3, label=lab,
                 ls=":" if all(off) else "-")
+        if any(off) and not all(off):     # some points below the axis: mark them and print their values
+            ax.plot([x for x, o in zip(xs, off) if o], [YMIN] * sum(off), ls="none", marker="v", ms=6,
+                    color=col, mec="white", mew=0.6, zorder=4)
+            ov = [y for y, o in zip(ys, off) if o]
+            ax.text(30, YMIN + 0.07, f"{lab} ▼: {fmt(min(ov))} to {fmt(max(ov))}\n(off scale)", fontsize=6.5,
+                    ha="right", color=col, va="bottom")
         if all(off):
-            ax.text(30, YMIN + 0.07, f"{lab}: {fmt(min(ys))} to {fmt(max(ys))} (off scale)", fontsize=7, ha="right",
+            ax.text(30, YMIN + 0.07, f"{lab}: {fmt(min(ys))} to {fmt(max(ys))}\n(off scale)", fontsize=6.5, ha="right",
                     color=col, va="bottom")
     ax.set_ylim(YMIN - 0.05, 1.0)
-    ax.set_xticks([x for _, x in DEPTHS], ["5×", "10×", "15×", "20×", "full\n(29–62×)"])
+    ax.set_xticks([x for _, x in DEPTHS], ["5×", "10×", "15×", "20×", "full"], fontsize=7.5)
     ax.set_title(title, fontsize=9, fontweight="bold")
     ax.grid(axis="y", color="#eeeeee", lw=0.6)
+    if k > 0:
+        ax.tick_params(labelleft=False)
+    if k == len(A_GROUPS) - 1:
+        ax.legend(frameon=False, fontsize=8, loc="lower right")
     if k == 0:
         ax.set_ylabel("improvement over guessing\nthe average (0 = no better)")
-        ax.legend(frameon=False, fontsize=8, loc="upper left")
+
 fig.text(0.08, 0.725, "vntrlen and GangSTR: 52 test people; danbing-tk: a fixed random 20 of them.  Each tool on all "
-         "its own calls; vntrlen with its default depth check.\nShare of repeats called at full depth → 5×: vntrlen 100% → 100%, danbing-tk "
+         "its own calls; vntrlen with its default depth check.  Full depth = each person's own depth (29–62×).\nShare of repeats called at full depth → 5×: vntrlen 100% → 100%, danbing-tk "
          f"{rate('depth', 'full', 'danbing'):.0%} → {rate('depth', '5', 'danbing'):.0%}, GangSTR "
          f"{rate('depth', 'full', 'gangstr'):.0%} → {rate('depth', '5', 'gangstr'):.0%}.", fontsize=7.4, color=INK2)
 
