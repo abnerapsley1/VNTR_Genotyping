@@ -1,0 +1,442 @@
+# Plan: one sequencing variable at a time
+
+Draft for review, 2026-12-26.  Nothing in this plan has been run yet.  Each section ends with
+**Decisions** to approve, change or reject.
+
+## 1. Why, in one paragraph
+
+vntrlen does well on data made like its training data and worse on other labs' and machines' data. The
+data from other labs changes many things at once (lab, machine, library, read length, fragment length,
+GC coverage), so we cannot yet say which change does the damage. Example: test person HG00514 scores
+**0.54** on their usual 1000 Genomes data and **−0.79** on their HiSeq 2500 data. It is the same person,
+so the drop is all from how the data were made. The plan is to change one variable at a time, starting
+from our own standard reads, the way the depth test did. That tells us what hurts, how much, and what to
+fix. Then we fix the worst ones.
+
+## 2. The template: what the depth test did
+
+| Step | Depth test |
+|---|---|
+| Start from | The 52 test people's own 1000 Genomes CRAMs (the training conditions). |
+| Change | Kept a random share of read pairs (chosen by a hash of the read name), for 20x, 15x, 10x and 5x. |
+| Kept fixed | Everything else: same person, reads, alignment, read length, fragments and GC. |
+| Check the change worked | Measured depth of each copy against the target. |
+| Run | vntrlen, danbing-tk (a fixed random 20 of the 52), GangSTR. |
+| Score | Paper metrics per bp spread group (improvement over guessing, mean bp error, repeat_r), share of repeats called, 90% interval coverage. |
+| Fix | Depth-aware check (shipped), then training copies (idea 3, waiting for decision). |
+
+Every variable below follows the same steps, with three extra rules:
+
+1. **A no-change control.** Several changes need the reads aligned again. Each such copy gets a twin
+   that is aligned again *without* the change. Any difference between the twins is then from the change,
+   not from re-aligning. (Our re-align test showed re-aligning alone changes little: 0.56 vs 0.55.)
+2. **A same-depth control.** Changes that drop reads (fragment length, GC) also lower depth. Each such
+   copy gets a twin thinned to the same depth without the change. Then we are not measuring depth again.
+3. **Check the change worked.** vntrlen already measures read length, fragment length (insert median),
+   GC coverage ratio and depth for every sample (`run_info.json`). Each copy must hit its target before
+   it is scored.
+
+Things common to all sections:
+
+- **People.** Every level is first run on 20 test people (danbing-tk's fixed 20, so all three tools use the same people).
+  The final chosen levels are then run on all 52.
+- **Reads used.** Only the regions vntrlen reads: catalogue repeats ± padding, mates, and the depth-sampling
+  windows (as the platform test). This keeps each copy small.
+- **Re-aligning.** The same aligner and reference as the training data: BWA-MEM, GRCh38 full analysis set
+  with ALT handling, then duplicates marked. This is vntrlen's own `--realign` step.
+- **Nothing is overwritten.** All new work goes in a new folder, `src/vntrlen/validation/work/variables/<variable>/`,
+  with scripts in `src/vntrlen/validation/variables/`. New tables are kept apart from the current ones.
+- **Two extra outputs per copy:**
+  - Does the mismatch warning (`sample_unlike_training`) fire? It should fire when accuracy drops a lot.
+  - Results split by the repeat's own GC content as well as by spread group.
+
+## 3. What we have to work with
+
+| Base reads | Person | Use |
+|---|---|---|
+| 52 test people, 1000 Genomes NovaSeq PCR-free 2x150 | 52 people | One-variable tests (most sections) |
+| A0: HG002 NovaSeq PCR-free (Google lab) | HG002 | Base to rebuild A1–A3 (same lab), F (MGI), D (Ultima) |
+| C0: HG005 NovaSeq PCR-free (Google lab) | HG005 | Base to rebuild C1–C3 (same lab), E (Element) |
+| HG00514 1000 Genomes data (a test person) | HG00514 | Base to rebuild G (HiSeq 2500) |
+| The 12 real other-platform datasets | as above | The targets that rebuilt copies are compared with |
+
+Every real platform dataset therefore has a base dataset **from the same person**. That makes it possible
+to rebuild each platform from its parts and see how much of the real drop the parts explain (section 9).
+
+---
+
+## 4. Read length
+
+**What users have:**
+
+- 150 bases is the most common (training).
+- 100 bases: older HiSeq 2000/2500 runs and BGISEQ-500.
+- 125/126 bases: HiSeq 2500 (our G).
+- 75 bases: some older and NextSeq runs.
+- 250 bases: some runs; we cannot make reads longer.
+
+**How we copy it:**
+
+- Cut each read from its 3' end (the end where errors build up) to 126, 100 and 75 bases. Then re-align.
+- Pairs and fragments stay the same. Only the read length changes.
+
+**The catch, and the fix.** Shorter reads with the same number of pairs means fewer bases, so depth in
+bp drops: 100-base reads give 2/3 of the depth. Real 100-base data at "30x" would have more pairs. So we
+compare two ways:
+
+- **(a) Same pairs:** cut reads only. This shows the combined effect.
+- **(b) Same depth:** compare the 100-base copy with the 150-base twin thinned to the same depth in bp.
+  This isolates read length. Our 30x 100-base copy is about 20x, so it is compared with the 150-base 20x copy.
+
+**Levels:**
+
+| Read length | Arms |
+|---|---|
+| 150 | no-change control (re-aligned) |
+| 126 | (a), (b) |
+| 100 | (a), (b) |
+| 75 | (a), (b) |
+
+**Expected effect:**
+
+- Fewer reads fit inside a repeat, so "in-repeat" reads become rarer.
+- The gap between the two reads of a pair grows.
+- vntrlen's models were trained only at 150, so read-length-dependent signals may mislead it.
+
+**Limits:**
+
+- Cannot test reads longer than 150.
+- A read that, once cut, would now map into a repeat region from elsewhere is missed. This is rare, and
+  cut reads more often map *less* well, not more.
+
+**Effort:** small–medium (cut, re-align region reads, genotype). About 1 day for 20 people × 3 levels × 2 arms.
+
+**Decisions:**
+- [ ] Levels 126 / 100 / 75? (add or drop any)
+- [ ] Both arms (same pairs, same depth)?
+
+---
+
+## 5. Fragment length (insert size)
+
+**What users have:**
+
+- Training: middle value 395–463 bp.
+- Most other labs: 300–380 (PCR libraries and HiSeq X here: about 300–320).
+- Some: longer (G: 570).
+- Cell-free DNA: about 167.
+
+**How we copy it:**
+
+- Keep each read pair with a probability set by its fragment length, so the kept pairs have the target
+  middle value. Pairs are chosen by a hash of the read name, as for depth.
+- No re-aligning needed: the reads themselves do not change.
+
+**The catch, and the fix (important).**
+
+- The fragment length a file reports for a pair is measured on the reference. When a pair crosses a
+  repeat that is longer in this person than in the reference, the reported length is *shorter* than the
+  real fragment, by the extra repeat length.
+- So choosing pairs by the reported length would keep too many pairs over long repeats. That would change
+  the very signal vntrlen uses to measure length, making repeats look longer than they are.
+- The idea-3 "short-fragment" training copies were chosen this way, so they have this small bias. They
+  were training copies, not test results.
+- **Fix:** for pairs that cross a catalogue repeat, correct the reported length by the person's own
+  long-read repeat length before choosing. The long-read data give both copies; we use their average.
+- **Check:** after correction, fragments that cross repeats should have the same length spread as
+  fragments elsewhere.
+
+**Levels (target middle value):**
+
+| Target | Matches |
+|---|---|
+| ~430 | no-change control (same-depth twin) |
+| 370 | modest |
+| 320 | PCR / HiSeq X here |
+| 280 | short library |
+| 520 | long, near G (only the upper part kept, so depth falls a lot) |
+
+**Same-depth control:**
+
+- Shortening by choosing pairs keeps about 30–60% of pairs, so depth falls to roughly 10–18x.
+- Every level is compared with the plain-thinned twin at the same depth.
+
+**Limits:**
+
+- We can only *choose* from the fragments that exist. That gives a shifted, narrower spread, not a real
+  short library's shape.
+- 167 bp (cell-free DNA) is out of reach: too few such pairs in these libraries.
+
+**Effort:** small (no re-aligning). About half a day.
+
+**Decisions:**
+- [ ] Use the repeat-corrected fragment length for choosing (recommended)?
+- [ ] Levels 370 / 320 / 280 / 520?
+- [ ] Re-make the idea-3 short-fragment training copies with the corrected method before any adoption?
+
+---
+
+## 6. PCR
+
+PCR is not one thing. In these data it shows up as four effects, three of which are handled elsewhere:
+
+| PCR effect | Seen in our data (A0 → A1, C0 → C1) | Where it is tested |
+|---|---|---|
+| Shorter fragments | 379 → 302, 365 → 304 | Section 5 |
+| Flatter GC coverage | 1.25 → 1.08, 1.24 → 1.07 | Section 7 |
+| Duplicate reads | to be measured from the real files | **This section** |
+| Slipped copies inside repeats (a motif copy gained or lost during copying) | not measured | **This section, part 2** |
+
+**Part 1: duplicates.**
+
+- vntrlen skips reads marked as duplicates. So duplicates matter only when the user did not mark them,
+  or when marking misses some.
+- **How we copy it:** add extra copies of a share of read pairs, chosen by a hash of the read name.
+  Make two copies of each level:
+  - one with duplicates marked (as most pipelines do);
+  - one not marked.
+- **Levels:**
+
+  | Duplicate share | Matches |
+  |---|---|
+  | 0 | control |
+  | 5% | PCR-free typical |
+  | 15% | PCR typical |
+  | 30% | high |
+
+  Before running, measure the real duplicate rates in A0/A1/C0/C1/F and use them to set the levels.
+- **Effort:** small.
+
+**Part 2: slipped copies inside repeats (needs simulation).**
+
+- In a fraction of reads that lie inside a repeat, add or remove one motif copy, then re-align.
+- **Levels:** 0, 1%, 3% of in-repeat reads.
+- Real rates for VNTRs (long motifs) are thought to be low; slippage is mostly an issue for short tandem
+  repeats. So this may matter little, but it is cheap to check once the read-editing code exists
+  (section 8).
+- **Effort:** medium (edits read sequences).
+
+**Part 3: rebuild PCR from its parts.**
+
+- Apply A1's measured fragment length, GC curve and duplicate rate to A0 together. Does the score drop
+  match the real A0 → A1 drop (0.40 → 0.26)?
+- Same for C0 → C1 (0.36 → 0.22).
+- If yes, PCR is fully explained by these parts. If not, the remainder is something we have not copied.
+
+**Decisions:**
+- [ ] Duplicate levels (after measuring the real rates)?
+- [ ] Include part 2 (slippage) now, or later with section 8?
+- [ ] Part 3 rebuild for A1 and C1?
+
+---
+
+## 7. GC bias
+
+**What users have** (GC-rich coverage ratio = depth in 55–65% GC windows ÷ depth in 30–40% GC windows):
+
+| Data | Ratio |
+|---|---|
+| Training | 1.05–1.34 |
+| PCR / HiSeq X here | ~1.0–1.1 |
+| Ultima | 0.90 |
+| MGI | 0.85 |
+| Element | 0.79 |
+| HiSeq 2500 (G) | 0.51 |
+
+GC bias hits GC-rich repeats hardest. It fits the 10–30% underestimates of long repeats seen on Element,
+MGI and Ultima.
+
+**How we copy it:**
+
+- Work out each fragment's GC share from the reference sequence it spans. (For pairs crossing a repeat,
+  the repeat's own motif GC is used, so its length does not matter.)
+- Keep each pair with probability *target coverage at that GC ÷ this person's coverage at that GC*,
+  scaled so the highest is 1. Pairs are chosen by hash.
+- No re-aligning needed.
+
+**Two kinds of levels:**
+
+- **Strength sweep:** target ratios 1.05, 0.85, 0.65, 0.5. The target curve is the person's own curve,
+  tilted. The no-change control is the person's own ratio, about 1.25.
+- **Copy a real lab:** use the exact GC curves vntrlen measured on E, F, G and A1.
+
+**Same-depth control:** yes. Lowering GC-rich coverage drops reads.
+
+**Extra arm:** run every GC copy with and without vntrlen's `--gc-correct` (Test 4). This shows whether
+the existing GC correction recovers the loss. If it does, the fix is simply to recommend or switch on
+`--gc-correct` when the ratio is out of range.
+
+**Limits:**
+
+- We can only *remove* coverage. So we can lower GC-rich coverage, but cannot raise it above the person's own.
+- Ratios above ~1.3 (some PCR-free runs) can be made only by removing AT-rich pairs instead, at a further cost in depth.
+
+**Effort:** small–medium. About 1 day.
+
+**Decisions:**
+- [ ] Strength levels 1.05 / 0.85 / 0.65 / 0.5?
+- [ ] "Copy a real lab" arms for E, F, G, A1?
+- [ ] With and without `--gc-correct`?
+
+---
+
+## 8. Machine and chemistry
+
+After read length, fragments, PCR and GC are taken out, what is left of "machine" is mostly the
+**pattern of reading errors** and **read-length variation**:
+
+| Machine | Main traits |
+|---|---|
+| Illumina (all) | Few errors, mostly wrong bases, rising toward the read's end |
+| MGI/DNBSEQ | Similar, different pattern |
+| Element | Very few errors |
+| Ultima | Single reads, lengths vary widely, extra/missing bases in runs of one letter (homopolymers) |
+
+vntrlen does not use base qualities, so quality scores matter only through alignment.
+
+**Step 1: measure** each real dataset's error pattern outside repeats, from the reads we already have
+(A0–A3, C0–C3, D, E, F, G vs the base data):
+
+- wrong-base rate by position in the read;
+- extra/missing base rate, and the rate in runs of one letter;
+- read-length spread.
+
+This is cheap, and gives a table that belongs in the paper either way.
+
+**Step 2: copy each error type alone** (edit read sequences, then re-align; no-change control is the re-aligned twin):
+
+| Error type | Levels |
+|---|---|
+| Wrong bases, even along the read | 0.5%, 1%, 2% |
+| Wrong bases, rising toward the end | matched to the worst measured dataset |
+| Extra/missing bases in runs of one letter | Ultima's measured rate, and 2× |
+| Read-length variation | Ultima's measured spread, single-end |
+
+**Limits:**
+
+- Real chemistries make errors that depend on the sequence. A plain random copy can miss those. Where
+  that seems to matter, a read simulator built from the measured profiles (e.g. ART or NEAT) is the next step.
+- A whole real machine cannot be copied. Section 9 measures how much is left over after rebuilding.
+
+**Effort:**
+- Step 1: small.
+- Step 2: medium (sequence editing + re-aligning). About 2 days.
+
+**Decisions:**
+- [ ] Step 1 measurement table (recommended in any case)?
+- [ ] Which error types and levels in step 2?
+- [ ] Use a read simulator now, or only if step 2 leaves a large unexplained part?
+
+---
+
+## 9. Putting it together: rebuild each real platform from its parts
+
+For each real dataset, start from the same person's base data and apply all of its measured traits at once:
+
+- read length;
+- fragment length;
+- GC curve;
+- duplicates;
+- error pattern;
+- depth.
+
+Then compare three scores:
+
+| | Score |
+|---|---|
+| Base data | e.g. HG00514 1000 Genomes: 0.54 |
+| Rebuilt copy | ? |
+| Real data | e.g. G HiSeq 2500: −0.79 |
+
+**Share explained** = (base − rebuilt) / (base − real).
+
+- Near 100%: we know the cause, and copies like these can train vntrlen to resist it (idea 3, extended).
+- Near 0%: the cause is something we did not copy (lab-specific chemistry, or something about the person or sample).
+
+Also add the traits one at a time, in a fixed order, to see which step makes the biggest drop.
+
+| Rebuild | From |
+|---|---|
+| G | HG00514 1000 Genomes data (training lab and machine) |
+| A1, A2, A3 | A0 (same lab: isolates PCR and machine) |
+| C1, C2, C3 | C0 |
+| F (MGI) | A0 |
+| D (Ultima) | A0 |
+| E (Element) | C0 |
+
+**Caveat:** A0 and C0 are not identical to training data themselves (another lab: 0.40 / 0.36 vs 0.53).
+The rebuilds explain the change *from A0/C0*, not from training.
+
+**Effort:** small once sections 4–8 exist (they supply the tools). About 1 day.
+
+**Decisions:**
+- [ ] Do the rebuilds? All 12, or G + one per machine first?
+- [ ] One-at-a-time order: read length → fragments → GC → duplicates → errors → depth?
+
+---
+
+## 10. After measuring: making vntrlen resist what hurts
+
+For each variable that clearly hurts, the options are, in order of effort:
+
+1. **State the limit.** Give the tested range in the docs, plus a flag when a sample is outside it.
+   vntrlen already measures read length, fragment length and GC ratio, so these flags are cheap.
+2. **Use an existing fix.** For example `--gc-correct` for GC, if section 7 shows it works.
+3. **Train on copies.** This is idea 3, extended: add training copies with that variable changed (shorter
+   reads, other GC curves, error-injected reads). Same training-people pool and fair-testing rules as
+   rounds 1–2. This is the main tool, and round 2 showed it costs nothing at full depth.
+4. **Change the signals.** Make signals relative to the sample's own read length or fragment length
+   (e.g. in-repeat reads per read length) so they mean the same thing across platforms.
+
+Which fix for which variable is decided after the measurements, variable by variable.
+
+---
+
+## 11. Order, effort and output
+
+| Order | Section | Why this order | Effort |
+|---|---|---|---|
+| 1 | 8 step 1: measure real error patterns + duplicate rates | Cheap; sets the levels for 6 and 8 | ~½ day |
+| 2 | 5 Fragment length | No re-aligning; also fixes the idea-3 copy method | ~½ day |
+| 3 | 7 GC bias | No re-aligning; likely the biggest single effect | ~1 day |
+| 4 | 4 Read length | First test that needs re-aligning (builds that pipeline) | ~1 day |
+| 5 | 6 PCR (duplicates, rebuild) | Uses 5 and 7 | ~½ day |
+| 6 | 8 step 2: error injection | Uses the re-align pipeline | ~2 days |
+| 7 | 9 Rebuilds | Uses all of the above | ~1 day |
+| then | 10 Fixes | After you review the results | — |
+
+Total for sections 4–9: roughly 1–1.5 weeks of computer time on 20 people, plus the final 52-person runs.
+
+**Paper figure:** one row per variable, laid out like figure 2 panel A:
+
+- x = level (read length, fragment length, GC ratio, duplicate share, error rate);
+- one plot per spread group;
+- three tools per plot.
+
+Plus a bar chart showing how much of each real platform's drop the rebuild explains.
+
+---
+
+## 12. All decisions in one list
+
+1. Read length: levels 126 / 100 / 75, both arms.
+2. Fragment length:
+   - use the repeat-corrected method;
+   - levels 370 / 320 / 280 / 520;
+   - re-make the idea-3 copies with the corrected method.
+3. PCR:
+   - duplicate levels (set after measuring);
+   - slippage now or later;
+   - rebuild A1 and C1.
+4. GC:
+   - strength levels;
+   - copy-a-lab arms;
+   - with and without `--gc-correct`.
+5. Machine:
+   - measurement table;
+   - error types and levels;
+   - read simulator now or later.
+6. Rebuilds: all 12 or a subset; one-at-a-time order.
+7. People: 20 for the level sweeps, then all 52 for the chosen levels.
+8. Tools: all three in every test (danbing-tk on the fixed 20)?
+9. Order of work as in section 11?
