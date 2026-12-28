@@ -707,7 +707,7 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
   attempt-3 simulator to save time (`simulation/run_pilot_tuned.py`: NEAT with uniform errors 0.2% per base,
   BWA, then the sequence-dependent errors with HG00514's learned settings, unchanged for everyone, which also
   tests whether they carry over to other people). First driver: HG01167 -> HG03704 -> HG02011 (12 threads).
-- 2026-12-28 16:50 (phase 1, **tuning attempt 3 result: still fails**):
+- 2026-12-28 16:10 (phase 1, **tuning attempt 3 result: still fails**):
   - The 5.3 M HG00514 pairs touching repeats were given the sequence-dependent errors (plus 0.2% uniform
     errors), re-aligned (BWA as vntrlen does) and put back (split 58 min, errors 12 min, BWA 17 min, merge
     22 min on the shared machine). vntrlen: all repeats **0.03** (real 0.54); spread 0: -0.24; mismatch score
