@@ -707,3 +707,32 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
   attempt-3 simulator to save time (`simulation/run_pilot_tuned.py`: NEAT with uniform errors 0.2% per base,
   BWA, then the sequence-dependent errors with HG00514's learned settings, unchanged for everyone, which also
   tests whether they carry over to other people). First driver: HG01167 -> HG03704 -> HG02011 (12 threads).
+- 2026-12-28 16:50 (phase 1, **tuning attempt 3 result: still fails**):
+  - The 5.3 M HG00514 pairs touching repeats were given the sequence-dependent errors (plus 0.2% uniform
+    errors), re-aligned (BWA as vntrlen does) and put back (split 58 min, errors 12 min, BWA 17 min, merge
+    22 min on the shared machine). vntrlen: all repeats **0.03** (real 0.54); spread 0: -0.24; mismatch score
+    2.24. The read-level statistics inside repeats now match (see the fit above), but the accuracy did not move.
+  - Signal swap again: simulated signals with real depth -> -0.08; with real in-repeat counts -> -0.38;
+    everything real except depth -> -0.42. So the depth signals are still the main problem.
+  - **New finding: the problem is repeat by repeat, not group by group.** For repeats of 300 bp or more, the
+    simulated array depth differs from the same person's real array depth by a typical factor of 1.43 (standard
+    deviation of the log ratio 0.36), although both come from the same genome. Two *different* real people
+    agree with each other more closely (correlation of their depth ratios 0.79 at 150-500 bp) than the
+    simulation agrees with the person it copies (0.61).
+  - Example (chr10:112,455,147, GC-rich, both copies 72 units, same as the reference length): real 126 reads,
+    simulated 759. The extra simulated reads come from all over the genome: e.g. a long (TTCCCCC)n satellite
+    array in HG00514's genome copy 2 (aligned to GRCh38 chr9). Such reads have no good place in GRCh38 and BWA
+    puts them, poorly aligned (47 of 150 bases clipped, 14 differences) but with MAPQ >= 1, at look-alike
+    catalogue repeats. In the real data these reads are mostly missing: real Illumina reads that start with very
+    C-rich or G-rich sequence are under-represented (reads whose first 25 bases have >= 18 C: 0.3-0.5 of the
+    simulated count in random windows) and garbled (C-runs of 8+ bases: 16-44 clipped bases per read vs < 1).
+    The same happens for very AT-rich sequence: fragments under 5% GC near repeats are 8x more common in the
+    simulation (11,094 vs 1,327).
+  - Ruled out: the BWA version (vntrlen's own BWA re-alignment of real data gives the same calls, VALIDATION.md
+    realignment check); the overall GC curve (fragment counts by GC agree within 5-10% from 10% to 85% GC);
+    overall chromosome shares (within 5%, except Epstein-Barr virus and mitochondria, absent from the
+    assemblies).
+  - Measuring now: real vs simulated read counts by the base composition of the first 25 bases, over all reads
+    (2% sample of each whole CRAM, unmapped reads included), to learn how strongly real Illumina loses
+    extreme-composition reads genome-wide (attempt 4 candidate: remove simulated pairs by that table, plus the
+    sequence-dependent errors applied genome-wide rather than only at catalogue repeats).

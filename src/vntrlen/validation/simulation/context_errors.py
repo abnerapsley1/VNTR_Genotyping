@@ -63,7 +63,17 @@ def lifted(sid: str, tag: str) -> dict[str, tuple[np.ndarray, np.ndarray, np.nda
     gc = pl.read_parquet(WORK / "features" / "real" / f"{sid}.{FEAT}.features.parquet",
                          columns=["locus_id", "array_gc"]).drop_nulls()
     gc = gc.with_columns(g=pl.col("array_gc").map_elements(gbin, return_dtype=pl.Int8))
-    lf = pl.concat([pl.read_parquet(od / f"{sid}.{h}.lifted.parquet") for h in (0, 1)])
+    parts = []
+    for h in (0, 1):
+        f = od / f"{sid}.{h}.lifted.parquet"
+        if not f.exists():          # not collected for this tag: carry the repeats over here (cached)
+            f = WORK / "lifted" / f"{sid}.{h}.lifted.parquet"
+            if not f.exists():
+                import repeat_dropout as rd
+                f.parent.mkdir(parents=True, exist_ok=True)
+                rd.lift(sid, h, rd.catalogue(sid)).write_parquet(f)
+        parts.append(pl.read_parquet(f))
+    lf = pl.concat(parts)
     lf = lf.join(gc.select("locus_id", "g"), on="locus_id").sort("contig", "start")
     return {c[0]: (d["start"].to_numpy(), d["end"].to_numpy(), d["g"].to_numpy()) for c, d in lf.group_by("contig")}
 
@@ -294,6 +304,71 @@ def fastq_only(sid: str, tag: str, params: str, base: float, out_tag: str) -> No
     log(f"{sid}: {len(pairs):,} changed pairs written as FASTQ")
 
 
+def _mutate_hap(args) -> int:
+    sid, h, src, dst, params, base, tag = args
+    m = json.loads((WORK / "models" / params / "context_errors.json").read_text())
+    e, hz = np.asarray(m["e"]), np.asarray(m["h"])
+    rep = lifted(sid, tag)
+    i1 = subprocess.Popen(["pigz", "-dc", "-p", "2", str(src[0])], stdout=subprocess.PIPE, text=True, bufsize=1 << 20)
+    i2 = subprocess.Popen(["pigz", "-dc", "-p", "2", str(src[1])], stdout=subprocess.PIPE, text=True, bufsize=1 << 20)
+    o = [open(f"{d}.part", "wb") for d in dst]
+    z = [subprocess.Popen(["pigz", "-p", "3", "-c"], stdin=subprocess.PIPE, stdout=o[k], text=True,
+                          bufsize=1 << 20) for k in range(2)]
+    n_changed = 0
+    a1, a2 = i1.stdout, i2.stdout
+    w1, w2 = z[0].stdin, z[1].stdin
+    starts = {c: v[0] for c, v in rep.items()}
+    while True:
+        h1 = a1.readline()
+        if not h1:
+            break
+        s1, p1, q1 = a1.readline(), a1.readline(), a1.readline()
+        h2, s2, p2, q2 = a2.readline(), a2.readline(), a2.readline(), a2.readline()
+        name = h1[1:].split("/", 1)[0].rstrip()
+        contig, fs, fe = parse(name)
+        st = starts.get(contig)
+        touch = False
+        if st is not None:
+            k = int(np.searchsorted(st, fe)) - 1
+            en = rep[contig][1]
+            touch = any(en[j] > fs for j in range(k, max(-1, k - 6), -1))
+        if touch or base > 0:
+            m1, m2 = _err_pair(name, s1.rstrip(), s2.rstrip(), rep, base, e, hz, 1)
+            s1, s2 = m1 + "\n", m2 + "\n"
+            n_changed += touch
+        w1.write(h1 + s1 + p1 + q1)
+        w2.write(h2 + s2 + p2 + q2)
+    for p in (i1, i2):
+        if p.wait():
+            raise RuntimeError(f"pigz -d failed for {src}")
+    for k in range(2):
+        z[k].stdin.close()
+        if z[k].wait():
+            raise RuntimeError("pigz failed")
+        o[k].close()
+        os.replace(f"{dst[k]}.part", dst[k])
+    return n_changed
+
+
+def mutate_fastq(sid: str, src_tag: str, params: str, base: float, out_tag: str) -> None:
+    """Sequence-dependent errors added to the simulated FASTQ before alignment (same model and seed rule
+    as `apply`; reads that touch no catalogue repeat are copied unchanged unless base > 0)."""
+    sd, od = WORK / "reads" / src_tag / sid, WORK / "reads" / out_tag / sid
+    od.mkdir(parents=True, exist_ok=True)
+    jobs = []
+    for h in (0, 1):
+        src = [sd / f"{sid}.{h}_r{k}.fastq.gz" for k in (1, 2)]
+        dst = [od / f"{sid}.{h}_r{k}.fastq.gz" for k in (1, 2)]
+        if not all(d.exists() for d in dst):
+            jobs.append((sid, h, src, dst, params, base, src_tag))
+    lifted(sid, src_tag)            # carry the repeats over once, before the two workers start
+    t0 = time.time()
+    with ProcessPoolExecutor(2) as ex:
+        n = sum(ex.map(_mutate_hap, jobs))
+    (od / "context.json").write_text(json.dumps(dict(params=params, base=base, source=src_tag, pairs_changed=n)))
+    log(f"{sid}: {n:,} pairs touching repeats given sequence-dependent errors in {time.time() - t0:.0f}s")
+
+
 def apply(sid: str, tag: str, params: str, base: float, out_tag: str, threads: int) -> None:
     m = json.loads((WORK / "models" / params / "context_errors.json").read_text())
     od = WORK / "context" / out_tag / sid
@@ -331,7 +406,7 @@ def apply(sid: str, tag: str, params: str, base: float, out_tag: str, threads: i
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["fit", "apply", "fastq"])
+    ap.add_argument("cmd", choices=["fit", "apply", "fastq", "mutate"])
     ap.add_argument("sample")
     ap.add_argument("--tag", default="standard")
     ap.add_argument("--params", default=None)
@@ -342,6 +417,8 @@ def main() -> None:
     a = ap.parse_args()
     if a.cmd == "fit":
         fit(a.sample, a.tag, a.base, a.per_class, a.threads)
+    elif a.cmd == "mutate":
+        mutate_fastq(a.sample, a.tag, a.params or a.sample, a.base, a.out)
     elif a.cmd == "fastq":
         fastq_only(a.sample, a.tag, a.params or a.sample, a.base, a.out)
     else:
