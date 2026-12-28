@@ -280,6 +280,20 @@ def fit(sid: str, tag: str, base: float, per_class: int, threads: int) -> None:
 
 
 # --- apply ---------------------------------------------------------------------------------------------------
+def fastq_only(sid: str, tag: str, params: str, base: float, out_tag: str) -> None:
+    """Re-write the changed pairs' FASTQ (same seed, so the same errors as `apply` gave them)."""
+    m = json.loads((WORK / "models" / params / "context_errors.json").read_text())
+    od = WORK / "context" / out_tag / sid
+    if not (od / "touch_collated.bam").exists():
+        sh(f"{SAMTOOLS} collate -u --reference {REF} -o {od}/touch_collated.bam {od}/touch.cram {od}/collate_tmp")
+    pairs = read_pairs(od / "touch_collated.bam")
+    f1, f2 = od / "touch_r1.fq", od / "touch_r2.fq"
+    write_fastq(pairs, lifted(sid, tag), {"": (m["e"], m["h"])}, base, f1, f2)
+    sh(f"gzip -f {f1} & gzip -f {f2} & wait")
+    (od / "touch_collated.bam").unlink()
+    log(f"{sid}: {len(pairs):,} changed pairs written as FASTQ")
+
+
 def apply(sid: str, tag: str, params: str, base: float, out_tag: str, threads: int) -> None:
     m = json.loads((WORK / "models" / params / "context_errors.json").read_text())
     od = WORK / "context" / out_tag / sid
@@ -309,14 +323,15 @@ def apply(sid: str, tag: str, params: str, base: float, out_tag: str, threads: i
        f"&& mv {out}.part {out} && {SAMTOOLS} index -@ {threads} {out}")
     (WORK / "cram" / out_tag / f"{sid}.context.json").write_text(json.dumps(dict(params=params, e=m["e"], h=m["h"],
                                                                                    base=base, source=tag)))
-    for f in (f1, f2, od / "touch_collated.bam"):
-        f.unlink()
+    # the changed pairs are kept (gzip) for danbing-tk, which reads FASTQ (tools.py swaps them in)
+    sh(f"gzip -f {f1} & gzip -f {f2} & wait")
+    (od / "touch_collated.bam").unlink()
     log(f"{sid}: wrote {out} ({time.time() - t0:.0f}s)")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["fit", "apply"])
+    ap.add_argument("cmd", choices=["fit", "apply", "fastq"])
     ap.add_argument("sample")
     ap.add_argument("--tag", default="standard")
     ap.add_argument("--params", default=None)
@@ -327,6 +342,8 @@ def main() -> None:
     a = ap.parse_args()
     if a.cmd == "fit":
         fit(a.sample, a.tag, a.base, a.per_class, a.threads)
+    elif a.cmd == "fastq":
+        fastq_only(a.sample, a.tag, a.params or a.sample, a.base, a.out)
     else:
         apply(a.sample, a.tag, a.params or a.sample, a.base, a.out, a.threads)
 

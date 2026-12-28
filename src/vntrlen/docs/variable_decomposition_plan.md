@@ -689,3 +689,21 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
   Applied to the attempt-1 HG00514 data: the 5.3 M pairs that touch a repeat get the errors and are re-aligned
   with BWA (as vntrlen does) and put back in place of the old ones (BWA aligns pairs independently, so this
   equals re-aligning everything). Running.
+- 2026-12-28 14:10 (phase 1, **regions-only check, HG00514, untuned simulator: regions-only does NOT stand in
+  for the whole genome**):
+  - Simulated only the repeat regions (+/- 11 kb) and vntrlen's depth windows, carried to each genome copy
+    (`simulation/regions_only.py`): 995 + 986 Mb of the two copies (about 64% of the genome, because the
+    11 kb padding covers so much). NEAT time was not lower (76 + 69 min on a busy machine vs 67 + 85 min);
+    BWA used 22% of the whole-genome CPU time (17 vs 76 CPU-hours); CRAM 15.6 GB vs 48 GB.
+  - vntrlen on it vs on the whole-genome simulation of the same settings: only **81%** of repeats get the same
+    whole-unit estimate (92% within one unit). The sample profile shifts: MAPQ-0 share of reads 0.8% vs 2.6%
+    (the reads from similar sequences elsewhere in the genome are missing, so reads at repeats look more
+    unique), GC-rich ratio 1.15 vs 1.30, depth 33.9 vs 32.3x. Improvement over guessing 0.09 vs -0.02 (both far
+    from real 0.54, as expected for the untuned simulator; the point is that the two do not agree).
+  - **Verdict:** phase 2 cannot use the regions-only shortcut as built; it changes the answer by itself.
+    Whole-genome simulation is needed (or a much wider region set, which would lose most of the saving).
+- 2026-12-28 14:10 (phase 1, compute decision): the NEAT step does not depend on the tuning still being tested
+  (attempt 3 changes only reads in repeats, after alignment), so the remaining people were started with the
+  attempt-3 simulator to save time (`simulation/run_pilot_tuned.py`: NEAT with uniform errors 0.2% per base,
+  BWA, then the sequence-dependent errors with HG00514's learned settings, unchanged for everyone, which also
+  tests whether they carry over to other people). First driver: HG01167 -> HG03704 -> HG02011 (12 threads).

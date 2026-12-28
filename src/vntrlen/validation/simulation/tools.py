@@ -86,15 +86,25 @@ def danbing(tag: str, sid: str, depths: list[str]) -> None:
     procs = [subprocess.Popen(["bash", "-c", f"{rdt.MEMBUF} 4 < {fifo[d]} | {DANBING} -gc 85 3 -kf 4 1 -cth 45 -k 21 "
                                f"-qs {RPGG} -fq /dev/stdin -p {rdt.THREADS[d]} -o {out[d]} > /dev/null 2> {out[d]}.log"],
                               start_new_session=True) for d in todo]
-    rd = WORK / "reads" / tag / sid
+    # tuned data (context_errors.py): the source FASTQ with the changed pairs swapped for their new version
+    ctx = WORK / "cram" / tag / f"{sid}.context.json"
+    src_tag = json.loads(ctx.read_text())["source"] if ctx.exists() else tag
+    rd = WORK / "reads" / src_tag / sid
     r1 = " ".join(str(rd / f"{sid}.{h}_r1.fastq.gz") for h in (0, 1))
     r2 = " ".join(str(rd / f"{sid}.{h}_r2.fastq.gz") for h in (0, 1))
     args = " ".join(f"{fraction(tag, sid, d)!r} {fifo[d]}" for d in todo)
+    pr = ("awk -F'\\t' '{sub(/\\/1$/,\"\",$1); sub(/\\/2$/,\"\",$5); "
+          "print $1\"\\n\"$2\"\\n+\\n\"$4\"\\n\"$5\"\\n\"$6\"\\n+\\n\"$8}'")
+    stream = f"paste <(zcat {r1} | paste - - - -) <(zcat {r2} | paste - - - -) | {pr}"
+    if ctx.exists():
+        cd = WORK / "context" / tag / sid
+        drop = ("awk -F'\\t' 'NR==FNR {skip[\"@\"$1]=1; next} {n=$1; sub(/\\/1$/,\"\",n); if (!(n in skip)) print}' "
+                f"{cd / 'touch_names.txt'} -")
+        stream = (f"{{ paste <(zcat {r1} | paste - - - -) <(zcat {r2} | paste - - - -) | {drop} | {pr}; "
+                  f"paste <(zcat {cd / 'touch_r1.fq.gz'} | paste - - - -) <(zcat {cd / 'touch_r2.fq.gz'} | "
+                  f"paste - - - -) | {pr}; }}")
     try:
-        sh(f"paste <(zcat {r1} | paste - - - -) <(zcat {r2} | paste - - - -) | "
-           "awk -F'\\t' '{sub(/\\/1$/,\"\",$1); sub(/\\/2$/,\"\",$5); "
-           "print $1\"\\n\"$2\"\\n+\\n\"$4\"\\n\"$5\"\\n\"$6\"\\n+\\n\"$8}' | "
-           f"{CRCTHIN} fastq 1 {args}")
+        sh(f"{stream} | {CRCTHIN} fastq 1 {args}")
         for p in procs:
             if p.wait() != 0:
                 raise RuntimeError(f"danbing-tk failed for {tag}/{sid}")
