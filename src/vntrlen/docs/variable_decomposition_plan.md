@@ -763,3 +763,7 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
     Script `simulation/seq_errors.py mutate` (fast: about 40 min per person).
   - First start deadlocked (worker processes copied from a busy parent); restarted at 17:21 with a safe start
     method. Next: align, run vntrlen, score against real.
+- 2026-12-28 18:10 (phase 1, attempt 4, HG00514): read changes done in 46 min (6 workers). 337,295,237 of
+  338,222,997 pairs kept (0.27% dropped: very G/C-run-dense pairs are rare genome-wide but concentrated at some
+  repeats). Alignment (BWA, about 5 h) started 18:07; then vntrlen and scoring. HG01167's NEAT reads (0.2%
+  errors) finished 17:43 and are kept; its later steps wait for the attempt-4 verdict.
