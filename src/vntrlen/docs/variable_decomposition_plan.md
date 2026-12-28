@@ -559,4 +559,27 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
       written in NEAT's own GC-model format, with NEAT's window set to the person's middle fragment length so
       the window is the fragment.
     - NEAT's random variants turned off (`mutation_rate: 0`): the assemblies already carry the person's own variants.
+- 2026-12-28 (phase 1, models and first run):
+  - All 16 assemblies downloaded (0.72-0.91 GB each, bgzipped FASTA).
+  - **Truth check started** (`simulation/truth.py`): each downloaded haplotype is aligned to GRCh38 (primary
+    chromosomes; minimap2 2.31 `-ax asm20 --eqx -Y`) and vamos (2.1.7, contig mode) is run with the same motif
+    file the truth came from, restricted to the 60,504 catalogue repeats. The result is compared with
+    gt_long repeat by repeat. If they agree, the downloaded assemblies are the ones the truth came from.
+  - **Learned models** (`simulation/learn_models.py`, per person, from their own real CRAM): fragment-length
+    histogram (7 M pairs from 600 random 100 kb windows), GC weights, NEAT error/quality model (2 M pairs of chr20).
+    HG00514: middle fragment 445 bp (mean 456; 10-90%: 329-600), quality levels 2/3/4/5/6/10/20/30, average
+    error from qualities 0.31%, duplicates 10.3% of reads (not simulated; vntrlen skips duplicates).
+  - **Problem found and fixed (GC weights):** the first GC curve had a spike at 36% GC. Cause: collapsed repeats
+    (satellite arrays) where reads from many genome copies pile onto one reference copy. Fix: leave out 1 kb
+    stretches with more than 3x the usual number of fragment starts (148 of ~60,000 left out). The curve is now
+    smooth: weight rises from 0.68 at 30% GC to 0.80 at 60% and 0.92 at 72% GC (more reads from GC-rich DNA, as
+    the training data's GC-rich ratio of ~1.25 says).
+  - **Depth calibration** (`simulation/calibrate.py`): GRCh38 chr20 simulated at the real depth (33.3x) with
+    HG00514's models and aligned the vntrlen way gives a measured depth of 33.1x. So NEAT's coverage setting
+    gives almost exactly the depth vntrlen measures (factor k = 1.004). Decision: k = 1.0 for everyone (each
+    copy at half the real depth); the measured depth of every simulated genome is checked against the real one.
+    (A first formula compared with real chr20, which sits 3% above the genome average because it is GC-rich;
+    that was the wrong target and was corrected before use.)
+  - NEAT speed: chr20 (64 Mb) at 33x in 2 min with 20 threads.
+  - **HG00514 whole-genome simulation started** (both copies, 16.6x each, 20 threads); then alignment.
 
