@@ -1,7 +1,74 @@
-# Plan: one sequencing variable at a time
+# Plan: one sequencing variable at a time (simulation first)
 
-Draft for review, 2026-12-26.  Nothing in this plan has been run yet.  Each section ends with
-**Decisions** to approve, change or reject.
+Started 2026-12-26; restructured 2026-12-28 to put simulated reads first (user decision).  This is the
+working record: everything done is written here as it happens (section 0 and the progress log, section 13).
+Sections 4-9 end with **Decisions**; those were first written for real reads and now serve phase 3.
+
+## 0. Approach and status (simulation first, decided 2026-12-28)
+
+| Phase | What | Status |
+|---|---|---|
+| 1 | **Simulator pilot**: simulate reads at the standard training conditions from the long-read genome sequences of 8 test people; check the simulated reads score like those people's real reads | starting 2026-12-28 |
+| 2 | **Simulated campaign**: change one variable at a time in the simulator (depth, read length, fragment length, PCR, GC, machine/chemistry) | after phase 1 passes |
+| 3 | **Real reads**: check the phase 2 findings on real data (sections 4-9 below, plus deep public data) | after phase 2 |
+| 4 | **Fixes** (section 10) | after review |
+
+Decisions of 2026-12-28 (user's answers to the eight questions):
+
+1. The running real-read read-length test is **stopped**; its scripts and anything finished are kept for phase 3
+   (`src/vntrlen/validation/variables/`).
+2. **Whole genome** simulation for the pilot (both chromosome copies, all reads aligned), so reads from look-alike
+   regions elsewhere that map into repeats are included.  If simulating only the repeat regions (+/- 11 kb and the
+   depth windows) gives the same answers on the pilot people, use regions-only for the many phase 2 scenarios.
+3. **Realistic simulator**: learn each person's fragment lengths, error pattern and GC coverage from their own
+   real data (NEAT can learn these from an alignment file), so the simulated reads are a close copy.
+4. **Pilot people**: 8 of the 52 test people who have long-read genome sequences, spread across ancestry and
+   real depth, including HG00514 (for the later HiSeq 2500 rebuild).
+5. **Pass bar** (simulated standard data vs the same 8 people's real data):
+   - overall improvement over guessing within 0.03;
+   - each spread group within 0.05;
+   - at least 90% of repeats get the same whole-unit estimate;
+   - vntrlen's measured signals in the same range as real data;
+   - the mismatch warning does not fire.
+
+   If not met: tune the simulator first, and record each attempt here.
+6. **All three tools** on simulated data (danbing-tk on the same 8 people).
+7. **Deep real data** (option 1): look up now what exists (e.g. Genome in a Bottle HG002 deep runs, 2x250); no
+   downloads until phase 3.
+8. **Truth** for simulated reads = the repeat lengths in the same genome sequences the reads are simulated from.
+   It must be the same assembly version that the long-read truth (vamos) was made from; checked in phase 1.
+
+### Phase 1 details
+
+- **Genome sequences**: the HPRC / HGSVC haplotype assemblies listed in `data/Benchmark/assemblies/assemblies.tsv`
+  (two per person).  Downloaded to `data/Benchmark/assemblies/<sample>/` (new files only).
+- **Simulation**: each chromosome copy at half the person's real depth, read length 150, paired.  Fragment
+  length, error pattern and GC coverage learned from the person's real CRAM.
+- **Processing**: the same path as real data: BWA-MEM, GRCh38 full analysis set, ALT-aware, duplicates marked
+  (vntrlen's alignment code).  Then vntrlen (default settings), danbing-tk and GangSTR.
+- **Scoring**: as figure 2 (per bp spread group), plus the pass bar above, plus a per-signal comparison of
+  simulated vs real.
+- **Extra check (cheap and strong)**: thin the simulated standard data to 20/15/10/5x.  The simulated depth curve
+  should match the real depth curve (figure 2 panel A) for the same people.
+- **Regions-only check**: simulate only the repeat regions for the same people and compare with whole genome
+  (decision 2).
+- **Where things go**: scripts in `src/vntrlen/validation/simulation/`, large files in
+  `src/vntrlen/validation/work/simulation/`, tables in new files.  Nothing existing is overwritten.
+
+### Phase 2 outline (each variable set in the simulator; details written here before each starts)
+
+| Variable | Simulated levels (draft) |
+|---|---|
+| Depth | 5, 10, 15, 20x (also the phase 1 check) |
+| Read length | 75, 100, 126, 150, 250 at full depth (no depth loss, unlike cut real reads) |
+| Fragment length | middle value 280, 320, 370, ~430 (standard), 520; maybe 167 (cell-free DNA) |
+| PCR | duplicate share 5/15/30% (marked and unmarked); flatter GC curve; motif copies gained or lost inside repeats (needs a small custom edit step) |
+| GC bias | tilted GC curves (ratio 1.05, 0.85, 0.65, 0.5) and the measured curves of E, F, G, A1 |
+| Machine/chemistry | error models learned from each real platform dataset (A0-G); Ultima-like extra/missing bases in runs of one letter, variable read length, single-end |
+| Rebuilds | simulate each real platform by combining all its learned traits, then compare with the real data in phase 3 |
+
+Sections 4-9 below are the **real-read versions** of these tests and are kept for phase 3.  Phase 3 also adds the
+deep public datasets of decision 7.
 
 ## 1. Why, in one paragraph
 
@@ -392,7 +459,7 @@ Which fix for which variable is decided after the measurements, variable by vari
 
 ---
 
-## 11. Order, effort and output
+## 11. Order, effort and output (real-read phase; superseded for now by section 0)
 
 | Order | Section | Why this order | Effort |
 |---|---|---|---|
@@ -440,3 +507,9 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
 7. People: 20 for the level sweeps, then all 52 for the chosen levels.
 8. Tools: all three in every test (danbing-tk on the fixed 20)?
 9. Order of work as in section 11?
+
+## 13. Progress log (dated, newest last)
+
+- 2026-12-26: plan drafted (real-read versions, sections 1-12).
+- 2026-12-28: user approved section 4 (read length, real reads); work started, then paused the same day when the
+  user chose simulation first.  Restructured this plan (section 0).  Phase 1 (simulator pilot) starting.
