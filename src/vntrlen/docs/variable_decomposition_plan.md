@@ -8,7 +8,7 @@ Sections 4-9 end with **Decisions**; those were first written for real reads and
 
 | Phase | What | Status |
 |---|---|---|
-| 1 | **Simulator pilot**: simulate reads at the standard training conditions from the long-read genome sequences of 8 test people; check the simulated reads score like those people's real reads | starting 2026-12-28 |
+| 1 | **Simulator pilot**: simulate reads at the standard training conditions from the long-read genome sequences of 8 test people; check the simulated reads score like those people's real reads | **running** (2026-12-28): people chosen, assemblies downloading, simulator chosen (NEAT 4.8.1); see progress log |
 | 2 | **Simulated campaign**: change one variable at a time in the simulator (depth, read length, fragment length, PCR, GC, machine/chemistry) | after phase 1 passes |
 | 3 | **Real reads**: check the phase 2 findings on real data (sections 4-9 below, plus deep public data) | after phase 2 |
 | 4 | **Fixes** (section 10) | after review |
@@ -518,3 +518,45 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
   outside the regions are 2.6% of reads (fetched, so pairs stay whole; 0.05% dropped).  Re-aligning one person's
   region reads takes ~1 h, so section 4 needs ~3-3.5 h per person (~3 days for 20 people, not the ~1 day in
   section 4/11).
+- 2026-12-28 (phase 1, setup):
+  - **Finding:** `data/Benchmark/assemblies/assemblies.tsv` lists only the 48 *training* people (it was made for
+    danbing-tk's graph, which must never see a test person). So none of the 52 test people are in it. The test
+    people's assemblies are found with the same rules as `src/VNTR_Benchmark/fetch_assemblies.py` (the assembly
+    set that matches the vamos call set each person came from: HPRC phase 2 -> HPRC release 2 hifiasm v1.0.1;
+    HGSVC phase 3 -> HGSVC3 Verkko). That script and table are unchanged; new script
+    `src/vntrlen/validation/simulation/get_assemblies.py`, list in `work/simulation/meta/pilot_assemblies.tsv`.
+  - **The 8 pilot people** (all in the test fold, all with two public haplotype assemblies):
+
+    | Person | Population | Sex | Real depth | Assembly set | In danbing-tk's fixed 20 |
+    |---|---|---|---|---|---|
+    | HG00514 | CHS (East Asian) | F | 33.3 | HGSVC3 Verkko | no (required: HiSeq 2500 rebuild later) |
+    | HG00128 | GBR (European) | F | 43.0 | HPRC r2 | yes |
+    | HG01167 | PUR (American) | M | 46.9 | HPRC r2 | yes |
+    | HG02818 | GWD (African) | F | 35.0 | HPRC r2 | yes |
+    | HG03704 | PJL (South Asian) | F | 34.3 | HPRC r2 | yes |
+    | NA18940 | JPT (East Asian) | M | 34.1 | HPRC r2 | yes |
+    | HG02011 | ACB (African) | M | 34.5 | HGSVC3 Verkko | yes |
+    | NA19776 | MXL (American) | F | 31.6 | HPRC r2 | yes |
+
+    Why: all five continental groups; depth from the lowest (31.6) to the highest (46.9) among danbing-tk's 20;
+    3 men, 5 women; both assembly types (HPRC hifiasm and HGSVC3 Verkko). 7 of 8 are in danbing-tk's fixed 20, so
+    real danbing-tk results at thinned depths exist for them (needed for the depth-curve check).
+  - **Assemblies** downloading to `data/Benchmark/assemblies/<sample>/<sample>.<0|1>.fa.gz` (new folders only).
+  - **New conda env `sim`** (`/data/miniconda3/envs/sim`): python 3.11, NEAT 4.8.1 (from GitHub, commit 429863a),
+    vamos 2.1.7 (bioconda; the truth VCF says vamos 2.2.0, which bioconda does not have), minimap2 2.31,
+    samtools 1.24, ART 2016.06.05 (backup). Existing envs untouched.
+  - **Simulator choice: NEAT 4.8.1.** Speed test: 10 Mb at 17x, paired 150, 16 threads = 15 s, so a whole
+    haplotype (~3.1 Gb) is about 75 min. Fast enough for whole genomes. What NEAT learns well and where it is
+    weak (and what is done about it):
+    - error pattern and quality scores: learned from the person's own reads (NEAT `model-seq-err`, from FASTQ
+      taken out of the real CRAM). Used as is.
+    - fragment length: NEAT's own model is only a bell curve (mean and spread). Real fragment lengths are
+      lopsided (long right tail). vntrlen reads fragment lengths, so a small add-on model samples fragment
+      lengths from the person's measured histogram instead (`simulation/empirical_models.py`; NEAT itself unchanged).
+    - GC coverage: NEAT's own learner looks at only ~1000 windows per chromosome and counts all reads; it is
+      too rough. Instead the GC weights are learned directly from the person's fragments (share of real fragments
+      at each GC level ÷ share of the genome at that GC level, proper pairs, MAPQ >= 20, duplicates skipped) and
+      written in NEAT's own GC-model format, with NEAT's window set to the person's middle fragment length so
+      the window is the fragment.
+    - NEAT's random variants turned off (`mutation_rate: 0`): the assemblies already carry the person's own variants.
+
