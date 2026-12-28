@@ -617,4 +617,8 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
     are being run the same way (one after another, 8 threads) to give the agree set for everyone.
   - Model traits learned for all 8 (middle fragment 404-459 bp; duplicates 7-14% of reads; GC weight at 60% GC
     vs 30% GC: 1.12-1.26; NA18940 flatter: 1.12).
+- 2026-12-28 06:45: HG00514 both copies simulated (copy 1: 67 min, copy 2: 85 min; 340 M and 336 M reads; the
+  machine is shared by two simulations, vntrlen and the truth check). BWA alignment of HG00514 started (20 threads).
+  vntrlen on all 8 real CRAMs is done. Check of the real baseline: vntrlen's package run on the real CRAMs gives the
+  same scores as the paper's package numbers for these people (improvement 0.524 vs 0.525 over all repeats).
 

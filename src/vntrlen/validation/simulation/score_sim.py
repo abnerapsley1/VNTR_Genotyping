@@ -13,7 +13,7 @@ Truth: the long-read truth (gt_long, both copies called).  'agree' repeats: thos
 lengths measured on the downloaded assemblies (truth.py) equal gt_long, i.e. where the simulated genome
 certainly has the truth's lengths.  repeat_r needs >= 8 people here (the paper uses 20; there are 8).
 
-    python score_sim.py [--tag standard] [--depth]           (vntr_benchmark env)
+    python score_sim.py [--tag standard] [--depth]           (vntr_analysis env: needs polars, yaml and sklearn)
 -> work/simulation/scores/<tag>_pilot_by_group.tsv, <tag>_passbar.tsv, <tag>_same_estimate.tsv,
    <tag>_signals.tsv, <tag>_profile.tsv (and <tag>_depth_by_group.tsv with --depth)
 """
