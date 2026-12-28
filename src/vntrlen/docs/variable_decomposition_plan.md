@@ -736,3 +736,18 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
     (2% sample of each whole CRAM, unmapped reads included), to learn how strongly real Illumina loses
     extreme-composition reads genome-wide (attempt 4 candidate: remove simulated pairs by that table, plus the
     sequence-dependent errors applied genome-wide rather than only at catalogue repeats).
+- 2026-12-28 17:00 (phase 1, attempt 4 groundwork: which reads does real Illumina lack? HG00514, real vs the
+  attempt-1 simulation, same genome; all tables in `work/simulation/scores/` and `work/simulation/models/HG00514/`):
+  - By the G and C content of the first 25 sequenced bases (2% of all reads, unmapped included): real has 0.7-0.9
+    of the simulated count for very C- or G-rich starts; mild.
+  - By tandem (low-complexity) content and GC of the first 50 bases: no loss; real data even have MORE
+    low-complexity reads (poly-G: the 8-mer GGGGGGGG is 67x more common in real reads; CCCCCCCC 4.5x, AAAAAAAA
+    1.4x). These are NovaSeq artefacts: when the signal fails, a 2-colour instrument calls G. So a real read
+    that "crashes" turns into G's rather than random bases.
+  - By 8-mer: the most under-represented 8-mers in real data are CpG-containing (0.7); (CCCCT)n 8-mers 0.8. Only
+    0.7% of simulated 8-mers are below 0.8. So no short-sequence rule explains the repeat-by-repeat differences.
+  - By longer sequence: reads containing 14-15-mers of the (CCCCT)n family are 2-2.5x less common in real data;
+    (AT)n 1.45x; the HSat (GGAAT)n family about equal.
+  - Stopped the HG00128 driver during its BWA step (attempt-1 reads; any next attempt changes the FASTQ before
+    alignment, so this alignment would be thrown away). HG00128's simulated FASTQ is kept. HG01167's NEAT run
+    (with the 0.2% uniform errors) continues; its BWA step is held until the tuning is settled.
