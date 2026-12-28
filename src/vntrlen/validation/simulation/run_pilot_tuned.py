@@ -1,4 +1,4 @@
-"""Phase 1 driver for the tuned simulator (attempt 3 settings), one person after another:
+"""Phase 1 driver for the tuned simulator (attempt 4 settings by default; --mutator context = attempt 3):
   learn models -> NEAT with real-level uniform errors (simulate.py --error-rate)          [tag <raw>, FASTQ]
   -> sequence-dependent errors in repeats added to the FASTQ (context_errors.py mutate, HG00514's learned
      settings, no extra uniform errors: NEAT already added them)                          [tag <out>, FASTQ]
@@ -55,17 +55,24 @@ def main() -> None:
     ap.add_argument("--threads", type=int, default=16)
     ap.add_argument("--raw", default="neat3")
     ap.add_argument("--out", default="tuned")
+    ap.add_argument("--mutator", choices=["seq", "context"], default="seq",
+                    help="seq = seq_errors.py (attempt 4), context = context_errors.py (attempt 3)")
     a = ap.parse_args()
     t = str(a.threads)
     for sid in a.people:
         step("sim", "learn_models.py", sid)
         if not (WORK / "cram" / a.out / f"{sid}.cram.crai").exists():
-            if not (WORK / "reads" / a.out / sid / "context.json").exists():
+            done = [WORK / "reads" / a.out / sid / f for f in ("context.json", "seq_errors.json")]
+            if not any(f.exists() for f in done):
                 step("vntrlen", "simulate.py", sid, "--k", "1.0", "--threads", t, "--tag", a.raw,
                      "--error-rate", ERROR_RATE, "--no-align")
                 wait_truth(sid)
-                step("vntrlen", "context_errors.py", "mutate", sid, "--tag", a.raw, "--params", PARAMS,
-                     "--base", "0", "--out", a.out)
+                if a.mutator == "seq":      # attempt 4: G-quadruplex pair loss + errors in repeat-like stretches
+                    step("vntrlen", "seq_errors.py", "mutate", sid, "--tag", a.raw, "--params", PARAMS,
+                         "--composition", PARAMS, "--base", "0", "--out", a.out, "--workers", "6")
+                else:                       # attempt 3: errors in catalogue repeats only
+                    step("vntrlen", "context_errors.py", "mutate", sid, "--tag", a.raw, "--params", PARAMS,
+                         "--base", "0", "--out", a.out)
             rm(WORK / "reads" / a.raw / sid)
             step("vntrlen", "simulate.py", sid, "--k", "1.0", "--threads", t, "--tag", a.out)   # align only
         step("vntrlen", "genotype_runs.py", "full", a.out, sid, "--workers", t)
