@@ -513,3 +513,8 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
 - 2026-12-26: plan drafted (real-read versions, sections 1-12).
 - 2026-12-28: user approved section 4 (read length, real reads); work started, then paused the same day when the
   user chose simulation first.  Restructured this plan (section 0).  Phase 1 (simulator pilot) starting.
+- 2026-12-28: real-read read-length test (section 4) paused before any copy finished; no results.  Kept: scripts
+  in `src/vntrlen/validation/variables/` (README has a resume note; commit b194ffa).  Learned: pairs whose mate maps
+  outside the regions are 2.6% of reads (fetched, so pairs stay whole; 0.05% dropped).  Re-aligning one person's
+  region reads takes ~1 h, so section 4 needs ~3-3.5 h per person (~3 days for 20 people, not the ~1 day in
+  section 4/11).
