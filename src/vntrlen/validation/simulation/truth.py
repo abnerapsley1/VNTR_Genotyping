@@ -5,7 +5,8 @@ gt_long.parquet was made by the research pipeline (pipeline/ground_truth/parse_v
 published vamos call set (data/1000Genomes/vamosExpanded_v3.0_GRCh38_oriMotifs.vcf, vamos 2.2.0, one
 column per assembly haplotype).  Its producers' exact assembly files and alignment settings are not
 recorded there, so the check is empirical: the downloaded haplotypes are aligned to GRCh38 (primary
-chromosomes) with minimap2, vamos (2.1.7, contig mode, the same motif file restricted to the shipped
+chromosomes) with minimap2 (-ax asm20 --eqx; supplementary alignments hard-clipped, as -Y made
+the BAM ~40 GB per haplotype by repeating whole contig sequences), vamos (2.1.7, contig mode, the same motif file restricted to the shipped
 catalogue) is run on them, and each haplotype's repeat lengths are compared with gt_long's.
 
     python truth.py motifs                     -> work/simulation/truth/catalogue_motifs.tsv
@@ -53,7 +54,7 @@ def run(sid: str, hap: int, threads: int) -> None:
     bam, vcf = T / f"{sid}.{hap}.bam", T / f"{sid}.{hap}.vcf"
     if not bam.exists():
         log(f"{sid}.{hap}: minimap2 asm20 -> GRCh38 primary")
-        sh(f"{SIM}/minimap2 -t {threads} -ax asm20 --eqx -Y -R '@RG\\tID:{sid}_{hap}\\tSM:{sid}_{hap}' "
+        sh(f"{SIM}/minimap2 -t {threads} -ax asm20 --eqx --secondary=no -R '@RG\\tID:{sid}_{hap}\\tSM:{sid}_{hap}' "
            f"{PRIMARY} {fa} 2> {T}/{sid}.{hap}.minimap2.log | "
            f"{SIM}/samtools sort -@4 -m 4G -o {bam}.part - && mv {bam}.part {bam} && {SIM}/samtools index {bam}")
     if not vcf.exists():

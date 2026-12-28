@@ -582,4 +582,23 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
     that was the wrong target and was corrected before use.)
   - NEAT speed: chr20 (64 Mb) at 33x in 2 min with 20 threads.
   - **HG00514 whole-genome simulation started** (both copies, 16.6x each, 20 threads); then alignment.
+- 2026-12-28 (phase 1, runs under way):
+  - **Truth check, first try stopped:** minimap2 with `-Y` wrote the whole contig sequence again for every
+    split alignment (~80 GB of temporary files for one haplotype after 70 min, still running). Stopped it,
+    deleted the partial files, restarted without `-Y` (and without secondary alignments). Same vamos settings.
+  - **HG00514 copy 1 simulated** in 61 min (20 threads, machine shared). Checks on the simulated reads: fragment
+    lengths 330 / 445 / 600 bp (10% / middle / 90%) vs the real 329 / 445 / 600. Good.
+  - **Difference noted (quality scores):** NEAT writes quality scores spread around 26-34, not the real data's
+    8 binned levels (mostly 30, some 10, 20 and lower). vntrlen, BWA's alignment scoring, danbing-tk and
+    GangSTR do not use base qualities (only duplicate marking does), so this should not matter. What does
+    matter is the real error rate in the reads; that is measured on the aligned reads (real vs simulated).
+  - NEAT re-reads its whole output to count reads (~15 min per copy, one core). Switched off for later runs
+    (a launcher replaces only that count; NEAT unchanged).
+  - **vntrlen on the real CRAMs** (default settings, isolated model store `work/simulation/home`): HG00514,
+    HG00128, HG01167 done (6-19 min each on a busy machine); the rest running. HG00514 real: depth 33.3x, middle
+    fragment 445, GC-rich ratio 1.23, mismatch score 0.49 (limit 1.38), no flags.
+  - **Two pipelines running** (`simulation/run_pilot.py`, 16 threads each): HG00128 -> HG02818 -> NA18940 ->
+    NA19776, and HG00514 -> HG01167 -> HG03704 -> HG02011. Per person: simulate, align (BWA as vntrlen does),
+    vntrlen, GangSTR, danbing-tk, then the 20/15/10/5x thinning for all three tools.
+    Expected time: BWA on a whole simulated genome is ~4 h on the whole machine, so roughly 1.5-2 days for all 8.
 

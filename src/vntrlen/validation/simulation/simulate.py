@@ -75,8 +75,13 @@ def simulate_hap(sid: str, h: int, fa_gz: Path, cov: float, tag: str, threads: i
     seed = int.from_bytes(f"{sid}{h}{tag}".encode(), "little") % (2 ** 31)
     (run / "config.yml").write_text(neat_config(fa, sid, cov, seed, threads, models))
     env = dict(os.environ, PYTHONPATH=str(HERE), PATH=f"{SIM}:{os.environ['PATH']}")
-    sh(f"cd {run} && {SIM}/neat --log-name {run}/neat.log read-simulator -c config.yml -o {run}/out -p {sid}_{h} "
-       f"> {run}/stdout.log 2>&1", env=env)
+    # NEAT's run summary re-reads the whole FASTQ output to count reads (~15 min per whole haplotype,
+    # one core); the count is not needed, so that one helper is switched off for the run (NEAT unchanged).
+    launcher = ("import sys; import neat.read_simulator.utils.simulation_summary as s; "
+                "s._count_reads = lambda *a: None; from neat.cli.cli import run; "
+                "sys.argv = ['neat'] + sys.argv[1:]; sys.exit(run())")
+    sh(f"cd {run} && {SIM}/python -c \"{launcher}\" --log-name {run}/neat.log read-simulator -c config.yml "
+       f"-o {run}/out -p {sid}_{h} > {run}/stdout.log 2>&1", env=env)
     for i, f in enumerate(fq):
         (run / "out" / f"{sid}_{h}_r{i + 1}.fastq.gz").rename(f)
     summ = json.loads((run / "out" / "simulation_summary.json").read_text())
@@ -87,7 +92,7 @@ def simulate_hap(sid: str, h: int, fa_gz: Path, cov: float, tag: str, threads: i
     Path(f"{fa}.fai").unlink()
     record(sid, tag, f"neat_hap{h}", time.time() - t0, coverage=round(cov, 4), threads=threads,
            reads=summ["delivered"]["total_reads"])
-    log(f"{sid} hap {h} ({tag}): {summ['delivered']['total_reads']:,} reads in {time.time() - t0:.0f}s")
+    log(f"{sid} hap {h} ({tag}): done in {time.time() - t0:.0f}s")
     return fq
 
 
