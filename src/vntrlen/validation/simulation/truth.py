@@ -66,25 +66,24 @@ def run(sid: str, hap: int, threads: int) -> None:
 
 def parse(sid: str, hap: int) -> pl.DataFrame:
     out = T / f"{sid}.{hap}.parquet"
-    if out.exists():
+    if out.exists() and pl.read_parquet(out).height:     # (an empty one is from the first parser: redo)
         return pl.read_parquet(out)
     L = pl.read_parquet(LOCI, columns=["locus_id", "chrom", "start", "end"])
     key = {(c, s + 1, e): lid for lid, c, s, e in L.iter_rows()}     # bundle start is 0-based; vamos POS 1-based
     rows = []
-    for rec in pv._iter_vcf_records(T / f"{sid}.{hap}.vcf"):
-        if rec[0] == "__SAMPLES__":
+    # vamos 2.1.7 contig mode writes the haplotype's annotation as ALTANNO_H1 (GT 1/1); the population
+    # call set (vamos 2.2.0) has ALTANNO + per-sample GT.  Lengths with parse_vamos's own allele maths.
+    for line in open(T / f"{sid}.{hap}.vcf"):
+        if line.startswith("#"):
             continue
-        chrom, pos, end, ru, altanno, gts = rec
-        lid = key.get((chrom, pos, end))
-        if lid is None:
+        f = line.rstrip("\n").split("\t")
+        info = dict(x.split("=", 1) for x in f[7].split(";") if "=" in x)
+        lid = key.get((f[0], int(f[1]), int(info["END"])))
+        ann = info.get("ALTANNO_H1", info.get("ALTANNO"))
+        if lid is None or ann is None or ann == ".":
             continue
-        units, bp = pv._allele_lengths(altanno, ru)
-        g = gts[0].split(":")[0].replace("|", "/").split("/")[0]       # contig mode: one allele
-        if g in (".", ""):
-            continue
-        k = int(g) - 1
-        if 0 <= k < len(units):
-            rows.append((lid, units[k], bp[k]))
+        units, bp = pv._allele_lengths([ann.split(",")[0]], info["RU"].split(","))
+        rows.append((lid, units[0], bp[0]))
     d = pl.DataFrame(rows, schema=["locus_id", "units", "bp"], orient="row")
     d.write_parquet(out)
     log(f"{sid}.{hap}: {d.height:,} catalogue repeats called")

@@ -601,4 +601,20 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
     NA19776, and HG00514 -> HG01167 -> HG03704 -> HG02011. Per person: simulate, align (BWA as vntrlen does),
     vntrlen, GangSTR, danbing-tk, then the 20/15/10/5x thinning for all three tools.
     Expected time: BWA on a whole simulated genome is ~4 h on the whole machine, so roughly 1.5-2 days for all 8.
+- 2026-12-28 (phase 1, truth check, first haplotype):
+  - HG00514 copy 1 aligned without `-Y`: 43 min, 1.3 GB. vamos 2.1.7 called 58,745 of the 60,504 catalogue
+    repeats in 5 min.
+  - Compared with the truth (gt_long, same haplotype): **95.9% of repeats have exactly the same number of
+    motif copies, 99.7% within one copy.** The other haplotype matches only 79.8%, so the match is
+    haplotype-specific, as it should be.
+  - The remaining differences are mostly one motif copy, and the bp lengths often differ by a part of a motif.
+    That pattern looks like the vamos version (2.1.7 here vs 2.2.0 for the truth; 2.2.0 is not published as
+    a release, so it cannot be installed) and alignment settings, not a different assembly. A different
+    assembly version would not give 96% exact agreement.
+  - **Decision:** score real and simulated reads against the same truth, the paper's gt_long. As a check, also
+    score only the repeats where the re-run on the downloaded assemblies agrees exactly with gt_long on both
+    copies ("agree" repeats): there the simulated genome certainly has the truth's lengths. The other 7 people
+    are being run the same way (one after another, 8 threads) to give the agree set for everyone.
+  - Model traits learned for all 8 (middle fragment 404-459 bp; duplicates 7-14% of reads; GC weight at 60% GC
+    vs 30% GC: 1.12-1.26; NA18940 flatter: 1.12).
 
