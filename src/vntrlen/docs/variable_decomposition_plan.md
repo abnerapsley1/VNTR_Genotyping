@@ -8,7 +8,7 @@ Sections 4-9 end with **Decisions**; those were first written for real reads and
 
 | Phase | What | Status |
 |---|---|---|
-| 1 | **Simulator pilot**: simulate reads at the standard training conditions from the long-read genome sequences of 8 test people; check the simulated reads score like those people's real reads | **running: tuning** (2026-12-28): first version of the simulator fails the bar on HG00514 (too many reads inside GC-rich repeats; almost no sequencing errors); tuning attempts under way, see progress log |
+| 1 | **Simulator pilot**: simulate reads at the standard training conditions from the long-read genome sequences of 8 test people; check the simulated reads score like those people's real reads | **stopped: fails the bar** (2026-12-28): after four tuning attempts on HG00514 the simulated reads still score far below the real reads (0.11 vs 0.54 overall); tuning stopped, results and options in "Phase 1 results" below; awaiting your decision |
 | 2 | **Simulated campaign**: change one variable at a time in the simulator (depth, read length, fragment length, PCR, GC, machine/chemistry) | after phase 1 passes |
 | 3 | **Real reads**: check the phase 2 findings on real data (sections 4-9 below, plus deep public data) | after phase 2 |
 | 4 | **Fixes** (section 10) | after review |
@@ -767,3 +767,22 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
   338,222,997 pairs kept (0.27% dropped: very G/C-run-dense pairs are rare genome-wide but concentrated at some
   repeats). Alignment (BWA, about 5 h) started 18:07; then vntrlen and scoring. HG01167's NEAT reads (0.2%
   errors) finished 17:43 and are kept; its later steps wait for the attempt-4 verdict.
+- 2026-12-28 23:10 (phase 1, attempt 4 result, HG00514: **fails; tuning stopped here**):
+  - vntrlen improvement over guessing, real vs attempt 4: all repeats 0.544 vs 0.110; by spread group
+    0: 0.297 vs -0.288; 1-24: 0.277 vs 0.057; 25-99: 0.326 vs 0.148; 100-299: 0.375 vs 0.156;
+    300-999: 0.438 vs 0.110; >=1000: 0.656 vs 0.104.  Mismatch score 2.26 (real 0.49; warning fires above 1.4).
+    Best of the four attempts overall (1: -0.02, 2: 0.04, 3: 0.03, 4: 0.11) but far from the bar (within 0.03).
+  - Swap test (put real values back for one family of signals): the same picture as attempt 3. Real depth AND
+    real in-repeat signals are both needed (each alone: -0.05 and -0.16; everything except clips/motif/other real:
+    0.54). So the simulated reads still put a different number of reads at each repeat, and different
+    in-repeat read counts, than the real reads of the same genome.
+  - Repeat-by-repeat depth: the shape of depth across repeats (log depth vs the person's median) agrees between
+    the simulation and the same person's real reads with correlation 0.54 (attempt 1: 0.51), while two DIFFERENT
+    real people agree at 0.73. A different real person is a better stand-in for HG00514's real reads than
+    HG00514's own simulation. The tuning steps (removing reads, adding errors) moved this only slightly.
+  - Depth check (thinned to 20/15/10/5x, vntrlen): real 0.46 / 0.42 / 0.35 / 0.18; simulated 0.06 / 0.05 /
+    0.05 / 0.05. The simulated curve does not follow the real one (it starts too low to fall).
+    GangSTR: real -8.27 / -8.28 / -8.42 / -8.66; simulated -8.86 / -8.72 / -8.63 / -8.45 (both poor, as in the
+    paper). `work/simulation/scores/seq4_depth_by_group.tsv`.
+  - Disk: deleted the HG00514 CRAMs of attempts 2 and 3 and of the regions-only check (all scored; their vntrlen
+    signal tables are kept) and the attempt-3 changed-read files (2.7 GB).
