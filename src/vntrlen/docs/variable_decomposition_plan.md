@@ -751,3 +751,15 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
   - Stopped the HG00128 driver during its BWA step (attempt-1 reads; any next attempt changes the FASTQ before
     alignment, so this alignment would be thrown away). HG00128's simulated FASTQ is kept. HG01167's NEAT run
     (with the 0.2% uniform errors) continues; its BWA step is held until the tuning is settled.
+- 2026-12-28 17:25 (phase 1, attempt 4 started on HG00514):
+  - What predicts the missing reads best: the number of G-quadruplex-like stretches (runs of 3+ G, or of 3+ C on
+    the other strand) per 100 bases in the pair. Real data has 0.95-1.02 of the simulated count up to 6 runs per
+    100 bases, then 0.85 (6-8), 0.63 (8-11), 0.43 (11-15). Above 15 there are too few pairs to say, so those are
+    left alone. (`scores/frag_g4_HG00514_standard.tsv`; by fragment GC alone the curve agrees within 5-10%.)
+  - Attempt 4 = two changes to the simulated reads, before alignment:
+    (1) drop pairs at random with these "kept" shares (`models/HG00514/g4_keep.json`);
+    (2) sequencing errors: 0.2% everywhere, plus the extra errors fitted in attempt 3, now applied in every
+        repeat-like stretch of a read (not only in catalogue repeats).
+    Script `simulation/seq_errors.py mutate` (fast: about 40 min per person).
+  - First start deadlocked (worker processes copied from a busy parent); restarted at 17:21 with a safe start
+    method. Next: align, run vntrlen, score against real.

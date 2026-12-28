@@ -3,6 +3,9 @@ fragments the GC model learned from random windows hardly sees (the learned weig
 beyond ~80% GC).  The real and simulated data come from the same genome, so the real/simulated ratio of
 fragments per GC level is directly the correction the simulator's GC weights need.
 
+Also by G-quadruplex potential: runs of 3+ G (or C, the other strand) per 100 bp over the fragment's two
+150-bp read ends (-> frag_g4_<sid>_<tag>.tsv); real Illumina loses G4-rich fragments.
+
 Fragments = properly paired, primary, non-duplicate pairs, counted once (at the read with positive TLEN),
 GC over the reference span.  Windows: random autosomal windows plus every catalogue repeat +/- 1 kb.
 
@@ -24,10 +27,25 @@ from common import CRAM, REF, WORK
 AUTOSOMES = [f"chr{i}" for i in range(1, 23)]
 
 
+G4_EDGES = [1, 2, 3, 4, 6, 8, 11, 15]       # G-runs of 3+ (GGG) per 100 bp on the G-richer strand
+
+
+def g4_density(seq: str) -> float:
+    """Runs of 3+ G (or of 3+ C: the other strand) per 100 bp, the larger of the two, over the two 150-bp read
+    ends of the fragment (what the simulator can see in a read pair; seq on one strand)."""
+    import re
+    if len(seq) > 300:
+        seq = seq[:150] + "N" + seq[-150:]
+    g = len(re.findall("G{3,}", seq))
+    c = len(re.findall("C{3,}", seq))
+    return 100 * max(g, c) / max(1, len(seq.replace("N", "")))
+
+
 def _count(args):
     path, wins = args
     ref = pysam.FastaFile(str(REF))
     out = np.zeros(101, dtype=np.int64)
+    g4 = np.zeros(len(G4_EDGES) + 1, dtype=np.int64)
     with pysam.AlignmentFile(path, reference_filename=str(REF)) as a:
         for c, s, e in wins:
             seq = ref.fetch(c, max(0, s - 1500), e + 1500).upper()
@@ -41,7 +59,8 @@ def _count(args):
                 if hi > len(seq) or hi - lo < 50:
                     continue
                 out[int(round(100 * (gcc[hi] - gcc[lo]) / (hi - lo)))] += 1
-    return out
+                g4[int(np.searchsorted(G4_EDGES, g4_density(seq[lo:hi]), side="right"))] += 1
+    return out, g4
 
 
 def main() -> None:
@@ -72,13 +91,25 @@ def main() -> None:
         chunks = [ws[i:i + 50] for i in range(0, len(ws), 50)]
         for src, p in (("real", CRAM / f"{a.sample}.cram"), ("sim", WORK / "cram" / a.tag / f"{a.sample}.cram")):
             with ProcessPoolExecutor(a.workers) as ex:
-                res[(kind, src)] = sum(ex.map(_count, [(str(p), ch) for ch in chunks]))
+                parts = list(ex.map(_count, [(str(p), ch) for ch in chunks]))
+            res[(kind, src)] = sum(x[0] for x in parts)
+            res[(kind, src, "g4")] = sum(x[1] for x in parts)
     rows = []
     for kind in ("random", "repeats"):
         r, s = res[(kind, "real")], res[(kind, "sim")]
         for g in range(101):
             rows.append(dict(windows=kind, gc=g, real=int(r[g]), sim=int(s[g]),
                              ratio=(r[g] / r.sum()) / (s[g] / s.sum()) if s[g] else None))
+    g4rows = []
+    for kind in ("random", "repeats"):
+        r, s_ = res[(kind, "real", "g4")], res[(kind, "sim", "g4")]
+        for b in range(len(G4_EDGES) + 1):
+            g4rows.append(dict(windows=kind, g4_bin=b, from_runs_per_100bp=([0] + G4_EDGES)[b], real=int(r[b]),
+                               sim=int(s_[b]), ratio=(r[b] / r.sum()) / (s_[b] / s_.sum()) if s_[b] else None))
+    g4t = pl.DataFrame(g4rows)
+    g4t.write_csv(WORK / "scores" / f"frag_g4_{a.sample}_{a.tag}.tsv", separator="\t", float_precision=4)
+    with pl.Config(tbl_rows=40, float_precision=3):
+        print(g4t)
     d = pl.DataFrame(rows)
     out = WORK / "scores" / f"frag_gc_{a.sample}_{a.tag}.tsv"
     d.write_csv(out, separator="\t", float_precision=4)

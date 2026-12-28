@@ -1,13 +1,12 @@
 """Tuning attempt 4 (phase 1): sequence-driven Illumina behaviour applied to every simulated read pair, in the
 FASTQ, before alignment (vectorised; replaces the catalogue-only post-alignment step of attempt 3).
 
-1. Losses of particular sequence families.  Real Illumina has 2-2.5x fewer reads of e.g. (CCCCT)n sequence
-   than the simulation of the same genome.  Per 8-mer, the real/simulated count ratio in the first 50
-   sequenced bases of a 2% read-name sample of every read of both CRAMs (unmapped included; `kmers`), capped
-   at 1, gives a keep factor; a simulated pair is kept with probability exp(mean log factor over the 8-mers
-   of both reads).  (Coarser tables were tried first and showed no useful loss: `table`, by the G and C counts
-   of the first 25 bases, 0.7-1; `table2`, by tandem content and GC of the first 50 bases, ~1 everywhere,
-   real data even having MORE low-complexity reads: poly-G and poly-A artefacts.)
+1. Losses of G-quadruplex-rich fragments.  Real Illumina has fewer fragments with dense runs of 3+ G (or C on
+   the other strand): 0.83 of the simulated count at 6-8 runs per 100 bp, 0.64 at 8-11, 0.42 at 11-15
+   (frag_gc.py, same genome, HG00514).  A simulated pair is kept with the real/simulated ratio of its density
+   bin (capped at 1; density over both reads, `g4` -> models/<sid>/g4_keep.json).  Tried first and not used:
+   G/C counts of the first 25 bases (`table`, mild), tandem content (`table2`, no loss), single 8-mers
+   (`kmers`, at most 0.7).
 2. Sequence-dependent errors (attempt 3's model, learned on HG00514's repeats), now on every read: a base is
    "difficult" if it lies in a catalogue repeat on the haplotype the read came from, or if the read itself is in
    a tandem stretch at that point (homopolymer of 8+, or 12+ bases repeating with period 2-6); its GC level
@@ -224,6 +223,39 @@ def kmer_table(sid: str, tag: str, frac: float, workers: int) -> None:
     log(f"-> {out}")
 
 
+# --- G-quadruplex losses (attempt 4) ------------------------------------------------------------------------
+G4_EDGES = [1, 2, 3, 4, 6, 8, 11, 15]       # as frag_gc.py
+
+
+def runs3(codes: np.ndarray, base: int) -> np.ndarray:
+    """Number of runs of 3+ of `base` in each read."""
+    a3 = window_all(codes == base, 3)
+    start = a3.copy()
+    start[:, 1:] &= ~a3[:, :-1]
+    return start.sum(axis=1)
+
+
+def g4_bins(c1: np.ndarray, c2: np.ndarray) -> np.ndarray:
+    """G4 density bin of each pair: runs of 3+ G (or C) per 100 bp over both reads, on the haplotype strand
+    (read 2 is the reverse strand, so its G runs are C runs of the haplotype)."""
+    g = runs3(c1, 2) + runs3(c2, 1)
+    c = runs3(c1, 1) + runs3(c2, 2)
+    dens = 100 * np.maximum(g, c) / (c1.shape[1] + c2.shape[1])
+    return np.searchsorted(G4_EDGES, dens, side="right")
+
+
+def g4_table(sid: str, tag: str) -> None:
+    d = pl.read_csv(WORK / "scores" / f"frag_g4_{sid}_{tag}.tsv", separator="\t")
+    t = d.group_by("g4_bin").agg(pl.col("real", "sim").sum()).sort("g4_bin")
+    t = t.with_columns(ratio=(pl.col("real") / pl.col("real").sum()) / (pl.col("sim") / pl.col("sim").sum()))
+    keep = [min(1.0, float(r)) if s_ >= 200 else 1.0 for r, s_ in zip(t["ratio"], t["sim"])]
+    out = WORK / "models" / sid / "g4_keep.json"
+    out.write_text(json.dumps(dict(edges=G4_EDGES, keep=[round(k, 4) for k in keep], learned_on=sid, tag=tag,
+                                   real=t["real"].to_list(), sim=t["sim"].to_list()), indent=1))
+    print(t.with_columns(keep=pl.Series(keep)))
+    log(f"-> {out}")
+
+
 # --- vectorised errors --------------------------------------------------------------------------------------
 def window_all(eq: np.ndarray, need: int) -> np.ndarray:
     """True where the last `need` columns (inclusive) are all True."""
@@ -314,11 +346,8 @@ def process_batch(L1: list[str], L2: list[str], rep, rng, base, e, h, K) -> tupl
     n = len(hd1)
     c1 = LUT[np.frombuffer("".join(sq1).encode(), dtype=np.uint8).reshape(n, L_READ + 1)[:, :L_READ]]
     c2 = LUT[np.frombuffer("".join(sq2).encode(), dtype=np.uint8).reshape(n, L_READ + 1)[:, :L_READ]]
-    # pair kept with probability exp(mean log keep over the 8-mers of both reads' first 50 sequenced bases)
-    k1, k2 = kmer_codes(c1[:, :50]), kmer_codes(c2[:, :50])
-    lk = np.where(k1 >= 0, K[np.maximum(k1, 0)], 0).sum(axis=1) + np.where(k2 >= 0, K[np.maximum(k2, 0)], 0).sum(axis=1)
-    nk = (k1 >= 0).sum(axis=1) + (k2 >= 0).sum(axis=1)
-    keep = rng.random(n) < np.exp(lk / np.maximum(nk, 1))
+    # pair kept with the probability learned for its G-quadruplex density (before errors are added)
+    keep = rng.random(n) < K[g4_bins(c1, c2)]
     org = [parse(x[1:].split("/", 1)[0].rstrip()) for x in hd1]
     contigs = [o[0] for o in org]
     fs = np.fromiter((o[1] for o in org), dtype=np.int64, count=n)
@@ -343,7 +372,7 @@ _W: dict = {}
 def _init(sid, tag, params, kmodel, base):
     m = json.loads((WORK / "models" / params / "context_errors.json").read_text())
     _W.update(rep=lifted(sid, tag), e=np.asarray(m["e"]), h=np.asarray(m["h"]), base=base,
-              K=np.load(WORK / "models" / kmodel / "kmer_keep.npz")["logk"])
+              K=np.asarray(json.loads((WORK / "models" / kmodel / "g4_keep.json").read_text())["keep"]))
 
 
 def _batch(args):
@@ -375,7 +404,7 @@ def _hap(args) -> tuple[int, int]:
             yield L1, L2, zlib.crc32(f"{sid}.{h_}.{bi}".encode())
             bi += 1
     n_in = n_out = 0
-    with mp.get_context("fork").Pool(workers, initializer=_init, initargs=(sid, tag, params, kmodel, base)) as pool:
+    with mp.get_context("spawn").Pool(workers, initializer=_init, initargs=(sid, tag, params, kmodel, base)) as pool:
         for o1, o2, n, k in pool.imap(_batch, batches(), chunksize=1):
             z[0].stdin.write(o1)
             z[1].stdin.write(o2)
@@ -424,7 +453,7 @@ def mutate(sid: str, src_tag: str, params: str, kmodel: str, base: float, out_ta
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["table", "table2", "kmers", "mutate"])
+    ap.add_argument("cmd", choices=["table", "table2", "kmers", "g4", "mutate"])
     ap.add_argument("--frac", type=float, default=0.02)
     ap.add_argument("sample")
     ap.add_argument("--tag", default="standard")
@@ -436,6 +465,8 @@ def main() -> None:
     a = ap.parse_args()
     if a.cmd == "table":
         table(a.sample)
+    elif a.cmd == "g4":
+        g4_table(a.sample, a.tag)
     elif a.cmd == "kmers":
         kmer_table(a.sample, a.tag, a.frac, a.workers * 2)
     elif a.cmd == "table2":
