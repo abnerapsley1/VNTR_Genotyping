@@ -622,3 +622,39 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
   vntrlen on all 8 real CRAMs is done. Check of the real baseline: vntrlen's package run on the real CRAMs gives the
   same scores as the paper's package numbers for these people (improvement 0.524 vs 0.525 over all repeats).
 
+- 2026-12-28 13:00 (phase 1, **first result: the simulator as first built fails the bar**; attempt 1 = the
+  simulator as described above):
+  - HG00514 simulated, aligned (BWA 5.3 h on a shared machine; 48 GB CRAM vs 15 GB real, because NEAT's quality
+    scores do not compress) and genotyped by vntrlen (10 min).
+  - vntrlen, HG00514, improvement over guessing (real -> simulated): all repeats 0.54 -> **-0.02**;
+    spread 0: 0.30 -> -0.11; 1-24 bp: 0.28 -> 0.12; 25-99: 0.33 -> 0.17; 100-299: 0.38 -> 0.08;
+    300-999: 0.44 -> -0.01; 1000+: 0.66 -> -0.08. Mean error 17 bp real vs 36 bp simulated.
+  - vntrlen's own warning fired on the simulated sample: mismatch score 1.93 (real 0.49; normal up to 1.38).
+    So the existing warning correctly says "this sample does not look like the training data".
+  - **Which signals are to blame** (new diagnostic `simulation/swap_features.py`: take the simulated signals,
+    put back the real values for one family at a time, predict again with the shipped models):
+    simulated signals with real depth AND real in-repeat read counts give 0.51-0.54 (real 0.54). Swapping in
+    only one of the two is not enough (depth alone -0.22, in-repeat alone -0.66). Read-pair, clipping, motif and
+    other signals hardly matter (each changes the overall score by 0.00-0.04).
+  - **What differs in the reads**: inside GC-rich repeats the simulation has too many reads. Array depth,
+    simulated / real: GC <= 40%: 0.96-1.07; GC 55-65%: 1.07 (short) to 1.31 (500+ bp); GC > 65%: 1.16-1.30
+    (up to 1.6 at MAPQ >= 20). Reads lying fully inside the repeat: 1.5-1.7x in GC-rich repeats. Flank depth
+    matches (0.98-1.04). So real Illumina data lose reads inside GC-rich tandem repeats, and the simulator
+    does not.
+  - **Second difference: almost no sequencing errors.** Aligned-read mismatches: real 0.28% per base (0.41% in
+    the last 10 bases), simulated 0.11% (no rise at the read end), which is about the person's own variants
+    alone. Cause found in NEAT 4.8.1: it rounds the expected errors per read to a whole number per chunk
+    (0.46 -> 0), then adds one error to a read only with probability = the error rate (0.3%). Also soft clips
+    2.3% vs 0.7% of reads, duplicates 9.5% vs 0.1% (the simulator makes none; vntrlen counts only
+    non-duplicates for depth).
+  - **Decision (compute):** the other people's pipelines use the untuned simulator, so they are stopped: the
+    HG00514/HG01167/HG03704/HG02011 driver was stopped after HG00514 (its GangSTR step finishes on its own);
+    the HG00128 driver is allowed to finish HG00128's alignment and vntrlen run (useful as a second, untouched
+    person to test the tuning on) and is then stopped. The truth check and the regions-only test continue.
+  - **Tuning plan** (each attempt recorded here):
+    attempt 2 = lower the coverage of simulated fragments that lie in catalogue repeats, by repeat GC and
+    length, to the real level (learned from HG00514's real reads; done on the existing simulated reads by
+    removing read pairs by their true origin, so no re-simulation is needed). Then test the same correction,
+    unchanged, on HG00128.
+    attempt 3 = also fix the error count (one launcher patch: errors per read drawn at random around the
+    person's real error rate) and re-simulate.
