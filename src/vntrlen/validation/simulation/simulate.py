@@ -56,7 +56,8 @@ def neat_config(fa: Path, sid: str, cov: float, seed: int, threads: int, models:
     ]) + "\n"
 
 
-def simulate_hap(sid: str, h: int, fa_gz: Path, cov: float, tag: str, threads: int, models: Path) -> list[Path]:
+def simulate_hap(sid: str, h: int, fa_gz: Path, cov: float, tag: str, threads: int, models: Path,
+                 err_rate: float | None = None) -> list[Path]:
     out = WORK / "reads" / tag / sid
     fq = [out / f"{sid}.{h}_r1.fastq.gz", out / f"{sid}.{h}_r2.fastq.gz"]
     if all(f.exists() for f in fq):
@@ -80,6 +81,16 @@ def simulate_hap(sid: str, h: int, fa_gz: Path, cov: float, tag: str, threads: i
     launcher = ("import sys; import neat.read_simulator.utils.simulation_summary as s; "
                 "s._count_reads = lambda *a: None; from neat.cli.cli import run; "
                 "sys.argv = ['neat'] + sys.argv[1:]; sys.exit(run())")
+    if err_rate is not None:
+        # Tuning attempt 3: NEAT 4.8.1 rounds the expected errors per read to a whole number per chunk
+        # (0.46 -> 0) and then adds one error with probability = the error rate, so reads get almost no
+        # errors.  Here each read instead gets a Poisson(err_rate x read length) number of errors, placed
+        # by NEAT as before (by its quality scores).  NEAT itself is unchanged; the run forks its workers,
+        # so the patch reaches them.
+        launcher = ("import sys; import neat.read_simulator.utils.read as R; "
+                    "f = R.Read.finalize_read_and_write; "
+                    f"R.Read.finalize_read_and_write = lambda self, em, qm, fh, qo, pf, ne, rng, nh='exclude': "
+                    f"f(self, em, qm, fh, qo, pf, int(rng.poisson({err_rate} * em.read_length)), rng, nh); " + launcher)
     sh(f"cd {run} && {SIM}/python -c \"{launcher}\" --log-name {run}/neat.log read-simulator -c config.yml "
        f"-o {run}/out -p {sid}_{h} > {run}/stdout.log 2>&1", env=env)
     for i, f in enumerate(fq):
@@ -91,7 +102,7 @@ def simulate_hap(sid: str, h: int, fa_gz: Path, cov: float, tag: str, threads: i
     fa.unlink()
     Path(f"{fa}.fai").unlink()
     record(sid, tag, f"neat_hap{h}", time.time() - t0, coverage=round(cov, 4), threads=threads,
-           reads=summ["delivered"]["total_reads"])
+           reads=summ["delivered"]["total_reads"], err_rate=err_rate)
     log(f"{sid} hap {h} ({tag}): done in {time.time() - t0:.0f}s")
     return fq
 
@@ -124,13 +135,15 @@ def main() -> None:
     ap.add_argument("--tag", default="standard")
     ap.add_argument("--models", default=None, help="model folder (default work/simulation/models/<sample>)")
     ap.add_argument("--no-align", action="store_true")
+    ap.add_argument("--error-rate", type=float, default=None,
+                    help="tuning attempt 3: sequencing errors per base, Poisson per read (default: NEAT as is)")
     a = ap.parse_args()
     for sid in a.people:
         cov = a.k * real_depth(sid) / 2
         models = Path(a.models) if a.models else WORK / "models" / sid
         fqs = []
         for h, fa in enumerate(haplotypes(sid)):
-            fqs += simulate_hap(sid, h, fa, cov, a.tag, a.threads, models)
+            fqs += simulate_hap(sid, h, fa, cov, a.tag, a.threads, models, a.error_rate)
         if not a.no_align:
             align(sid, a.tag, fqs, a.threads)
 

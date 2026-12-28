@@ -8,7 +8,7 @@ Sections 4-9 end with **Decisions**; those were first written for real reads and
 
 | Phase | What | Status |
 |---|---|---|
-| 1 | **Simulator pilot**: simulate reads at the standard training conditions from the long-read genome sequences of 8 test people; check the simulated reads score like those people's real reads | **running** (2026-12-28): people chosen, assemblies downloading, simulator chosen (NEAT 4.8.1); see progress log |
+| 1 | **Simulator pilot**: simulate reads at the standard training conditions from the long-read genome sequences of 8 test people; check the simulated reads score like those people's real reads | **running: tuning** (2026-12-28): first version of the simulator fails the bar on HG00514 (too many reads inside GC-rich repeats; almost no sequencing errors); tuning attempts under way, see progress log |
 | 2 | **Simulated campaign**: change one variable at a time in the simulator (depth, read length, fragment length, PCR, GC, machine/chemistry) | after phase 1 passes |
 | 3 | **Real reads**: check the phase 2 findings on real data (sections 4-9 below, plus deep public data) | after phase 2 |
 | 4 | **Fixes** (section 10) | after review |
@@ -658,3 +658,34 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
     unchanged, on HG00128.
     attempt 3 = also fix the error count (one launcher patch: errors per read drawn at random around the
     person's real error rate) and re-simulate.
+- 2026-12-28 13:45 (phase 1, **tuning attempt 2: remove fragments from GC-rich repeats. Result: barely helps**):
+  - What was done (`simulation/repeat_dropout.py`): each simulated read pair carries its true origin in its
+    name; the catalogue repeats were carried to HG00514's two genome copies; a pair was removed with a
+    probability that grows with the number of its bases lying in a repeat, at a rate per repeat GC level
+    learned so the simulated depth inside repeats matches the real depth (rates per base: 0.00014 for GC <=40%,
+    0 for 40-50%, 0.0004 for 50-60%, 0.0009 for 60-70%, 0.0007 above 70%). 0.39 M of the 5.3 M pairs touching
+    repeats were removed (CRAM filtered, 16 min; no re-simulation).
+  - Depth inside repeats now matches within ~5% in most groups, but **pairs that cross the whole repeat fell
+    to 65-80% of real** (they also contain the repeat, so they were removed too), and vntrlen did not improve:
+    all repeats 0.035 (attempt 1: -0.02; real 0.54); mismatch score 2.25 (worse).
+  - Conclusion: real data do not lose whole fragments; they lose the reads' quality inside the repeat.
+    Read-level comparison at 3,200 repeats (`simulation/repeat_read_stats.py`; table in
+    `work/simulation/scores/repeat_read_stats_HG00514_standard.tsv`): reads lying inside GC-rich repeats (500 bp+)
+    have, real vs simulated, 20-26 vs 7-8 mismatches per 1000 bases, 24-33 vs 1-2 soft-clipped bases per read,
+    13-32% vs 3-5% of reads clipped, and 0.5-0.6% vs ~0% of nearby reads unmapped. Clipped bases do not count
+    as depth, which is why real depth is lower inside these repeats. In repeats with GC <= 40% the real-sim
+    gap is small (11 vs 9 mismatches per 1000 bases).
+  - Also confirmed the NEAT error problem on a 2 Mb test: NEAT as is gives 0.0000009 errors per base; with
+    the per-read random error count (patch in `simulate.py --error-rate`) 0.002 gives 0.0017 per base.
+- 2026-12-28 13:45 (phase 1, **tuning attempt 3 started: sequence-dependent errors**,
+  `simulation/context_errors.py`): every base gets a 0.2% error chance; a base inside a catalogue repeat
+  gets an extra error chance e and a chance h that the read "crashes" (after that, every base is wrong with
+  probability 0.25, the way real reads degrade after difficult GC-rich sequence). e and h per repeat GC level
+  were learned on 480 sampled HG00514 repeats (16 settings tried at once in one BWA run, best per GC level):
+  GC <=40%: e 0.004, h 0; 40-55%: e 0.01, h 0.0015; 55-65%: e 0.004, h 0.004; >65%: e 0.01, h 0.004.
+  Fit vs real (mismatches per 1000 bases / clipped bases per read / % reads clipped / % unmapped):
+  GC 55-65%: 20.4/26.5/17.8/1.2 vs 21.1/26.8/19.3/0.5; GC >65%: 23.2/23.6/14.5/0.8 vs 24.8/29.0/20.3/0.6;
+  GC 40-55%: 20.6/12.5/9.0/0.4 vs 17.8/16.2/13.9/0.2; GC <=40%: 14.8/2.9/4.4/0.0 vs 13.9/4.0/7.3/0.1.
+  Applied to the attempt-1 HG00514 data: the 5.3 M pairs that touch a repeat get the errors and are re-aligned
+  with BWA (as vntrlen does) and put back in place of the old ones (BWA aligns pairs independently, so this
+  equals re-aligning everything). Running.
