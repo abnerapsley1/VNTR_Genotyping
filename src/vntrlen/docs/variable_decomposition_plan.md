@@ -55,6 +55,133 @@ Decisions of 2026-12-28 (user's answers to the eight questions):
 - **Where things go**: scripts in `src/vntrlen/validation/simulation/`, large files in
   `src/vntrlen/validation/work/simulation/`, tables in new files.  Nothing existing is overwritten.
 
+### Phase 1 results (2026-12-29)
+
+**In one line:** the simulator does **not** pass.  Even after four rounds of tuning, simulated reads of a
+person's own genome give much worse answers than that person's real reads.  The main reason is that the
+simulator puts a different number of reads at each repeat than a real Illumina run does.
+
+Tested on HG00514 only.  The other seven people were not run through the full chain: one person was enough to show
+the gap, and each person costs about 9-10 hours on the shared machine.
+
+**Truth check (all 8 people):** the downloaded genome copies match the long-read truth at 95.1-95.6% of repeats
+exactly and 96.6-96.9% within one motif copy (`work/simulation/truth/agreement.tsv`).  So the truth is right; the
+problem is the reads.
+
+**Real vs simulated, HG00514, best attempt (4).**  The numbers are improvement over guessing: 1 = perfect,
+0 = no better than guessing the usual length, below 0 = worse than guessing.  Limit = largest allowed gap.
+
+| Spread group | vntrlen real | vntrlen sim | danbing-tk real | danbing-tk sim | GangSTR real | GangSTR sim | Limit |
+|---|---|---|---|---|---|---|---|
+| 0 | 0.30 | -0.29 | -4.92 | -9.11 | -157.9 | -169.8 | 0.05 |
+| 1-24 | 0.28 | 0.06 | -0.38 | -1.18 | -21.2 | -21.8 | 0.05 |
+| 25-99 | 0.33 | 0.15 | 0.09 | -0.42 | -10.3 | -10.5 | 0.05 |
+| 100-299 | 0.38 | 0.16 | -0.02 | -1.63 | -5.35 | -5.67 | 0.05 |
+| 300-999 | 0.44 | 0.11 | 0.05 | -1.20 | -2.36 | -2.30 | 0.05 |
+| >=1000 | 0.66 | 0.10 | 0.32 | -2.83 | -0.40 | -0.52 | 0.05 |
+| all | 0.54 | 0.11 | 0.16 | -2.13 | -8.45 | -9.02 | 0.03 |
+
+(`work/simulation/scores/seq4_passbar.tsv`, `seq4_pilot_by_group.tsv`)
+
+**Pass bar, item by item (vntrlen, HG00514, attempt 4):**
+
+1. Overall within 0.03: **fail** (0.11 vs 0.54).
+2. Each spread group within 0.05: **fail** in all six groups (gaps 0.18-0.59).  danbing-tk also fails everywhere,
+   and GangSTR fails in 6 of 7 rows.  So it is not a vntrlen-only problem.
+3. At least 90% same whole-unit estimate: **fail**, 78% (92% at spread 0; 89% at 1-24; 67% at 25-99; 50% at
+   100-299; 35% at 300-999; 16% at >=1000).  (`seq4_same_estimate.tsv`)
+4. Signals in the same range: **averages yes, repeat by repeat no**.  Averages over all repeats are close: depth
+   34.7 vs 35.6, in-repeat reads 56 vs 60, spanning pairs 27 vs 26.  The exceptions are clipped bases, about 20%
+   higher, and anchored in-repeat reads, 20% lower.  But the pattern from repeat to repeat differs: simulated vs
+   real depth pattern correlation 0.54, while two different real people agree at 0.73.  (`seq4_signals.tsv`)
+5. Mismatch warning does not fire: **fail**, score 2.26 (real 0.49; the warning fires above 1.4).  The same in
+   every attempt.
+
+**Tuning attempts (all on HG00514; details in the progress log):**
+
+| # | What was changed | vntrlen all | Mismatch score |
+|---|---|---|---|
+| 1 | NEAT with fragment lengths, GC coverage and error model learned from the real CRAM | -0.02 | 1.93 |
+| 2 | + remove reads inside GC-rich repeats at the rate real data lacks them | 0.04 | 2.25 |
+| 3 | + real-level sequencing errors (NEAT's own were nearly zero: a NEAT bug, worked around), extra errors in repeats | 0.03 | 2.24 |
+| 4 | + remove read pairs rich in G/C runs (which real Illumina under-reads), extra errors in every repeat-like stretch | 0.11 | 2.26 |
+
+Swap test (attempts 1, 3 and 4): when the simulated depth signals and in-repeat read counts are both replaced with
+the real ones, the score returns to 0.54.  Fixing only one of the two does not help.
+
+**Depth check (thinned, vntrlen, HG00514):**
+
+| Depth | real | simulated |
+|---|---|---|
+| full (~33x) | 0.54 | 0.11 |
+| 20x | 0.46 | 0.06 |
+| 15x | 0.42 | 0.05 |
+| 10x | 0.35 | 0.05 |
+| 5x | 0.18 | 0.05 |
+
+The simulated curve is flat at the bottom, so it cannot show the real fall with depth.
+(`seq4_depth_by_group.tsv`)
+
+**Regions-only check:** not usable (only 81% same estimate as the whole-genome simulation, and no faster).
+
+**Time per person (shared machine):**
+- NEAT: 1-2 h per genome copy (the two copies run side by side).
+- Read changes: 46 min.
+- BWA: 4.3 h, about 76 CPU-hours.
+- vntrlen: 5 min, plus 4 min per thinned depth.
+- GangSTR: 9 min for all five depths.
+- danbing-tk: 1 h for all five depths.
+- Total: about 9-10 h per person.
+- Disk while running: 65-90 GB of reads and a 45 GB CRAM.
+
+**What differs, in plain words:**
+- Real Illumina runs put more reads at some repeats and fewer at others, for reasons tied to the local DNA
+  sequence and the lab steps.
+- The simulator spreads reads by a simple GC rule.  The overall GC curve matches, but repeat by repeat it does not.
+- It also lets reads from look-alike repeats elsewhere in the genome land in catalogue repeats more often than
+  real data does.
+- We found and corrected the strongest known causes: missing reads in GC-rich and G/C-run-rich DNA, and too few
+  sequencing errors.  Each one helped only a little.
+- The rest seems to be many small sequence effects that no simple rule captures.
+
+**Options for the next step (your decision; phase 2 not started):**
+
+- **A. Real reads first (recommended).**
+  - Go back to the real-read tests in sections 4-9.  Where possible, change one variable at a time on real reads:
+    - cut reads shorter;
+    - thin to lower depth;
+    - keep pairs by fragment length;
+    - drop reads by GC to tilt the curve;
+    - add duplicate pairs.
+  - Each of these keeps real repeat-by-repeat behaviour.
+  - Use the existing other-platform samples for machine/chemistry.
+  - Use the simulator only for things real reads cannot give (longer reads, Ultima-like errors).  Report those
+    results as a direction, not a size.
+- **B. One more simulator attempt (5): borrow the real depth pattern.**
+  - Simulate deeper, then thin each repeat region to the average depth pattern of *other* real people at that
+    repeat.  Other people agree at 0.73, against the simulator's 0.54.
+  - Cheap per try: thinning the CRAM needs no new alignment.
+  - It might fix the depth signals, but probably not the in-repeat read counts.
+  - Cost about one day for HG00514.
+- **C. Use the simulator only for relative changes** (simulated standard vs simulated variant).
+  - Not recommended: the simulated standard is already at the bottom (0.11, flat across depth), so changes would
+    not show.
+
+**Files kept** (in `src/vntrlen/validation/work/simulation/`, about 340 GB):
+- HG00514's original simulated FASTQ (64 GB) and the attempt-1 and attempt-4 CRAMs (45 + 46 GB), for option B or
+  further checks.
+- HG00128's NEAT FASTQ (92 GB) and HG01167's NEAT FASTQ with real-level errors (71 GB), so these need not be
+  simulated again.
+- Truth alignments (24 GB) and learned models (10 GB).
+
+Deleted:
+- the CRAMs of attempts 2 and 3 and of the regions-only run;
+- the changed-read files of attempts 3 and 4;
+- the regions-only FASTQs.
+
+All score tables and vntrlen signal tables are kept.  All of the kept files can be deleted once you choose an
+option.
+
 ### Phase 2 outline (each variable set in the simulator; details written here before each starts)
 
 | Variable | Simulated levels (draft) |
@@ -786,3 +913,8 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
     paper). `work/simulation/scores/seq4_depth_by_group.tsv`.
   - Disk: deleted the HG00514 CRAMs of attempts 2 and 3 and of the regions-only check (all scored; their vntrlen
     signal tables are kept) and the attempt-3 changed-read files (2.7 GB).
+- 2026-12-29 00:30 (phase 1 wrap-up): danbing-tk and GangSTR run on the attempt-4 simulation; the three-tool table,
+  pass bar, same-estimate shares and the truth check for all 8 people are in the new "Phase 1 results" subsection
+  (section 0).  Truth check: 95.1-95.6% of repeats exactly the same in all 8 people.  Attempt-4 changed reads
+  deleted (danbing-tk done).  Phase 1 stopped here; nothing of mine is left running.  Phase 2 not started; options
+  A/B/C in "Phase 1 results".
