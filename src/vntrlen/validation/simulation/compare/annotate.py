@@ -43,9 +43,8 @@ BWA = "/data/miniconda3/envs/vntrlen/bin/bwa"
 G_RUN = re.compile(r"G{3,}")
 C_RUN = re.compile(r"C{3,}")
 HOMO6 = re.compile(r"(A{6,}|C{6,}|G{6,}|T{6,})")
-TRUTH_PEOPLE = {"HG00514": ("HGSVC-phase3__HG00514_h1", "HGSVC-phase3__HG00514_h2"),
-                "HG002": ("HPRC-phase2__HG002_mat", "HPRC-phase2__HG002_pat"),
-                "HG005": ("HPRC-phase2__HG005_mat", "HPRC-phase2__HG005_pat")}
+TRUTH_PEOPLE = {"HG00514": "HGSVC-phase3__HG00514_h1", "HG002": "HPRC-phase2__HG002_mat",
+                "HG005": "HPRC-phase2__HG005_mat"}      # one row per person; a1/a2 = the two copies
 
 
 def gc(s: str) -> float:
@@ -180,10 +179,9 @@ def position_traits(L: pl.DataFrame) -> pl.DataFrame:
 def person_lengths(L: pl.DataFrame) -> pl.DataFrame:
     g = pl.scan_parquet(GT)
     out = L.select("locus_id", ref_span=(pl.col("end") - pl.col("start")))
-    for pid, (h1, h2) in TRUTH_PEOPLE.items():
-        x = (g.filter(pl.col("vamos_sample").is_in([h1, h2])).select("locus_id", "vamos_sample", "a1_bp").collect()
-             .pivot(on="vamos_sample", index="locus_id", values="a1_bp"))
-        x = x.select("locus_id", pl.col(h1).alias("h1"), pl.col(h2).alias("h2"))
+    for pid, vs in TRUTH_PEOPLE.items():
+        x = (g.filter((pl.col("vamos_sample") == vs) & (pl.col("n_haps_called") == 2))
+             .select("locus_id", h1="a1_bp", h2="a2_bp").collect())
         out = out.join(x, on="locus_id", how="left").with_columns(
             **{f"{pid}_len_minus_ref": (pl.col("h1") + pl.col("h2")) / 2 - pl.col("ref_span"),
                f"{pid}_longer_copy_bp": pl.max_horizontal("h1", "h2")}).drop("h1", "h2")

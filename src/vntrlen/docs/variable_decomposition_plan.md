@@ -948,3 +948,25 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
   again on the 12 kept real platform read copies, only to save the per-repeat signals that the platform runs did
   not keep (`compare/platform_features.py`, 14 workers); (2) repeat traits from GRCh38 and the catalogue
   (`compare/annotate.py`, includes a bwa look-alike search of 150 bp pieces of every repeat).
+- 2026-12-30 03:30 (phase 1b, **main finding so far: a bug in the simulator (NEAT 4.8.1) makes the simulated depth
+  go up and down by position, not by DNA sequence**):
+  - Repeat by repeat, the simulated depth differs from HG00514's real depth far more than counting chance allows,
+    and the difference is shared by neighbouring repeats: two repeats less than 50 kb apart have correlated
+    differences (0.73), and even the plain DNA *beside* repeats shows it (flank depth: simulated vs real pattern
+    0.61, while 7 other real people match HG00514's real flank pattern at 0.93).  So the simulated reads are
+    wrong over whole stretches of the genome, not only inside repeats.
+  - Cause found.  NEAT splits each genome copy into 160 chunks of about 19 Mb (one per thread x 8) and, inside a
+    chunk, places fragments by a running sum of GC weights kept in low-precision numbers (32-bit floats).  Past
+    about 6 Mb into a chunk the running sum is too large for small weights to register, so they are rounded:
+    - first ~6 Mb of each chunk: simulated / real depth 0.96-1.08 (correct);
+    - 6-14 Mb: 0.73-0.82 (most weights rounded down; GC-rich spots less so);
+    - 14-19 Mb: 1.35-1.42 (all weights rounded up to the same value).
+    (2,500 random 2 kb windows, `work/simulation/compare/chunk_position_check.parquet`,
+    script `compare/chunk_position_check.py`.)  The two genome copies have different chunk borders, so each
+    repeat gets its own mix of these factors.  This is why the simulated depth pattern matched the real one so
+    poorly, and why none of the four tuning attempts (which all worked on top of this) could fix it.
+  - A second, smaller cause: in some stretches one genome copy has no sequence in the downloaded assembly
+    (assembly gap or unplaced piece), so the simulation there has half depth (or none: e.g. chr5:0.76-0.85 Mb).
+  - The fix is one line (keep that running sum in 64-bit numbers), applied by the launcher the same way as the
+    attempt-3 error patch; NEAT itself unchanged.  Next here: compute, for every repeat, the exact depth factor
+    this bug gives, and measure how much of the real-vs-simulated difference it explains.
