@@ -1073,7 +1073,7 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
     rest is repeat-specific.  Groups explain 2-5%.  No signal-level correction raises vntrlen's score (best 0.12
     vs 0.11 uncorrected, real 0.57); vntrlen tolerates only ~5% per-repeat error.
   - Platform signal dumps still running (4 of 12 done).
-- 2026-12-30 03:45 (phase 1b): scored vntrlen by NEAT chunk zone (`compare/zone_check.py`).  Where NEAT applied the
+- 2026-12-30 03:35 (phase 1b): scored vntrlen by NEAT chunk zone (`compare/zone_check.py`).  Where NEAT applied the
   GC curve as intended the simulation scores ~0.17-0.19 (real ~0.6); where the bug made coverage even (no GC
   curve) it scores 0.32.  So the bug explains part of the gap, not most of it.  Platform comparison: 4 of 12
   signal dumps done; first results: HiSeq 2500 (G) vs standard data is largely explained by DNA traits (67% of
