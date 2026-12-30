@@ -227,7 +227,7 @@ sort into a few groups, and no correction we can make from the DNA sequence is e
    the assembly.  "Two real people" = HG00514 vs HG00128; the other people give the same.  `explain_by_signal.tsv`.)
 
 2. **Why?  Two causes found.**
-   - **A simulator bug** (see the progress log, 03:30): NEAT's depth changes with the position inside its 19 Mb
+   - **A simulator bug** (see the progress log, 03:05): NEAT's depth changes with the position inside its 19 Mb
      work chunks (x0.74 to x1.43).  The exact factor was computed for every repeat (`neat_bug.py`,
      `neat_bug_factors.parquet`).  It explains **33%** of the depth-in-repeat difference and **57%** of the
      depth-beside-repeat difference.  But it moves the repeat and its surroundings together, so it explains only
@@ -1027,7 +1027,7 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
   again on the 12 kept real platform read copies, only to save the per-repeat signals that the platform runs did
   not keep (`compare/platform_features.py`, 14 workers); (2) repeat traits from GRCh38 and the catalogue
   (`compare/annotate.py`, includes a bwa look-alike search of 150 bp pieces of every repeat).
-- 2026-12-30 03:30 (phase 1b, **main finding so far: a bug in the simulator (NEAT 4.8.1) makes the simulated depth
+- 2026-12-30 03:05 (phase 1b, **main finding so far: a bug in the simulator (NEAT 4.8.1) makes the simulated depth
   go up and down by position, not by DNA sequence**):
   - Repeat by repeat, the simulated depth differs from HG00514's real depth far more than counting chance allows,
     and the difference is shared by neighbouring repeats: two repeats less than 50 kb apart have correlated
@@ -1049,8 +1049,7 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
   - The fix is one line (keep that running sum in 64-bit numbers), applied by the launcher the same way as the
     attempt-3 error patch; NEAT itself unchanged.  Next here: compute, for every repeat, the exact depth factor
     this bug gives, and measure how much of the real-vs-simulated difference it explains.
-
-- 2026-12-30 05:00 (phase 1b, part 1 done; results in "Phase 1b" above):
+- 2026-12-30 03:30 (phase 1b, part 1 done; results in "Phase 1b" above):
   - The NEAT bug's exact factor for every repeat was computed by replaying NEAT's own arithmetic on both genome
     copies (`compare/neat_bug.py`; matches the measured pattern: x1.00 in the first 6 Mb of a chunk, x1.43 at the end).
   - DNA traits + bug explain about half of the depth difference and 37-45% of the in-vs-beside differences; the
