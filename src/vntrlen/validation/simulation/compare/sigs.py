@@ -39,7 +39,10 @@ SIGNALS = {
 PLAIN = {"depth20": "depth in the repeat (MAPQ>=20)", "depth0": "depth in the repeat (any MAPQ)",
          "flank20": "depth beside the repeat (1 kb)", "inrepeat": "reads fully inside the repeat",
          "anchored": "in-repeat reads with an anchored mate", "partial": "reads partly in the repeat",
-         "spanning": "pairs crossing the whole repeat"}
+         "spanning": "pairs crossing the whole repeat",
+         "arr_vs_flank": "depth in the repeat relative to depth beside it",
+         "inrep_vs_flank": "reads inside the repeat relative to depth beside it"}
+DERIVED = ["arr_vs_flank", "inrep_vs_flank"]
 AUTOSOMES = [f"chr{i}" for i in range(1, 23)]
 
 
@@ -113,7 +116,19 @@ def compare(a: pl.DataFrame, b: pl.DataFrame, factor: dict[str, float] | None = 
         out.append(pl.DataFrame({"locus_id": j["locus_id"], "chrom": j["chrom"], "signal": k, "y": y, "noise": noise,
                                  "n_a": na, "n_b": nb, "la": np.log(va + pa), "lb": np.log(vb + pb), "ok": ok})
                    .filter(pl.col("ok")).drop("ok"))
-    return pl.concat(out)
+    c = pl.concat(out)
+    # within-repeat contrasts (what vntrlen's *_norm and depth_ratio signals see): the regional level cancels
+    w = c.pivot(on="signal", index=["locus_id", "chrom"], values=["y", "noise"])
+    for name, num in (("arr_vs_flank", "depth20"), ("inrep_vs_flank", "inrepeat")):
+        x = w.select("locus_id", "chrom", y=pl.col(f"y_{num}") - pl.col("y_flank20"),
+                     noise=pl.col(f"noise_{num}") + pl.col("noise_flank20")).drop_nulls()
+        x = x.with_columns(pl.col("y") - pl.col("y").median(), signal=pl.lit(name))
+        la = c.filter(pl.col("signal") == num).select("locus_id", "n_a", "n_b", "la", "lb")
+        fl = c.filter(pl.col("signal") == "flank20").select("locus_id", fa="la", fb="lb")
+        x = x.join(la, on="locus_id").join(fl, on="locus_id").with_columns(
+            la=pl.col("la") - pl.col("fa"), lb=pl.col("lb") - pl.col("fb")).drop("fa", "fb")
+        c = pl.concat([c, x.select(c.columns)])
+    return c
 
 
 def summary(c: pl.DataFrame, label: str, min_reads: float = 0) -> pl.DataFrame:

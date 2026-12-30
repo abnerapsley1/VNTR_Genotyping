@@ -205,7 +205,86 @@ platforms we already have, so we can simulate changes (depth, read length and so
 
 Scripts: `src/vntrlen/validation/simulation/compare/`.  Large files: `src/vntrlen/validation/work/simulation/compare/`.
 
-**Results:** (filled in as they come)
+**Results, part 1 (HG00514, real vs simulated; 2026-12-30):**
+
+*In one line:* about three quarters of the repeat-by-repeat difference is real (not chance), but it does not
+sort into a few groups, and no correction we can make from the DNA sequence is exact enough for vntrlen.
+
+1. **How much is chance?**  (Chance = the spread expected from counting reads alone; checked by splitting each
+   CRAM into two random halves: the simple Poisson value fits within 0-30%, up to 70% more for very high counts
+   because reads come in pairs.  `noise_split_half.tsv`.)
+
+   | Signal (log ratio, simulated vs real, repeat by repeat) | Spread | Share that is chance | Same, two real people |
+   |---|---|---|---|
+   | depth in the repeat | 0.16 | 23% | 0.08 (38% chance) |
+   | depth beside the repeat (1 kb) | 0.09 | 8% | 0.03 (20% chance) |
+   | reads fully inside the repeat | 0.15 | 27% | 0.10 (38% chance) |
+   | depth in the repeat **relative to** depth beside it | 0.11 | 40% | 0.07 (58% chance) |
+   | reads inside **relative to** depth beside it | 0.17 | 28% | 0.11 (39% chance) |
+
+   (Spread = variance of the natural-log ratio; 0.16 means a typical repeat is off by a factor of about 1.5.
+   Ratios capped at 7.4-fold; about 1% of repeats are capped, mostly places where a genome copy is missing from
+   the assembly.  "Two real people" = HG00514 vs HG00128; the other people give the same.  `explain_by_signal.tsv`.)
+
+2. **Why?  Two causes found.**
+   - **A simulator bug** (see the progress log, 03:30): NEAT's depth changes with the position inside its 19 Mb
+     work chunks (x0.74 to x1.43).  The exact factor was computed for every repeat (`neat_bug.py`,
+     `neat_bug_factors.parquet`).  It explains **33%** of the depth-in-repeat difference and **57%** of the
+     depth-beside-repeat difference.  But it moves the repeat and its surroundings together, so it explains only
+     12-16% of the *relative* signals (in-repeat vs beside), which are the ones vntrlen relies on.
+   - **Missing genome copies in the assembly**: 813 repeats have only one copy simulated, 1,160 none.
+3. **Do the DNA traits explain the rest?**  Traits used: GC (repeat, 150/500 bp beside, 2/10/50/200 kb around),
+   G/C runs, CpG, single-letter runs, very AT-rich stretches, purity, motif length and GC, look-alike copies
+   elsewhere (bwa search of 150 bp pieces), segmental duplication, transposable elements, distance to centromere
+   and chromosome end, HG00514's repeat length vs GRCh38.  Learned on odd chromosomes, tested on even ones and
+   the other way round:
+
+   | Signal | Not chance (the most that can be explained) | DNA traits | Bug | Traits + bug | + the usual real pattern of 7 other real people |
+   |---|---|---|---|---|---|
+   | depth in the repeat | 77% | 25% | 33% | 53% | 76% |
+   | depth beside the repeat | 92% | 22% | 57% | 74% | 87% |
+   | reads inside the repeat | 73% | 33% | 7% | 44% | 73% |
+   | depth in vs beside | 60% | 18% | 12% | 37% | 69% |
+   | reads inside vs beside | 72% | 24% | 16% | 45% | 72% |
+
+   The DNA traits explain little of the person-to-person difference between real people (0-9%), as expected.
+   The *usual real pattern* (how real reads behave at that repeat in other people) explains almost everything
+   that is not chance: real HG00514 agrees with the average of 7 other real people at 0.85 (depth in vs beside),
+   the simulation only at 0.69.  So each repeat has its own, repeatable "real sequencing" behaviour, but it is
+   only partly written in the DNA traits we can measure.
+4. **Groups?**  Small trees (at most 6 groups of 1,500+ repeats) explain only **2-5%** of the held-out difference
+   (`groups_rules.txt`, `groups_by_signal.tsv`).  The groups that stand out:
+   - repeats **longer in this person than in GRCh38** (by more than ~80 bp; ~1,500-1,600 repeats): the simulation
+     has 1.14-1.27x the in-repeat reads and depth of the real data;
+   - **GC-rich motifs with single-letter runs** (~1,300): depth in vs beside 1.12-1.32x in the simulation;
+   - **long motifs (>34 bp) in short, GC-rich repeats** (~2,000): in-repeat reads 0.8x in the simulation.
+
+   Inside every group the spread stays almost as large as overall (variance 0.07-0.27).  So repeats do **not**
+   fall into a few clean categories: the difference is mostly repeat by repeat.
+5. **Correction test** (signal level; learned on one half of the chromosomes, scored on the other (even) half;
+   vntrlen improvement over guessing; `score_corrected.tsv`):
+
+   | Variant | 0 | 1-24 | 25-99 | 100-299 | 300-999 | >=1000 | all |
+   |---|---|---|---|---|---|---|---|
+   | real reads | 0.31 | 0.27 | 0.31 | 0.37 | 0.43 | 0.70 | 0.57 |
+   | simulated (attempt 4) | -0.44 | 0.03 | 0.13 | 0.18 | 0.08 | 0.12 | 0.11 |
+   | bug factor removed (exact, nothing learned) | -0.44 | 0.04 | 0.13 | 0.18 | 0.08 | 0.12 | 0.12 |
+   | learned from traits | -0.81 | 0.01 | 0.01 | 0.07 | -0.06 | 0.06 | 0.03 |
+   | learned from traits + bug | -0.37 | 0.03 | 0.08 | 0.10 | -0.04 | 0.07 | 0.05 |
+   | + usual real pattern | -0.03 | 0.10 | 0.08 | 0.10 | -0.02 | 0.03 | 0.04 |
+   | real depth and in-repeat signals put in (upper limit) | 0.17 | 0.17 | 0.24 | 0.30 | 0.37 | 0.68 | 0.53 |
+
+   **No correction helps.**  The reason is shown by a tolerance test: take the *real* signals and add a random
+   per-repeat error to the depth and in-repeat signals (`tolerance.py`):
+
+   | Per-repeat error (typical size) | 3% | 5% | 10% | 20% | 30% |
+   |---|---|---|---|---|---|
+   | vntrlen, all repeats (real = 0.57) | 0.54 | 0.50 | 0.43 | 0.13 | -0.18 |
+
+   vntrlen can bear only about 5% error per repeat.  After the best correction, the leftover real-vs-simulated
+   error is still about 20% per repeat (and the learned correction pulls values toward the average, which removes
+   part of the length signal itself).  So a per-repeat correction would have to be about four times more exact
+   than anything the traits give.
 
 ### Phase 2 outline (each variable set in the simulator; details written here before each starts)
 
@@ -970,3 +1049,11 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
   - The fix is one line (keep that running sum in 64-bit numbers), applied by the launcher the same way as the
     attempt-3 error patch; NEAT itself unchanged.  Next here: compute, for every repeat, the exact depth factor
     this bug gives, and measure how much of the real-vs-simulated difference it explains.
+
+- 2026-12-30 05:00 (phase 1b, part 1 done; results in "Phase 1b" above):
+  - The NEAT bug's exact factor for every repeat was computed by replaying NEAT's own arithmetic on both genome
+    copies (`compare/neat_bug.py`; matches the measured pattern: x1.00 in the first 6 Mb of a chunk, x1.43 at the end).
+  - DNA traits + bug explain about half of the depth difference and 37-45% of the in-vs-beside differences; the
+    rest is repeat-specific.  Groups explain 2-5%.  No signal-level correction raises vntrlen's score (best 0.12
+    vs 0.11 uncorrected, real 0.57); vntrlen tolerates only ~5% per-repeat error.
+  - Platform signal dumps still running (4 of 12 done).
