@@ -286,6 +286,23 @@ sort into a few groups, and no correction we can make from the DNA sequence is e
    part of the length signal itself).  So a per-repeat correction would have to be about four times more exact
    than anything the traits give.
 
+6. **Would fixing the bug and simulating again help?  A free natural experiment.**  The bug means each repeat sits
+   in one of five "zones" of NEAT's chunks (both genome copies counted).  Scoring vntrlen by zone
+   (`zone_check.py`, `zone_score.tsv`; improvement over guessing, all spread groups):
+
+   | Zone (Mb into NEAT's chunk) | What NEAT did there | Repeats | real | simulated |
+   |---|---|---|---|---|
+   | under 1.5 | GC curve applied almost exactly | ~4,000 | 0.59 | 0.19 |
+   | 1.5-3 | GC curve applied almost exactly | ~3,700 | 0.61 | 0.16 |
+   | 3-5.8 | GC curve, small rounding | ~7,400 | 0.57 | 0.17 |
+   | 5.8-14 | GC curve badly rounded (x0.5 or x1) | ~24,800 | 0.53 | -0.03 |
+   | over 14 | no GC curve at all (all weights equal) | ~16,600 | 0.55 | 0.32 |
+
+   So where NEAT worked as intended the simulation scores about 0.17-0.19, not 0.55: fixing the bug alone would
+   lift the overall score from 0.11 to roughly 0.2, not to the bar.  Surprisingly, the stretches where NEAT put
+   reads **evenly** (no GC curve) score best (0.32).  The learned GC curve does not make the reads more real at
+   repeats; it may make them less real.
+
 ### Phase 2 outline (each variable set in the simulator; details written here before each starts)
 
 | Variable | Simulated levels (draft) |
@@ -1056,3 +1073,9 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
     rest is repeat-specific.  Groups explain 2-5%.  No signal-level correction raises vntrlen's score (best 0.12
     vs 0.11 uncorrected, real 0.57); vntrlen tolerates only ~5% per-repeat error.
   - Platform signal dumps still running (4 of 12 done).
+- 2026-12-30 03:45 (phase 1b): scored vntrlen by NEAT chunk zone (`compare/zone_check.py`).  Where NEAT applied the
+  GC curve as intended the simulation scores ~0.17-0.19 (real ~0.6); where the bug made coverage even (no GC
+  curve) it scores 0.32.  So the bug explains part of the gap, not most of it.  Platform comparison: 4 of 12
+  signal dumps done; first results: HiSeq 2500 (G) vs standard data is largely explained by DNA traits (67% of
+  the depth difference, 40% of depth in vs beside), unlike real vs simulated.
+

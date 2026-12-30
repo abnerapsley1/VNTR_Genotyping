@@ -4,7 +4,7 @@ Target, per repeat and signal (sigs.py): y = log ratio of run b vs run a, centre
   sim4      HG00514 real (a) vs attempt-4 simulation (b)
   sim1      HG00514 real vs attempt-1 simulation
   realrealX HG00514 real vs another real pilot person X (same 1000 Genomes NovaSeq data type)
-  platform  (platform.py) one real platform vs another for the same person
+  platform  (platform_compare.py) one real platform vs another for the same person
 
 Explaining things ("trait sets"):
   S  sequence and position traits of the repeat (annotate.py, regional_gc.py), plus the person's repeat length
