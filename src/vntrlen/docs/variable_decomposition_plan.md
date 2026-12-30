@@ -9,6 +9,7 @@ Sections 4-9 end with **Decisions**; those were first written for real reads and
 | Phase | What | Status |
 |---|---|---|
 | 1 | **Simulator pilot**: simulate reads at the standard training conditions from the long-read genome sequences of 8 test people; check the simulated reads score like those people's real reads | **stopped: fails the bar** (2026-12-28): after four tuning attempts on HG00514 the simulated reads still score far below the real reads (0.11 vs 0.54 overall); tuning stopped, results and options in "Phase 1 results" below; awaiting your decision |
+| 1b | **Repeat-by-repeat comparison** (no new simulation): why does each repeat get a different number of reads in simulated and real data; do repeats fall into a few groups; can a per-repeat correction fix it; does the same approach explain differences between real platforms | **running** (started 2026-12-30); see "Phase 1b" below |
 | 2 | **Simulated campaign**: change one variable at a time in the simulator (depth, read length, fragment length, PCR, GC, machine/chemistry) | after phase 1 passes |
 | 3 | **Real reads**: check the phase 2 findings on real data (sections 4-9 below, plus deep public data) | after phase 2 |
 | 4 | **Fixes** (section 10) | after review |
@@ -181,6 +182,30 @@ Deleted:
 
 All score tables and vntrlen signal tables are kept.  All of the kept files can be deleted once you choose an
 option.
+
+### Phase 1b: repeat-by-repeat comparison (started 2026-12-30)
+
+**Question (from you, 2026-12-30):** if we compare the real reads and the simulated reads repeat by repeat, can we
+find exactly what differs?  Do repeats fall into a few groups?  And could the same method work on the other real
+platforms we already have, so we can simulate changes (depth, read length and so on) for each platform?
+
+**Plan (no new whole-genome simulation; everything uses files already on disk):**
+
+1. For every catalogue repeat, compare vntrlen's signals (depth in the repeat, depth beside it, reads lying inside
+   the repeat, pairs crossing it, and so on) between HG00514's real reads and the attempt-4 (and attempt-1)
+   simulation.  Also compare HG00514's real reads with 7 other real people, to see the shared "real sequencing"
+   pattern.  Estimate how much of the difference is plain counting chance (the noise floor).
+2. Describe every repeat by things we can measure from the reference genome: GC, G/C runs, motif length, purity,
+   look-alike copies elsewhere, segmental duplications, distance to the centromere, the person's repeat length.
+3. Learn on half of the chromosomes how much of the real-vs-simulated difference these traits explain; test on the
+   other half.
+4. Look for a few plain groups of repeats that behave differently.
+5. If the traits explain a lot: correct the simulated signals on the held-out half and score vntrlen again.
+6. Platforms: the same comparison between real platforms of the same person (HG002, HG005, HG00514).
+
+Scripts: `src/vntrlen/validation/simulation/compare/`.  Large files: `src/vntrlen/validation/work/simulation/compare/`.
+
+**Results:** (filled in as they come)
 
 ### Phase 2 outline (each variable set in the simulator; details written here before each starts)
 
@@ -918,3 +943,8 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
   (section 0).  Truth check: 95.1-95.6% of repeats exactly the same in all 8 people.  Attempt-4 changed reads
   deleted (danbing-tk done).  Phase 1 stopped here; nothing of mine is left running.  Phase 2 not started; options
   A/B/C in "Phase 1 results".
+- 2026-12-30 (phase 1b started; user asked whether a repeat-by-repeat comparison can show what differs, whether repeats
+  fall into groups, and whether the method would work across platforms).  No new simulation.  Started: (1) vntrlen
+  again on the 12 kept real platform read copies, only to save the per-repeat signals that the platform runs did
+  not keep (`compare/platform_features.py`, 14 workers); (2) repeat traits from GRCh38 and the catalogue
+  (`compare/annotate.py`, includes a bwa look-alike search of 150 bp pieces of every repeat).
