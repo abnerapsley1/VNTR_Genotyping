@@ -7,7 +7,7 @@ For three signals that matter to vntrlen (sigs.py):
 a small decision tree (at most 6 groups, each at least 1,500 repeats) is grown on the odd-numbered chromosomes
 from plain DNA traits only, and checked on the even-numbered ones: per group, the typical simulated / real ratio,
 the spread inside the group, and the share of the difference the groups explain on the held-out half.
-The same groups are then applied to other comparisons (real HG00514 vs other real people; platforms, platform.py)
+The same groups are then applied to other comparisons (real HG00514 vs other real people; platforms, platform_compare.py)
 to see whether they behave the same way.
 
     python groups.py         (vntr_analysis env)

@@ -9,7 +9,7 @@ Sections 4-9 end with **Decisions**; those were first written for real reads and
 | Phase | What | Status |
 |---|---|---|
 | 1 | **Simulator pilot**: simulate reads at the standard training conditions from the long-read genome sequences of 8 test people; check the simulated reads score like those people's real reads | **stopped: fails the bar** (2026-12-28): after four tuning attempts on HG00514 the simulated reads still score far below the real reads (0.11 vs 0.54 overall); tuning stopped, results and options in "Phase 1 results" below; awaiting your decision |
-| 1b | **Repeat-by-repeat comparison** (no new simulation): why does each repeat get a different number of reads in simulated and real data; do repeats fall into a few groups; can a per-repeat correction fix it; does the same approach explain differences between real platforms | **running** (started 2026-12-30); see "Phase 1b" below |
+| 1b | **Repeat-by-repeat comparison** (no new simulation): why does each repeat get a different number of reads in simulated and real data; do repeats fall into groups; can a per-repeat correction fix it; does the same approach work across real platforms | **done** (2026-12-30): a simulator bug found; the rest is repeat by repeat, not a few groups; no correction is exact enough; platforms: partly explained by GC, corrections help only a little.  See "Phase 1b" below; awaiting your decision |
 | 2 | **Simulated campaign**: change one variable at a time in the simulator (depth, read length, fragment length, PCR, GC, machine/chemistry) | after phase 1 passes |
 | 3 | **Real reads**: check the phase 2 findings on real data (sections 4-9 below, plus deep public data) | after phase 2 |
 | 4 | **Fixes** (section 10) | after review |
@@ -302,6 +302,83 @@ sort into a few groups, and no correction we can make from the DNA sequence is e
    lift the overall score from 0.11 to roughly 0.2, not to the bar.  Surprisingly, the stretches where NEAT put
    reads **evenly** (no GC curve) score best (0.32).  The learned GC curve does not make the reads more real at
    repeats; it may make them less real.
+
+**Results, part 2 (real platforms, same person; 2026-12-30):**
+
+*In one line:* the platforms differ from the standard data in the same way the simulation does (repeat by repeat),
+but the differences of the very different platforms are much more tied to GC; a per-repeat correction learned on
+one person helps another person only a little.
+
+1. **Size of the differences** (depth in vs beside the repeat, the signal vntrlen leans on; `platform_summary.tsv`):
+
+   | Pair (same person) | Spread | Share that is chance | DNA traits explain |
+   |---|---|---|---|
+   | NovaSeq PCR-plus vs PCR-free (A1, C1) | 0.07 | 68-71% | 7-10% |
+   | HiSeq X PCR-free vs NovaSeq PCR-free (A2, C2) | 0.07 | 67-70% | 4-5% |
+   | HiSeq X PCR-plus (A3, C3) | 0.09-0.10 | 45-54% | 24-34% |
+   | Element (E) | 0.17 | 29% | 36% |
+   | MGI (F) | 0.40 | 13% | 14% |
+   | Ultima (D) | 0.25 | 20% | 51% |
+   | HiSeq 2500 (G, HG00514) | 0.13 | 26% | 40% |
+   | *simulation (attempt 4)* | 0.11 | 40% | 18% (37% with the bug) |
+   | *two different people, same NovaSeq data (C0 vs A0)* | 0.08 | 59% | 1% |
+
+   For the close platforms (NovaSeq PCR-plus, HiSeq X) most of the difference is chance.  For the far ones
+   (HiSeq 2500, Element, Ultima) DNA traits explain a third to a half, mainly GC: e.g. HiSeq 2500 has 0.59x the
+   standard depth in repeats above 70% GC and 1.5x at 30-40% GC.
+2. **Groups.**  The phase 1b simulation groups are not the platform groups: their typical ratios correlate with
+   the simulation's in about half the pairs and are opposite in the rest (`platform_groups.tsv`).  The one group
+   that matters on several platforms is **GC-rich motifs with single-letter runs**: depth in vs beside 0.59x
+   (Ultima), 0.68x (Element), 0.72x (HiSeq 2500), 0.85x (MGI), but 1.12x in the simulation.  The same platform
+   change behaves the same way in HG002 and HG005 at the group level (e.g. A1 vs C1 group ratios agree within
+   0.01-0.02), but **repeat by repeat** the two people agree only weakly (correlation 0.17-0.54;
+   `platform_repeatable.tsv`): HG002's per-repeat difference explains 3-31% of HG005's.
+3. **Correction test** (signal level, vntrlen score, improvement over guessing, all repeats;
+   `platform_correct_scores.tsv`):
+
+   | Dataset | uncorrected | traits learned on the other person | other person's per-repeat factor | baseline depth + in-repeat put in (limit) |
+   |---|---|---|---|---|
+   | A1 NovaSeq PCR-plus | 0.27 | 0.24 | 0.14 | 0.36 |
+   | A2 HiSeq X PCR-free | 0.05 | **0.13** | 0.04 | 0.31 |
+   | A3 HiSeq X PCR-plus | 0.13 | 0.13 | 0.02 | 0.42 |
+   | C1 | 0.22 | 0.21 | 0.09 | 0.34 |
+   | C2 | 0.14 | 0.14 | 0.03 | 0.31 |
+   | C3 | 0.05 | **0.10** | -0.01 | 0.36 |
+   | G HiSeq 2500 (learned on the other half of the chromosomes, same person) | -0.76 | **-0.45** | - | 0.31 |
+   | E Element (learned from MGI on HG002: different platform) | -0.36 | -1.16 | -1.35 | 0.35 |
+   | F MGI (learned from Element) | -1.01 | -0.75 | -0.76 | 0.26 |
+
+   Trait-based corrections help a little where the difference is GC-like (HiSeq 2500: -0.76 -> -0.45; HiSeq X:
+   +0.05 to +0.08) and do nothing or harm elsewhere.  Using the other person's per-repeat factor directly always
+   harms (it carries that person's counting chance).  E and F have no same-platform partner, so their
+   "other person" rows only show that a correction from a different platform does not carry over.
+4. **Long-read genome copies for HG002 and HG005** (looked up only; nothing downloaded):
+   - not in `data/Benchmark/assemblies/assemblies.tsv` (that lists only the 48 training people);
+   - HPRC release 2 lists **HG002 = the Q100 v1.1 assembly** (pat 0.77 GB + mat 0.80 GB, bgzipped; complete, no
+     gaps) and **HG005 = hifiasm r2 v1.0.1** (pat 0.87 GB + mat 0.90 GB);
+   - the scoring truth for both is the HPRC phase 2 vamos call set (`HPRC-phase2__HG002_mat`, `HG005_mat`), which
+     follows HPRC release 2, so these are very likely the matching assemblies.  Not yet checked repeat by repeat
+     (the phase 1 truth check, `truth.py`: ~1 h per copy after a 3.3 GB download).
+5. **Feasibility: "simulator + per-repeat correction learned per platform" to change depth, read length etc.?**
+   - **As an exact tool: no.**  vntrlen needs each repeat's signals right to about 5%.  The simulator is off by
+     about 20-35% per repeat even after correction, and real platform-to-platform differences are only partly
+     predictable (repeat by repeat, two people on the same platform agree weakly).  A correction learned per
+     platform would need many people per platform to pin down each repeat's factor, which we do not have.
+   - **What can work:**
+     - change variables on **real** reads (option A: thin for depth, cut for read length, select pairs for fragment
+       length); these keep each repeat's real behaviour exactly;
+     - use group-level, GC-type corrections to describe the *direction* of a platform's effect (e.g. HiSeq 2500
+       loses GC-rich repeats), not to reproduce the score.
+   - **How to check any simulator claim:** learn on one person per platform and test on the other (HG002 <-> HG005,
+     done here for A1-A3/C1-C3); and thin deep real data (G at 73x, E at 78x, F at 100x) to compare with the
+     simulated depth change.
+6. **If you still want one more simulation** (cheapest informative one): HG00514 again with NEAT's running sum
+   fixed (64-bit), two arms: (i) the learned GC curve, (ii) no GC curve.  The zone check predicts about 0.2 for
+   (i) and about 0.3 for (ii), against real 0.55, so it should not pass the bar, but it would show whether the
+   GC curve itself is the problem.  Cost: NEAT 1-2 h per genome copy, BWA ~4-5 h, vntrlen 10 min: about 7 h
+   per arm, ~14 h for both (or ~9 h side by side with 16 threads each), plus ~90 GB disk while running.
+   Alternatively HG002 with the gap-free Q100 assembly (3.3 GB download + truth check ~2 h + ~7 h), which also
+   gives a person with six real platforms to compare against.
 
 ### Phase 2 outline (each variable set in the simulator; details written here before each starts)
 
@@ -1078,4 +1155,11 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
   curve) it scores 0.32.  So the bug explains part of the gap, not most of it.  Platform comparison: 4 of 12
   signal dumps done; first results: HiSeq 2500 (G) vs standard data is largely explained by DNA traits (67% of
   the depth difference, 40% of depth in vs beside), unlike real vs simulated.
+- 2026-12-30 04:30 (phase 1b done): vntrlen signals saved for all 12 platform datasets (5-10 min each).  The
+  re-run calls equal the original platform runs at every autosomal repeat; on chrX/chrY of the male HG002 the
+  re-run gives about half the original estimate at ~1,900 repeats (the two runs treat the X copy number
+  differently; not looked into further, since phase 1b uses autosomes only).  Platform comparison, groups across platforms, per-repeat repeatability between
+  HG002 and HG005, and signal-level correction tests written up in "Phase 1b" (part 2).  HG002/HG005 assemblies
+  looked up (not downloaded).  Nothing of mine left running.  Next step is your choice (options A/B in phase 1
+  results; proposed extra simulation in part 2, item 6).
 
