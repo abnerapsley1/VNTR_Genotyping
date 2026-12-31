@@ -810,6 +810,35 @@ the existing GC correction recovers the loss. If it does, the fix is simply to r
 - [ ] "Copy a real lab" arms for E, F, G, A1?
 - [ ] With and without `--gc-correct`?
 
+### Phase 3 run (2026-12-31)
+
+**Change:** GC coverage only.  No re-aligning; only which read pairs are kept differs.  A pair is kept when its hash
+number u (vntrlen's thinning hash, seed 1) is below w(fragment GC); GC = share of G/C in the reference over the
+fragment span.  Pairs without a usable fragment are kept at the plain share.  Scripts `pairsel.py --mode gc`,
+`phase3_gc.py`.
+
+**Same depth for every level (adjustment, logged):** all levels of one person are scaled to the **same** share of
+pairs kept (the lowest any level needs), so a single plain-thinned twin is the base for all of them and the levels
+can be read as one curve.  HG005 (N5): share 0.63 (about 30x).  HG002 (N2): set the same way.
+
+**Levels per person (N2 = HG002, N5 = HG005):**
+
+| Tag | Weight | Expected GC-rich ratio (HG005; own 1.22) |
+|---|---|---|
+| `tilt105`, `tilt085`, `tilt065`, `tilt050` | exp(b (GC - 0.30)), capped at 1 | 1.05 / 0.85 / 0.65 / 0.50 |
+| `lab_E` (HG005) / `lab_F` (HG002) | Element / MGI curve over this person's own curve | 0.82 (E real: 0.79) |
+| `lab_G` | HiSeq 2500 (G) curve over own | 0.54 (G real: 0.51) |
+| `lab_C1` (HG005) / `lab_A1` (HG002) | NovaSeq PCR-plus curve over own | 1.08 (C1 real: 1.07) |
+| `flat<share>` | **base**: plain thinning to the same share, same tool | own |
+| `flat<share>_s2` | chance control: plain thinning, seed 2 | own |
+
+Every changed copy and the base are also run **with `--gc-correct`** (tag suffix `_gccorr`), to see whether the
+existing correction wins back the loss.  vntrlen's measured GC ratio on each copy is the check that the change
+worked.  Curves = vntrlen's own measured window curves (`gc_depth_curve`), applied to fragments; the measured
+ratio is reported, not the target.
+
+**Cost:** pair selection ~10-15 min per copy (8 per person), vntrlen ~16 min per run (17 per person); no alignment.
+
 ---
 
 ## 8. Machine and chemistry
@@ -1316,6 +1345,20 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
   running.  Fragment length sample of N5: middle 366 bp (10-90%: 220-637); section 5's test list written.
   Note: vntrlen's chrY step changed at commit 8b2ffaa (02:08) during these runs; phase 3 never scores chrY
   (section 0 "Phase 3", rule 5), so the comparisons are unaffected.
+- 2026-12-31 05:30 (phase 3): first checks.
+  - Real depth of the deep data after keeping 49% of pairs: HG002 25.5x, HG005 21.7x (so the "50x" sets measure
+    ~52x and ~44x).  vntrlen at these depths, original alignment, all repeats on autosomes: HG002 0.36, HG005 0.31
+    (for scale: A0/C0 at ~31.6x scored 0.40 / 0.33).
+  - **No-change control for re-aligning (HG005): fine.**  Re-aligned uncut reads 0.311 vs original alignment
+    0.305; 93% of repeats get the same whole-unit call (98% within one unit); signals unchanged (median ratios
+    0.99-1.00).  So re-aligning by itself moves little, as in the earlier re-align test.
+  - The mismatch warning fires on every copy so far, including the untouched base (score ~21-24, limit 1.4), as it
+    did on A0/C0 in phase 1b.  So for these Google-lab data the warning cannot single out a change; its score is
+    still recorded per copy.
+  - Timing: re-aligning HG005's region reads uncut took 136 min (12 threads); vntrlen ~16 min per copy (4 workers).
+    The 4-thread slot for vntrlen and pair selection is shared by sections 4, 5 and 7 (one job at a time, a lock),
+    so sections 5 and 7 use the time while section 4 waits for alignments.  Expected: read-length alignments done
+    in ~14 h; everything in sections 4/5/7 in ~1.5 days.
 - 2026-12-31 (sex-chromosome check; `validation/sexchrom/compare_runs.py`, outputs `work/sexchrom/run_diff.tsv`,
   `truth_check.tsv`, `platform_score_effect.tsv`): the chrX/chrY halving is not a bug in the re-run.  The original
   platform runs (`work/platform/`, 2026-12-11/12) predate vntrlen's sex-chromosome step (commit 3bec8dd,

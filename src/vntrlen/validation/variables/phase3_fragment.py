@@ -4,8 +4,8 @@ length so the kept pairs have a target middle value, at the same depth as a plai
 
     python phase3_fragment.py stats  N2 N5                  fragment sample (2% of pairs)
     python phase3_fragment.py solve  N2 N5                  weights per target -> work/variables/fragment_length/phase3/plan.json
-    python phase3_fragment.py make   N2 N5 [--workers 12]   selected copies (BAM) + plain-thinned twins
-    python phase3_fragment.py genotype N2 N5 [--workers 12]
+    python phase3_fragment.py make   N2 N5 [--workers 4]   selected copies (BAM) + plain-thinned twins
+    python phase3_fragment.py genotype N2 N5 [--workers 4]
 """
 from __future__ import annotations
 
@@ -33,8 +33,9 @@ def stats(src: str, workers: int) -> None:
     if f.exists():
         return
     f.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run([PY, str(p3.HERE / "pairsel.py"), "stats", str(p3.orig_path(src)), p3.SOURCES[src][0], str(f),
-                    "--share", "0.02", "--workers", str(workers)], check=True)
+    with p3.slot():
+        subprocess.run([PY, str(p3.HERE / "pairsel.py"), "stats", str(p3.orig_path(src)), p3.SOURCES[src][0], str(f),
+                        "--share", "0.02", "--workers", str(workers)], check=True)
 
 
 def wmedian(x, w):
@@ -74,7 +75,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("stage", choices=["stats", "solve", "make", "genotype"])
     ap.add_argument("sources", nargs="+")
-    ap.add_argument("--workers", type=int, default=12)
+    ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     pf = OUT / "plan.json"
@@ -102,8 +103,9 @@ def main() -> None:
                 out = d / f"{name}.bam"
                 if out.exists() and Path(f"{out}.bai").exists():
                     continue
-                subprocess.run([PY, str(p3.HERE / "pairsel.py"), "select", orig, person, str(out), *args,
-                                "--workers", str(a.workers)], check=True)
+                with p3.slot():                      # shared 4-thread slot (BWA has the other 12)
+                    subprocess.run([PY, str(p3.HERE / "pairsel.py"), "select", orig, person, str(out), *args,
+                                    "--workers", str(a.workers)], check=True)
     else:
         plan = json.loads(pf.read_text())
         for s in a.sources:

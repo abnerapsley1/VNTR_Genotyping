@@ -23,6 +23,8 @@ models are only read.  Isolated model store: work/variables/phase3/home.
 from __future__ import annotations
 
 import argparse
+import contextlib
+import fcntl
 import json
 import os
 import shutil
@@ -181,6 +183,19 @@ def align_lengths(src: str, lengths: list[int], threads: int, keep_fastq: bool =
         fq.unlink(missing_ok=True)
 
 
+@contextlib.contextmanager
+def slot():
+    """One shared 4-thread job slot (vntrlen or pair selection) next to BWA's 12 threads: <= 16 threads in all.
+    Jobs of different variables queue on this lock."""
+    P3.mkdir(parents=True, exist_ok=True)
+    with open(P3 / os.environ.get("P3_SLOT", "slot.lock"), "w") as fh:     # P3_SLOT: a second slot when BWA is idle
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(fh, fcntl.LOCK_UN)
+
+
 def run_vntrlen(variable: str, tag: str, aln: Path, person: str, frac: float = 1.0, seed: int = 1,
                 workers: int = 8, gc_correct: bool = False) -> Path:
     out = VARW / variable / "phase3" / "vntrlen"
@@ -198,21 +213,23 @@ def run_vntrlen(variable: str, tag: str, aln: Path, person: str, frac: float = 1
         os.environ.pop(extract.DOWNSAMPLE_ENV, None)
     run_dir = out / f"_{tag}"
     shutil.rmtree(run_dir, ignore_errors=True)
-    t0, status = time.time(), "ok"
-    try:
-        res = genotype.run(str(REF), None, [Sample(person, alignment=str(aln))], run_dir, None, workers, 8,
-                           gc_correct=gc_correct)
-        res.write_csv(f"{dest}.part", separator="\t", float_precision=4)
-        shutil.copy(run_dir / "run_info.json", out / f"{tag}.run_info.json")
-        os.replace(f"{dest}.part", dest)
-        shutil.rmtree(run_dir)
-    except Exception as exc:  # noqa: BLE001 - logged; the caller sees no .tsv
-        status = f"error:{type(exc).__name__}:{exc}"[:300]
-    finally:
-        os.environ.pop(extract.DOWNSAMPLE_ENV, None)
-        os.environ.pop(genotype.DUMP_FEATURES_ENV, None)
-        for f in (Path(os.environ["VNTRLEN_HOME"]) / "cache" / "features").glob(f"{person}.*"):
-            f.unlink()                            # never reuse cached signals between copies
+    status = "ok"
+    with slot():                                  # whole run incl. cache clean-up inside the shared slot
+        t0 = time.time()
+        try:
+            res = genotype.run(str(REF), None, [Sample(person, alignment=str(aln))], run_dir, None, workers, 8,
+                               gc_correct=gc_correct)
+            res.write_csv(f"{dest}.part", separator="\t", float_precision=4)
+            shutil.copy(run_dir / "run_info.json", out / f"{tag}.run_info.json")
+            os.replace(f"{dest}.part", dest)
+            shutil.rmtree(run_dir)
+        except Exception as exc:  # noqa: BLE001 - logged; the caller sees no .tsv
+            status = f"error:{type(exc).__name__}:{exc}"[:300]
+        finally:
+            os.environ.pop(extract.DOWNSAMPLE_ENV, None)
+            os.environ.pop(genotype.DUMP_FEATURES_ENV, None)
+            for f in (Path(os.environ["VNTRLEN_HOME"]) / "cache" / "features").glob(f"{person}.*"):
+                f.unlink()                        # never reuse cached signals between copies
     runlog = out / "run_log.tsv"
     if not runlog.exists():
         runlog.write_text("tag\talignment\tperson\tfraction\tseed\tgc_correct\tminutes\tstatus\n")
