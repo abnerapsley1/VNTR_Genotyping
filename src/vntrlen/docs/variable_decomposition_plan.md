@@ -11,7 +11,7 @@ Sections 4-9 end with **Decisions**; those were first written for real reads and
 | 1 | **Simulator pilot**: simulate reads at the standard training conditions from the long-read genome sequences of 8 test people; check the simulated reads score like those people's real reads | **stopped: fails the bar** (2026-12-28): after four tuning attempts on HG00514 the simulated reads still score far below the real reads (0.11 vs 0.54 overall); tuning stopped, results and options in "Phase 1 results" below; awaiting your decision |
 | 1b | **Repeat-by-repeat comparison** (no new simulation): why does each repeat get a different number of reads in simulated and real data; do repeats fall into groups; can a per-repeat correction fix it; does the same approach work across real platforms | **done** (2026-12-30): a simulator bug found; the rest is repeat by repeat, not a few groups; no correction is exact enough; platforms: partly explained by GC, corrections help only a little.  See "Phase 1b" below; awaiting your decision |
 | 2 | **Simulated campaign**: change one variable at a time in the simulator (depth, read length, fragment length, PCR, GC, machine/chemistry) | after phase 1 passes |
-| 3 | **Real reads**: check the phase 2 findings on real data (sections 4-9 below, plus deep public data) | **running** (started 2026-12-31, user decision; phase 2 skipped because simulation cannot stand in for real reads): now on **read length (section 4)**.  See "Phase 3" below and each section's "Phase 3 run (2026-12-31)" |
+| 3 | **Real reads**: check the phase 2 findings on real data (sections 4-9 below, plus deep public data) | **running** (started 2026-12-31, user decision; phase 2 skipped because simulation cannot stand in for real reads).  Done: read length (section 4, except the 250 -> 150 arm, running), fragment length part A (5), GC (7).  Running: PCR (6), fragment part B (Element), 250-base arm.  See "Phase 3" below and each section's "Phase 3 run (2026-12-31)" |
 | 4 | **Fixes** (section 10) | after review |
 
 Decisions of 2026-12-28 (user's answers to the eight questions):
@@ -606,6 +606,56 @@ between them.  Controls: original alignment (novoalign) at 0.55; seed-2 copy of 
 ~ 20-25 h); vntrlen ~10-20 min per run (24 runs + 5 for W2).  Disk ~100 GB at most.
 
 **People and truth:** HG002 and HG005 (never in training), truth = HPRC phase 2 vamos calls (as in the platform test).
+
+#### Phase 3 results (2026-12-31; HG002 and HG005 done; the 250 -> 150 arm still running)
+
+*In one line:* **shorter reads hurt a lot, even at the same depth: 126 bases takes vntrlen from ~0.33 to ~0.04, 100
+bases to about -0.6, 75 bases to about -1.5.  vntrlen calls repeats too long, because more of the shorter reads fit
+inside a repeat and more pairs cross it, and its models read both as "longer repeat".**
+
+Improvement over guessing, all repeats, autosomes (HG002 / HG005):
+
+| Copy | Depth | All repeats | 100-299 bp | 300-999 bp | >=1000 bp | Same whole-unit call as base | Calls move (units) |
+|---|---|---|---|---|---|---|---|
+| base: 151 bases, re-aligned | 25.3x / 21.5x | 0.36 / 0.31 | -0.02 / 0.01 | 0.25 / 0.19 | 0.53 / 0.46 | - | - |
+| no-change control: original alignment | same | 0.36 / 0.31 | -0.02 / 0.01 | 0.25 / 0.19 | 0.52 / 0.45 | 93% / 93% | -0.02 / -0.04 |
+| chance control: other reads (seed 2) | same | 0.36 / 0.31 | 0.01 / 0.00 | 0.27 / 0.20 | 0.53 / 0.46 | 78% / 79% | 0.00 / +0.01 |
+| **126 bases, same depth** | same | **0.05 / 0.03** | -0.37 / -0.34 | -0.16 / -0.21 | 0.26 / 0.23 | 75% / 77% | +0.18 / +0.24 |
+| **100 bases, same depth** | same | **-0.61 / -0.58** | -1.15 / -1.12 | -0.89 / -1.02 | -0.39 / -0.32 | 69% / 71% | +0.58 / +0.58 |
+| **75 bases, same depth** | same | **-1.48 / -1.50** | -2.26 / -2.30 | -1.90 / -2.01 | -1.25 / -1.26 | 66% / 69% | +1.47 / +1.40 |
+| 126 / 100 / 75, same fragments (depth falls) | 21 / 17 / 13x (HG002) | 0.05 / -0.52 / -1.34 (HG002); 0.00 / -0.55 / -1.31 (HG005) | | | | | |
+| 151 bases thinned to those depths | 21 / 17 / 13x | 0.34 / 0.32 / 0.27 (HG002); 0.26 / 0.26 / 0.26 (HG005) | | | | | |
+
+- **The controls are clean.**  Re-aligning alone changes nothing (0.36 / 0.31; 93% same calls); reading a different
+  random set of reads at the same depth changes 22% of whole-unit calls but not the score or the average call.
+- **It is read length, not depth.**  Same depth and same fragments give the same loss; 151-base reads thinned to the
+  lower depths lose only 0.02-0.09.
+- **The two people agree within 0.03 at every level**, so this is a property of vntrlen, not of one person.
+- **Which signal moved** (relative to depth, same-depth copies; HG002 and HG005 agree within 0.01-0.03):
+
+  | Signal (x vs base) | 126 | 100 | 75 |
+  |---|---|---|---|
+  | reads fully inside the repeat, repeats >= 300 bp | 1.24 | 1.62-1.63 | 2.23-2.27 |
+  | reads fully inside the repeat, repeats 100-299 bp | 1.35 | 1.92-1.99 | 2.85-2.93 |
+  | pairs crossing the repeat, repeats < 300 bp | 1.17-1.18 | 1.44-1.48 | 1.91-1.95 |
+  | depth in the repeat | 1.00 | 0.97-1.02 | 0.90-1.05 |
+  | depth beside the repeat | 1.00 | 0.99-1.00 | 0.99-1.00 |
+  | share of reads placed with MAPQ 0, repeats >= 1000 bp | 1.06 | 1.17-1.19 | 1.42-1.44 |
+
+  Both moved signals are counts of reads or pairs.  At the same depth, shorter reads mean more reads and more
+  fragments per position (x151/L), and a shorter read fits inside a repeat more easily.  vntrlen's models learned,
+  at 150 bases, that "more reads inside / more pairs across, relative to depth" means "longer repeat".
+- **Warnings:** vntrlen's flag `read_length_untested` fires on every cut copy, so users are told.  The mismatch
+  warning fires on every copy including the base (Google-lab data; see the progress log), so it cannot tell them apart.
+- **What else changed unavoidably:** more fragments at the same depth (x151/L), a larger unread middle of each
+  fragment, and less sure placement of reads in long repeats (MAPQ-0 share x1.4 at 75).  The signal table shows
+  the read counts, not the placement, carry the effect (depth in the repeat hardly moves).
+- **What this points to (section 10):** make the count signals relative to read length (e.g. count bases inside the
+  repeat rather than reads, or scale by fragments per position), or train on cut copies (idea 3).  Both are
+  cheap to test now that the cut copies exist (`work/variables/phase3/reads/<N2|N5>/rl*.cram`, kept).
+
+Files: calls and signals `work/variables/read_length/phase3/vntrlen/`; tables
+`src/VNTR_Benchmark/figures/variables_read_length_phase3_{by_group,agreement,signals,checks}.tsv`.
 
 ---
 
