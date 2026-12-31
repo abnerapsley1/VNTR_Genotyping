@@ -22,6 +22,8 @@ Fragment features:
     python pairsel.py stats  <in.bam|cram> <person> <out.parquet> [--share 0.02]      fragment length/GC sample
     python pairsel.py select <in> <person> <out.bam> --mode length --k K --lref L --default-share S
     python pairsel.py select <in> <person> <out.bam> --mode gc --curve curve.json --default-share S
+    python pairsel.py select <in> <person> <out.bam> --mode flat --default-share S   (plain thinning, same tool:
+       the same-depth base twin, made by the same steps as the changed copy)
        (curve.json: {"gc": [...], "w": [...]}, linear interpolation, flat beyond the ends; w is clipped to [0, 1])
 """
 from __future__ import annotations
@@ -144,6 +146,8 @@ def weight_fn(mode: str, a):
     if mode == "length":
         k, lref = a.k, a.lref
         return lambda L, gc: min(1.0, float(np.exp(-k * (L - lref))))
+    if mode == "flat":
+        return None
     if mode == "gc":
         cv = json.loads(Path(a.curve).read_text())
         x, y = np.asarray(cv["gc"], float), np.clip(np.asarray(cv["w"], float), 0, 1)
@@ -169,7 +173,7 @@ def _select_chunk(args):
                 continue
             n_in += 1
             u = zlib.crc32(SALT + r.query_name.encode())
-            f = _frag(r, reps, gcs) if mode == "length" or gcs is not None else None
+            f = _frag(r, reps, gcs) if mode == "length" or gcs is not None else None   # flat: always None
             if f is None:
                 keep = u < dcut
             else:
@@ -188,7 +192,7 @@ def main() -> None:
     ap.add_argument("person")
     ap.add_argument("out")
     ap.add_argument("--share", type=float, default=0.02)
-    ap.add_argument("--mode", choices=["length", "gc"])
+    ap.add_argument("--mode", choices=["length", "gc", "flat"])
     ap.add_argument("--k", type=float, default=0.0)
     ap.add_argument("--lref", type=float, default=0.0)
     ap.add_argument("--curve")

@@ -408,8 +408,10 @@ untouched data thinned to exactly the same depth.  Then only the one variable di
    whole units and floored at 0, improvement = 1 - error / error of guessing the long-read panel average; truth =
    the person's long-read (vamos) lengths.  Also: % of repeats with the same whole-unit call as the base; how each
    vntrlen signal moved (depth in the repeat, depth beside it, reads inside it, pairs crossing it); whether the
-   mismatch warning fires.  Main numbers on autosomes (chrX/chrY of the male HG002 are being looked at by another
-   run; reported separately).
+   mismatch warning fires.  Main numbers on autosomes; autosomes + chrX as a second view.  **chrY is never
+   scored in phase 3**: vntrlen's chrY step changed at commit 8b2ffaa (2026-12-31 02:08; 30 chrY repeats no longer
+   halved or removed) while the first phase 3 runs were going, so some copies were run before and some after it.
+   Autosomes and chrX are the same before and after.
 6. Each variable's exact test list is written in its section under "Phase 3 run (2026-12-31)" before it starts.
 
 **Deep public data (looked up 2026-12-31).**  Only the reads vntrlen reads are downloaded (repeats +/- 11 kb and
@@ -663,6 +665,46 @@ between them.  Controls: original alignment (novoalign) at 0.55; seed-2 copy of 
 - [ ] Use the repeat-corrected fragment length for choosing (recommended)?
 - [ ] Levels 370 / 320 / 280 / 520?
 - [ ] Re-make the idea-3 short-fragment training copies with the corrected method before any adoption?
+
+### Phase 3 run (2026-12-31)
+
+**Change:** fragment length only.  No re-aligning: the reads and their alignment are untouched; only which read
+pairs are kept differs.
+
+**Part A, choose pairs (N2 = HG002 50x, N5 = HG005 50x).**  Each pair's fragment length is |TLEN|, corrected for
+catalogue repeats lying fully inside the fragment by the person's long-read allele length (the plan's fix).  A
+pair is kept when its hash number u (vntrlen's own thinning hash, seed 1) is below a weight w(length).  w is a
+smooth exponential tilt, w = exp(-k (length - L0)) capped at 1, the gentlest change that moves the middle value to
+the target.  Pairs without a usable fragment (mate unmapped, other chromosome, |TLEN| > 2000) are kept at the plain
+share s.  Script `variables/pairsel.py` (+ `phase3_fragment.py`).
+
+- **Same-depth twin** for every level: plain thinning to the same share s of pairs (`flat<s>`), made by the same
+  tool, so base and changed copy go through identical steps.  Because both use the same u, where w >= s the changed
+  copy has every twin pair.
+- **Chance control:** the twin of the lowest share again with seed 2.
+- **Levels (target middle fragment length) and the share of pairs kept** (from a 2% sample; HG005 shown, HG002 is
+  measured the same way):
+
+  | Target | 340 | 320 | 280 | 450 | 520 |
+  |---|---|---|---|---|---|
+  | HG005 share kept | 0.77 | 0.61 | 0.35 | 0.32 | 0.18 |
+  | depth, about | 40x | 32x | 18x | 17x | 9x |
+
+  Source middle values: HG005 366 bp (10-90%: 220-637).
+- **Adjustments to the plan (logged):** 370 is replaced by **340** (the deep data are already at ~366-379, so 370
+  would change nothing); **450** added (the middle of the training data, 395-463: "longer, like training").
+  520 keeps only ~18% of pairs (about 9x), so its comparison is at low depth; it is kept but read with care.
+
+**Part B, a natural experiment (Element AVITI, HG002 and HG005): standard insert (80x / 78x) vs long insert
+(34x / 35x)**, same lab, machine and person, both thinned to the same depth (~30x).  This changes the library's
+fragment length for real (not by choosing pairs), but the two libraries may also differ in other small ways.
+Needs four whole-file downloads (122 + 70 + 119 + 69 GB, one at a time, deleted after the region reads are taken
+out).  Runs after part A.
+
+**Scoring:** as section 0 "Phase 3"; each level vs its own same-depth twin.  Signals: pairs crossing the repeat and
+their length spread are expected to move most.
+
+**Cost:** pair selection ~10-15 min per copy (10 copies per person), vntrlen ~10-20 min per copy; no alignment.
 
 ---
 
@@ -1266,6 +1308,14 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
   long insert for HG002/HG005, NIST 300x HiSeq 2500 (not used now).  Read length test list written in section 4
   ("Phase 3 run").  New script `variables/phase3.py`.  Started: region reads + mates of N2 (HG002 50x) and N5
   (HG005 50x) by range requests (~120 MB/s).
+- 2026-12-31 02:10 (phase 3, read length): fetching region reads + mates over the internet with samtools
+  --fetch-pairs was far too slow (one web request per far-away mate); switched to downloading each whole file
+  (HG005 63 GB in 17 min, HG002 75 GB in 35 min), taking the region reads + mates out locally (~6 min) and deleting
+  the whole file.  N5 region copy: 7.6 GB CRAM, 341.8 M reads in complete pairs (0.1 M without a mate, dropped).
+  Re-alignment of N5 started (BWA ~2 h per length at 12 threads); vntrlen on N5's original alignment (`orig_f49`)
+  running.  Fragment length sample of N5: middle 366 bp (10-90%: 220-637); section 5's test list written.
+  Note: vntrlen's chrY step changed at commit 8b2ffaa (02:08) during these runs; phase 3 never scores chrY
+  (section 0 "Phase 3", rule 5), so the comparisons are unaffected.
 - 2026-12-31 (sex-chromosome check; `validation/sexchrom/compare_runs.py`, outputs `work/sexchrom/run_diff.tsv`,
   `truth_check.tsv`, `platform_score_effect.tsv`): the chrX/chrY halving is not a bug in the re-run.  The original
   platform runs (`work/platform/`, 2026-12-11/12) predate vntrlen's sex-chromosome step (commit 3bec8dd,

@@ -6,7 +6,8 @@ improvement over guessing the long-read panel average), plus:
     person's own repeat length), each signal scaled by the run's own genome-wide median depth;
   - checks: what vntrlen measured on each copy (depth, read length, fragment length, GC ratio, flags, mismatch
     score, whether the mismatch warning fired).
-Main numbers on autosomes; 'all' chromosomes as a second scope.
+Main numbers on autosomes; autosomes + chrX as a second scope.  chrY is never scored: vntrlen's chrY step changed
+at commit 8b2ffaa (2026-12-31 02:08), while the first phase 3 runs were going.
 
     python score_phase3.py read_length          (vntr_analysis environment)
 -> src/VNTR_Benchmark/figures/variables_<variable>_phase3_{by_group,agreement,signals,checks}.tsv
@@ -80,7 +81,8 @@ def score_rows(variable: str, cp: dict) -> pl.DataFrame:
         if p not in truths:
             truths[p] = sr.truth({p}).join(L, on="locus_id", how="inner")
         d = truths[p].join(calls(f), on="locus_id", how="inner")
-        for scope, dd in (("autosomes", d.filter(pl.col("chrom").is_in(AUTO))), ("all", d)):
+        for scope, dd in (("autosomes", d.filter(pl.col("chrom").is_in(AUTO))),
+                          ("autosomes+chrX", d.filter(pl.col("chrom").is_in(AUTO + ["chrX"])))):
             s = gm.score(dd.filter(pl.col("vntrlen").is_finite()), "vntrlen", pooled=True)
             out.append(s.with_columns(source=pl.lit(src), person=pl.lit(p), tag=pl.lit(tag), scope=pl.lit(scope),
                                       call_rate=pl.lit(dd["vntrlen"].is_finite().mean())))
