@@ -114,7 +114,8 @@ SEX_FLAGS = dict(one_x="one_copy_chrX", y="chrY_untrained", no_y="no_chrY_in_sam
 def sex_adjust(df: pl.DataFrame, sc: dict | None) -> pl.DataFrame:
     """Sex chromosomes (conditions.sex_chromosomes): one-copy chrX/chrY calls are halved to the length
     of that one copy; chrY in a sample without Y gets no call; chrY calls (no training data) and
-    calls where the copy number is unclear are never PASS."""
+    calls where the copy number is unclear are never PASS.  The few chrY repeats that women also
+    carry (chry_shared) are left at their two-copy value in everyone (but still never PASS)."""
     if not sc or df.height == 0:
         return df
     chrom = pl.col("chrom").cast(pl.Utf8)
@@ -124,7 +125,11 @@ def sex_adjust(df: pl.DataFrame, sc: dict | None) -> pl.DataFrame:
     num = [k for k in NUM_COLS if k in df.columns]
     c = pl.col("_chrom").str.strip_prefix("chr")
     x = (c == "X") & ~conditions.in_par(df.with_columns(chrom=pl.col("_chrom")))
-    y = c == "Y"
+    y_any = c == "Y"
+    shared = pl.lit(False)                 # chrY repeats women also carry: never halved or removed
+    for s, e in chry_shared():
+        shared = shared | ((pl.col("end") > s) & (pl.col("start") < e))
+    y = y_any & ~shared
 
     def flag(cond, name):
         return pl.when(cond).then(pl.when(pl.col("flags") == ".").then(pl.lit(name))
@@ -148,7 +153,23 @@ def sex_adjust(df: pl.DataFrame, sc: dict | None) -> pl.DataFrame:
         df = df.with_columns(tier=demote(y), flags=flag(y & called, SEX_FLAGS["y"]))
     else:
         df = df.with_columns(tier=demote(y), flags=flag(y & called, SEX_FLAGS["unclear"]))
+    y_sh = y_any & shared                  # like autosomes, but untrained: never PASS
+    df = df.with_columns(tier=demote(y_sh), flags=flag(y_sh & called, SEX_FLAGS["y"]))
     return df.drop("_chrom")
+
+
+_CHRY_SHARED: list | None = None
+
+
+def chry_shared() -> list[tuple[int, int]]:
+    """chrY repeats that women also carry (vntrlen/data/chrY_shared_GRCh38.json, made by
+    scripts/make_chry_shared.py): (start, end) of each."""
+    global _CHRY_SHARED
+    if _CHRY_SHARED is None:
+        from importlib import resources
+        d = json.loads(resources.files("vntrlen").joinpath("data/chrY_shared_GRCh38.json").read_text())
+        _CHRY_SHARED = [(int(s), int(e)) for _, s, e in d["loci"]]
+    return _CHRY_SHARED
 
 
 def predict_rows(feat: pl.DataFrame, ms: store.ModelSet, single_end: bool,

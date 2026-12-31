@@ -51,3 +51,15 @@ def test_unclear_demotes():
     out = sex_adjust(_calls(), dict(x_copies=None, y_present=None))
     assert out["est_units"].to_list() == [10.0] * 4
     assert out["tier"].to_list() == ["PASS", "LOW_CONF", "PASS", "LOW_CONF"]
+
+
+def test_shared_chry_repeat_not_halved_or_removed():
+    # chrY:11187360-11187970 is carried by women too (data/chrY_shared_GRCh38.json)
+    calls = pl.concat([_calls(), _calls().filter(pl.col("chrom") == "chrY").with_columns(
+        start=pl.lit(11_187_360, pl.Int64), end=pl.lit(11_187_970, pl.Int64))])
+    m = sex_adjust(calls, dict(x_copies=1, y_present=True))
+    assert m["est_units"].to_list() == [10.0, 5.0, 10.0, 5.0, 10.0]
+    assert m["tier"][4] == "LOW_CONF" and m["flags"][4] == SEX_FLAGS["y"]
+    f = sex_adjust(calls, dict(x_copies=2, y_present=False))
+    assert f["est_units"][3] is None and f["est_units"][4] == 10.0
+    assert f["tier"][4] == "LOW_CONF" and f["flags"][4] == SEX_FLAGS["y"]

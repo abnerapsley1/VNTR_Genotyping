@@ -41,7 +41,7 @@ repeats that assemble well, and may flatter performance at the hardest ones.
 | Chromosomes named `1` instead of `chr1` (same GRCh38 sequence) | Checked (feature check) | Calls identical to the `chr1` file |
 | Reads aligned to other builds (CHM13, hg19) | Refused, or realigned with `--realign` (checked on one test person: same accuracy as the original alignment) | Not flagged; source build recorded in run_info.json |
 | BED and output in hg19 or CHM13 coordinates (`--coords`) | Checked (feature check) | 99% of catalogue repeats convert; calls identical to GRCh38 runs |
-| Sex chromosomes (chrX, chrY) | **Tested** (52 test people), fixed | Women's chrX: error 1.03, intervals 94%. Men's chrX: now the length of the one copy, error 0.78, intervals 92% (before the fix: reported double, error 15). chrY: no calls for women; men's calls are LOW_CONF (no training data; error 1.9, intervals 67%) |
+| Sex chromosomes (chrX, chrY) | **Tested** (52 test people), fixed | Women's chrX: error 1.03, intervals 94%. Men's chrX: now the length of the one copy, error 0.78, intervals 92% (before the fix: reported double, error 15). chrY: no calls for women except 30 repeats women also carry; men's calls are LOW_CONF (no training data; error 1.9, intervals 67%) |
 | Exome / targeted panels | Not supported | Out of scope |
 | Comparison with danbing-tk and GangSTR under all of the above | **Tested** (Other tools under the validation conditions) | On calls all tools make, vntrlen is the most accurate overall at every depth, aligner and panel size and on single-end reads. Not ahead on: HiSeq X PCR-free under 300 bp (danbing-tk); Ultima (GangSTR, shared calls); MGI and HiSeq 2500 on each tool's own calls (danbing-tk). On MGI, HiSeq 2500, Element and Ultima no tool beats guessing the average |
 
@@ -678,6 +678,16 @@ copies and no Y in the data; vntrlen goes by the data.
 
 **Claim.** chrX calls are as accurate for men (one copy) as for women (both copies). chrY calls
 for men are rough and never PASS. No chrY calls for samples without a Y.
+
+**Follow-up (2026-12-31): chrY repeats that women also carry.** 30 chrY repeats (near the chrY
+centromere, 11.18-11.45 Mb, and just before PAR2, 56.857-56.887 Mb) lie in sequence that women also
+carry: the long-read truth has two copies there in most men and most women (rule: truth in at least
+85% of the panel's 200 women and two-copy truth in at least half of its 216 men;
+`scripts/make_chry_shared.py` -> `vntrlen/data/chrY_shared_GRCh38.json`). The fix above halved
+these in men and removed them in women, which was wrong. They are now left at their two-copy value
+in everyone (still flagged `chrY_untrained`, never PASS). On the 52 test people (29 of the 30 repeats
+are in their calls; scored where the truth has two copies): men 546 calls, error 12.9 -> 1.32;
+women 576 calls, no call -> error 1.01.
 
 ## Single-end reads (2026-12-14)
 
