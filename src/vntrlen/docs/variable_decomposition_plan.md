@@ -1162,4 +1162,17 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
   HG002 and HG005, and signal-level correction tests written up in "Phase 1b" (part 2).  HG002/HG005 assemblies
   looked up (not downloaded).  Nothing of mine left running.  Next step is your choice (options A/B in phase 1
   results; proposed extra simulation in part 2, item 6).
-
+- 2026-12-31 (sex-chromosome check; `validation/sexchrom/compare_runs.py`, outputs `work/sexchrom/run_diff.tsv`,
+  `truth_check.tsv`, `platform_score_effect.tsv`): the chrX/chrY halving is not a bug in the re-run.  The original
+  platform runs (`work/platform/`, 2026-12-11/12) predate vntrlen's sex-chromosome step (commit 3bec8dd,
+  2026-12-14), which reads the X/Y copies from depth and halves a man's chrX (outside PAR) and chrY calls to the
+  one copy.  The re-run (2026-12-30) has it.  It affects both men, HG002 and HG005 (all 1,754 chrX non-PAR + 176
+  chrY repeats per dataset), and blanks chrY for the woman HG00514.  Against the one-copy long-read truth the
+  re-run is right (chrX error ~1 unit, 89% within 1 unit; the original was ~2x the truth, error ~15).  Normal use
+  is fine: the default `vntrlen` run infers sex correctly on all 12 datasets (one X 0.47-0.50, Y 0.36-0.50 of
+  autosomal depth; HG00514 X 1.09, Y 0.0006).  Paper/VALIDATION numbers: male chrX outside PAR is never scored
+  (truth needs two copies); the platform scores include ~27 (HG002) / 12 (HG005) sex-chromosome rows, so the
+  stale runs move overall error by <=0.006 units.  Small package issue found (not fixed): ~25 chrY repeats
+  (chrY:11.18-11.45 Mb and 56.857-56.887 Mb) carry sequence in women too (two-copy truth in nearly all 416 truth
+  samples), so halving them in men and blanking them in women is wrong there; never PASS, low impact.
+  Proposed fix: ship a list of such shared chrY repeats and treat them like autosomes in `genotype.sex_adjust`.
