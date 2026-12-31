@@ -11,7 +11,7 @@ Sections 4-9 end with **Decisions**; those were first written for real reads and
 | 1 | **Simulator pilot**: simulate reads at the standard training conditions from the long-read genome sequences of 8 test people; check the simulated reads score like those people's real reads | **stopped: fails the bar** (2026-12-28): after four tuning attempts on HG00514 the simulated reads still score far below the real reads (0.11 vs 0.54 overall); tuning stopped, results and options in "Phase 1 results" below; awaiting your decision |
 | 1b | **Repeat-by-repeat comparison** (no new simulation): why does each repeat get a different number of reads in simulated and real data; do repeats fall into groups; can a per-repeat correction fix it; does the same approach work across real platforms | **done** (2026-12-30): a simulator bug found; the rest is repeat by repeat, not a few groups; no correction is exact enough; platforms: partly explained by GC, corrections help only a little.  See "Phase 1b" below; awaiting your decision |
 | 2 | **Simulated campaign**: change one variable at a time in the simulator (depth, read length, fragment length, PCR, GC, machine/chemistry) | after phase 1 passes |
-| 3 | **Real reads**: check the phase 2 findings on real data (sections 4-9 below, plus deep public data) | after phase 2 |
+| 3 | **Real reads**: check the phase 2 findings on real data (sections 4-9 below, plus deep public data) | **running** (started 2026-12-31, user decision; phase 2 skipped because simulation cannot stand in for real reads): now on **read length (section 4)**.  See "Phase 3" below and each section's "Phase 3 run (2026-12-31)" |
 | 4 | **Fixes** (section 10) | after review |
 
 Decisions of 2026-12-28 (user's answers to the eight questions):
@@ -380,6 +380,62 @@ one person helps another person only a little.
    Alternatively HG002 with the gap-free Q100 assembly (3.3 GB download + truth check ~2 h + ~7 h), which also
    gives a person with six real platforms to compare against.
 
+### Phase 3: real reads, one variable at a time, deep data where it helps (started 2026-12-31)
+
+**Your request (2026-12-31):** start the real-read tests again (sections 4-9, in order, read length first); use
+very deep samples where that helps; change as few things as possible in each test, so we see exactly what gives
+vntrlen a hard time.
+
+**Why deep data help.**  Most changes we can make to real reads remove reads (keep only short fragments, only
+some GC levels, cut reads shorter).  From standard 30x data that also lowers depth, and depth by itself changes
+vntrlen's accuracy.  From 50-80x data we can make the change and still be at about 25-30x, and compare with the
+untouched data thinned to exactly the same depth.  Then only the one variable differs.
+
+**Rules for every test (smallest change):**
+
+1. One **base** and one **changed** copy that differ in one variable only.  Both go through exactly the same
+   steps: same region reads, same re-alignment if either needs it, same thinning rule, same vntrlen settings
+   (default: depth check and mismatch warning on).
+2. **Same depth**: base and changed copy are matched in depth (bases sequenced per position).
+3. **Nested thinning**: reads are thinned by a hash of the read name (vntrlen's own rule).  With the same seed, a
+   smaller share is always a subset of a larger share, so a changed copy that needs more read pairs to reach the
+   same depth contains every base read pair plus some extra ones.
+4. **Controls**, for every person:
+   - *no-change control*: the base put through the same processing (e.g. re-aligned uncut);
+   - *chance control*: the base thinned with a different seed (same depth, a different random half of the reads),
+     which shows how much the calls move from read sampling alone.
+5. **Scored** as the paper: per spread group (0, 1-24, 25-99, 100-299, 300-999, >=1000 bp), estimates rounded to
+   whole units and floored at 0, improvement = 1 - error / error of guessing the long-read panel average; truth =
+   the person's long-read (vamos) lengths.  Also: % of repeats with the same whole-unit call as the base; how each
+   vntrlen signal moved (depth in the repeat, depth beside it, reads inside it, pairs crossing it); whether the
+   mismatch warning fires.  Main numbers on autosomes (chrX/chrY of the male HG002 are being looked at by another
+   run; reported separately).
+6. Each variable's exact test list is written in its section under "Phase 3 run (2026-12-31)" before it starts.
+
+**Deep public data (looked up 2026-12-31).**  Only the reads vntrlen reads are downloaded (repeats +/- 11 kb and
+the depth windows, about 30% of the genome, plus mates), by range requests; the whole file is never stored.
+
+| id | Person | What | Whole file | Region download (estimate) | Use |
+|---|---|---|---|---|---|
+| N2 | HG002 | NovaSeq 6000 PCR-free 2x151, **50x** (Google; same lab and library type as A0) | 75 GB BAM | ~15-25 GB | base for read length, fragment length, GC, duplicates (sections 4-7) |
+| N5 | HG005 | the same, 50x (same lab as C0) | 63 GB BAM | ~15-20 GB | second person for the same tests |
+| P2, P5 | HG002, HG005 | NovaSeq 6000 PCR-plus 2x151, 50x (same lab as A1/C1) | 88 / 86 GB | ~25 GB each | PCR (section 6), at constant depth |
+| W2 | HG002 | HiSeq 2500 PCR-free **2x250**, ~45x, 350 bp insert (NIST; novoalign) | 122 GB BAM | ~35-40 GB | longer reads than 150: cut 250 -> 150 (section 4, extra arm) |
+| ES2, EL2 | HG002 | Element AVITI, **standard insert 80x** and **long insert 34x** (GIAB 2024; same lab, machine, person) | 122 / 70 GB | ~35 / ~20 GB | fragment length as a natural experiment (section 5) |
+| ES5, EL5 | HG005 | the same for HG005 (78x / 35x) | 119 / 69 GB | ~35 / ~20 GB | second person |
+| - | HG002 | HiSeq 2500 PCR-free 2x148, **300x**, 12 libraries (NIST; novoalign) | 560 GB | ~170 GB | not now: very deep but another machine and aligner; possible later for library-to-library differences |
+| - | HG005 | HiSeq 2500 PCR-free 2x250, 300x (NIST) | 623 GB | ~190 GB | not now (same reason) |
+
+No deep NovaSeq PCR-free HG002 run above 50x was found in the public Google and GIAB folders (Google's NovaSeq
+sets stop at 50x; the 300x GIAB runs are HiSeq 2500 from 2014-15).  50x is enough for the rules above: thinned
+to ~25x it should behave like standard data.  Disk: /data had 1.6 TB free on 2026-12-31; phase 3 is expected to
+need well under 300 GB at any time (region copies only), keeping the 500 GB margin.
+
+Scripts: `src/vntrlen/validation/variables/phase3.py` (fetch, re-align, vntrlen) and `score_phase3.py` (scoring).
+Large files: `src/vntrlen/validation/work/variables/phase3/` (region reads) and
+`src/vntrlen/validation/work/variables/<variable>/phase3/` (vntrlen results).  Isolated model store
+`work/variables/phase3/home`.
+
 ### Phase 2 outline (each variable set in the simulator; details written here before each starts)
 
 | Variable | Simulated levels (draft) |
@@ -506,6 +562,48 @@ compare two ways:
 **Decisions:**
 - [ ] Levels 126 / 100 / 75? (add or drop any)
 - [ ] Both arms (same pairs, same depth)?
+
+### Phase 3 run (2026-12-31)
+
+**Change:** read length only.  Each read is cut from its 3' end; then all reads are aligned again the vntrlen way
+(BWA-MEM, ALT-aware, duplicates marked).  The uncut reads are aligned again the same way (no-change control).
+
+**Adjustment to the plan (logged):** the base is now the **deep** NovaSeq PCR-free 50x data of HG002 (N2) and
+HG005 (N5) instead of 20 standard 1000 Genomes people.  Reason: with 50x the cut copies can be brought to the
+**same depth** as the uncut base (more read pairs for shorter reads), which the 30x data cannot do without
+dropping to ~20x.  The 20-people run at standard depth is kept as an option for later (it is ~3.5 h of
+alignment per person).  The original arms (a) and (b) are kept as extra rows.
+
+**Depth:** base = uncut reads, 49% of read pairs kept (about 25x).  Share of pairs kept for each length so that the
+bases sequenced are the same (reads are 151 long): 151 -> 0.49, 126 -> 0.587, 100 -> 0.740, 75 -> 0.987.
+Nested thinning (seed 1): every cut copy contains all the base's read pairs plus extra ones.
+
+**Copies per person (N2 = HG002, N5 = HG005; 12 vntrlen runs each):**
+
+| Tag | Reads | Pairs kept | What it tests |
+|---|---|---|---|
+| `orig_f49` | original alignment (Google's BWA), uncut | 0.49 | no-change control for re-aligning (vs base) |
+| `rl150_f49` | **base**: re-aligned, uncut | 0.49 | - |
+| `rl150_f49_s2` | re-aligned, uncut, *seed 2* | 0.49 | chance control: same depth, other reads |
+| `rl126_eq`, `rl100_eq`, `rl75_eq` | cut to 126 / 100 / 75 | 0.587 / 0.740 / 0.987 | **main test**: read length at the same depth |
+| `rl126_f49`, `rl100_f49`, `rl75_f49` | cut | 0.49 | arm (a): exactly the same fragments, so depth falls with read length |
+| `rl150_f41`, `rl150_f32`, `rl150_f24` | uncut | 0.49 x L/151 | arm (b) twins of arm (a): same lower depth, full-length reads |
+
+What else unavoidably changes in the main test: shorter reads at the same depth means **more fragments** (each
+fragment contributes fewer bases), and the **unread middle of each fragment grows** (fragment 380 bp: 78 bp unread
+at 151, 230 bp at 75).  Mapping quality also changes (shorter reads are placed less surely).  These are part of
+what "shorter reads" means on a real machine, so they are not removed; the signal comparison shows which of them
+moves vntrlen.
+
+**Extra arm, longer reads (250 -> 150), W2 = HG002 HiSeq 2500 PCR-free 2x250:** the same reads uncut (250) and cut to
+150, both re-aligned, at the same depth (250 -> 0.55 of pairs, 150 -> 0.917).  This asks whether reads longer than
+training (150) are a problem.  Base and change are on the same (older) machine, so only read length differs
+between them.  Controls: original alignment (novoalign) at 0.55; seed-2 copy of the 250 base.  Runs after N2/N5.
+
+**Cost:** fetch ~15 min per person; alignment ~2.5-3.5 h per length per person at 12 threads (4 lengths x 2 people
+~ 20-25 h); vntrlen ~10-20 min per run (24 runs + 5 for W2).  Disk ~100 GB at most.
+
+**People and truth:** HG002 and HG005 (never in training), truth = HPRC phase 2 vamos calls (as in the platform test).
 
 ---
 
@@ -1162,6 +1260,12 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
   HG002 and HG005, and signal-level correction tests written up in "Phase 1b" (part 2).  HG002/HG005 assemblies
   looked up (not downloaded).  Nothing of mine left running.  Next step is your choice (options A/B in phase 1
   results; proposed extra simulation in part 2, item 6).
+- 2026-12-31 01:20 (**phase 3 started**, user decision: real reads, smallest change per test, deep data where it
+  helps).  Deep public data looked up (table in "Phase 3", section 0): Google NovaSeq PCR-free and PCR-plus at
+  50x for HG002 and HG005 (the deepest NovaSeq sets found), NIST HiSeq 2500 2x250 for HG002, Element standard and
+  long insert for HG002/HG005, NIST 300x HiSeq 2500 (not used now).  Read length test list written in section 4
+  ("Phase 3 run").  New script `variables/phase3.py`.  Started: region reads + mates of N2 (HG002 50x) and N5
+  (HG005 50x) by range requests (~120 MB/s).
 - 2026-12-31 (sex-chromosome check; `validation/sexchrom/compare_runs.py`, outputs `work/sexchrom/run_diff.tsv`,
   `truth_check.tsv`, `platform_score_effect.tsv`): the chrX/chrY halving is not a bug in the re-run.  The original
   platform runs (`work/platform/`, 2026-12-11/12) predate vntrlen's sex-chromosome step (commit 3bec8dd,
