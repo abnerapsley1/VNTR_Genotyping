@@ -127,9 +127,10 @@ def fetch(src: str) -> Path:
     dest = d / f"orig.{'cram' if same else 'bam'}"
     fmt = f"-C -T {REF}" if same else "-b"
     # -P (--fetch-pairs) also fetches mates outside the regions, so pairs stay whole; -M: one pass over the BED
-    sh(f"{SAMTOOLS} view -@6 -P -M -L {BED} {fmt} -o {dest}.part {full}")
-    os.replace(f"{dest}.part", dest)
-    sh(f"{SAMTOOLS} index -@6 {dest}")
+    with slot():                                 # 4 threads, inside the shared job slot
+        sh(f"{SAMTOOLS} view -@4 -P -M -L {BED} {fmt} -o {dest}.part {full}")
+        os.replace(f"{dest}.part", dest)
+        sh(f"{SAMTOOLS} index -@4 {dest}")
     for f in d.glob("*.bai"):                    # remote index copies downloaded by htslib
         f.unlink()
     full_bytes = full.stat().st_size

@@ -148,6 +148,13 @@ def weight_fn(mode: str, a):
         return lambda L, gc: min(1.0, float(np.exp(-k * (L - lref))))
     if mode == "flat":
         return None
+    if mode == "curves":                         # product of a length curve and a GC curve (either may be absent)
+        lc = json.loads(Path(a.length_curve).read_text()) if a.length_curve else None
+        gc_ = json.loads(Path(a.curve).read_text()) if a.curve else None
+        lx, ly = (np.asarray(lc["length"], float), np.asarray(lc["w"], float)) if lc else (None, None)
+        gx, gy = (np.asarray(gc_["gc"], float), np.asarray(gc_["w"], float)) if gc_ else (None, None)
+        return lambda L, gc: float(min(1.0, (np.interp(L, lx, ly) if lc else 1.0)
+                                       * (np.interp(gc, gx, gy) if gc_ and gc is not None else 1.0)))
     if mode == "gc":
         cv = json.loads(Path(a.curve).read_text())
         x, y = np.asarray(cv["gc"], float), np.clip(np.asarray(cv["w"], float), 0, 1)
@@ -163,7 +170,7 @@ def _select_chunk(args):
     reps = _select_chunk.reps
     w = weight_fn(mode, ns)
     c, s, e = region
-    gcs = gc_cumsum(c) if (c in CHROMS and mode == "gc") else None
+    gcs = gc_cumsum(c) if (c in CHROMS and mode in ("gc", "curves")) else None
     dcut = default_share * CUT
     n_in = n_out = n_frag = 0
     with pysam.AlignmentFile(path, reference_filename=str(REF)) as a, \
@@ -173,7 +180,7 @@ def _select_chunk(args):
                 continue
             n_in += 1
             u = zlib.crc32(SALT + r.query_name.encode())
-            f = _frag(r, reps, gcs) if mode == "length" or gcs is not None else None   # flat: always None
+            f = _frag(r, reps, gcs) if mode in ("length", "curves") or gcs is not None else None   # flat: None
             if f is None:
                 keep = u < dcut
             else:
@@ -192,7 +199,8 @@ def main() -> None:
     ap.add_argument("person")
     ap.add_argument("out")
     ap.add_argument("--share", type=float, default=0.02)
-    ap.add_argument("--mode", choices=["length", "gc", "flat"])
+    ap.add_argument("--mode", choices=["length", "gc", "flat", "curves"])
+    ap.add_argument("--length-curve", help='curves mode: {"length": [...], "w": [...]}')
     ap.add_argument("--k", type=float, default=0.0)
     ap.add_argument("--lref", type=float, default=0.0)
     ap.add_argument("--curve")
@@ -201,7 +209,7 @@ def main() -> None:
     a = ap.parse_args()
     regs = _regions(a.inp)
     t0 = time.time()
-    if a.action == "stats" or a.mode == "gc":
+    if a.action == "stats" or a.mode in ("gc", "curves"):
         for c in CHROMS:                           # build once, before the workers read them
             gc_cumsum(c)
     if a.action == "stats":
@@ -216,7 +224,7 @@ def main() -> None:
     out = Path(a.out)
     tmp = out.parent / f"{out.name}.chunks"
     tmp.mkdir(parents=True, exist_ok=True)
-    ns = argparse.Namespace(k=a.k, lref=a.lref, curve=a.curve)
+    ns = argparse.Namespace(k=a.k, lref=a.lref, curve=a.curve, length_curve=a.length_curve)
     jobs = [(a.inp, a.person, r, a.mode, ns, a.default_share, str(tmp / f"{i:05d}.bam")) for i, r in enumerate(regs)]
     with ProcessPoolExecutor(a.workers) as ex:
         res = list(ex.map(_select_chunk, jobs))

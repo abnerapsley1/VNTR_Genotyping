@@ -760,6 +760,39 @@ PCR is not one thing. In these data it shows up as four effects, three of which 
 - [ ] Include part 2 (slippage) now, or later with section 8?
 - [ ] Part 3 rebuild for A1 and C1?
 
+### Phase 3 run (2026-12-31)
+
+**Data:** the same lab's 50x NovaSeq runs, PCR-free (N2 = HG002, N5 = HG005) and PCR-plus (P2, P5), both aligned by
+the lab the same way (BWA 0.7.17, Picard duplicate marking).  Whole files downloaded (88 / 86 GB), region reads +
+mates taken out, whole files deleted.
+
+**Part 1, the whole PCR change at the same depth:** PCR-free vs PCR-plus, each thinned to the **same measured
+depth** (the PCR-free base is `orig_f49` of section 4: HG002 25.5x, HG005 21.7x; the PCR-plus share is set so its
+depth matches).  Original alignments on both sides (same pipeline), so no re-aligning.  What else unavoidably
+differs: a different library and sequencing run (as for A0 -> A1).  Chance control: the base with seed 2.
+
+**Part 2, rebuild PCR from its parts, on the PCR-free reads** (pair selection, `pairsel.py`; one part at a time,
+then together; every copy at the same share of pairs as one plain-thinned twin):
+
+| Tag | What is copied from the PCR-plus run |
+|---|---|
+| `pcr_frag` | its fragment-length spread (repeat-corrected, measured the same way) |
+| `pcr_gc` | its GC coverage curve |
+| `pcr_both` | both |
+
+Share explained = (base - rebuilt) / (base - real PCR-plus), per spread group.  If it is near 100%, PCR is fully
+fragment length + GC; if not, the rest is something not copied (e.g. slipped copies inside repeats).
+
+**Part 3, duplicates:** measure the duplicate share in N and P (region reads).  Then the PCR-plus copy with its
+duplicate marks removed (`samtools view --remove-flags 0x400`), same reads, same depth otherwise: this is "a user
+who did not mark duplicates".  Compared with the same copy with marks kept.
+
+**Not done now (logged departure):** part 2 of the original plan (slipped motif copies inside repeats) needs
+read editing + re-aligning; it is postponed to section 8 step 2, where the read-editing code will exist.
+
+**Cost:** two downloads (~45 min), region extraction ~10 min each, pair selection ~18 min per copy (8 copies),
+vntrlen ~15 min per run (~16 runs).
+
 ---
 
 ## 7. GC bias
