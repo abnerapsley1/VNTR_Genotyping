@@ -706,6 +706,38 @@ their length spread are expected to move most.
 
 **Cost:** pair selection ~10-15 min per copy (10 copies per person), vntrlen ~10-20 min per copy; no alignment.
 
+#### Phase 3 results, part A (2026-12-31; HG002 and HG005)
+
+*In one line:* **any move of the fragment length away from the sample's own hurts, in both directions**: shorter
+fragments make repeats look longer, longer fragments make them look shorter; the signal that moves is the number of
+pairs crossing the repeat.
+
+Improvement over guessing, all repeats, autosomes (each level vs its own same-depth twin; depth in brackets):
+
+| Middle fragment | HG002 changed | HG002 twin | HG005 changed | HG005 twin | Calls move (units, HG002 / HG005) | Pairs crossing the repeat (x, all repeats) |
+|---|---|---|---|---|---|---|
+| own (380 / 366) | - | - | - | - | - | - |
+| 340 | 0.26 | 0.39 (36x) | 0.30 | 0.37 (34x) | +0.47 / +0.31 | 0.85 / 0.91 |
+| 320 | 0.10 | 0.37 (29x) | 0.14 | 0.35 (27x) | +0.66 / +0.50 | 0.77 / 0.82 |
+| 280 | -0.36 | 0.32 (17x) | -0.31 | 0.27 (16x) | +1.62 / +1.42 | 0.62 / 0.67 |
+| 450 | 0.21 | 0.34 (21x) | 0.09 | 0.26 (14x) | -0.44 / -0.54 | 1.22 / 1.27 |
+| 520 | 0.07 | 0.28 (11x) | -0.08 | 0.18 (8x) | -0.65 / -0.76 | 1.40 / 1.45 |
+| chance control (twin, seed 2) | 0.29 | 0.28 | 0.16 | 0.18 | +0.02 / +0.03 | 1.00 |
+
+- The chance control moves nothing (calls +0.02 units; signals x1.00), so the shifts are real.
+- By spread group the damage is largest in the 100-999 bp groups and in >=1000 bp (e.g. HG002 at 280 bp:
+  >=1000 bp 0.50 -> -0.48).  Pairs crossing change most in repeats under 300 bp (x0.50 at 280, x1.5 at 520); depth
+  in and beside the repeat and the in-repeat reads do not change (x0.98-1.02).
+- vntrlen's own flag `fragment_size_untested` fires at 340, 320, 280 and 520 bp, but not at 450 bp (inside the
+  trained range), which still loses 0.13-0.17.  **vntrlen reads any change in how many pairs cross a repeat as a
+  change in the repeat's length.**
+- Surprise: 450 bp (inside the training range, 395-463) also hurts.  This says the damage comes from the change
+  relative to what the person's other repeats look like, not from leaving the training range; worth a look in
+  section 10 (e.g. scaling the crossing-pair signals by the sample's own fragment length).
+
+Part B (Element standard vs long insert) is queued after the read-length runs (downloads of 122 + 70 + 119 + 69 GB,
+one at a time).
+
 ---
 
 ## 6. PCR
@@ -871,6 +903,43 @@ worked.  Curves = vntrlen's own measured window curves (`gc_depth_curve`), appli
 ratio is reported, not the target.
 
 **Cost:** pair selection ~10-15 min per copy (8 per person), vntrlen ~16 min per run (17 per person); no alignment.
+
+#### Phase 3 results (2026-12-31; HG002 and HG005; done)
+
+*In one line:* **losing GC-rich coverage makes vntrlen call repeats too short, step by step; at the HiSeq 2500
+level it loses most of its accuracy; `--gc-correct` makes every case worse.**
+
+The change worked: vntrlen's measured GC-rich ratio on the copies was 1.05 / 0.85-0.86 / 0.66 / 0.51 for the tilts,
+and 1.09-1.11 (PCR-plus curve), 0.84 (Element), 0.89 (MGI), 0.57 (HiSeq 2500) for the copied curves.  All copies of
+one person have the same share of pairs (HG002 62%, ~32-35x; HG005 63%, ~28-30x; the GC-poor DNA keeps its reads,
+so the measured depth rises a little as GC-rich DNA is lost).
+
+Improvement over guessing, all repeats, autosomes:
+
+| Copy (GC-rich ratio) | HG002 | HG005 | with `--gc-correct` (HG002 / HG005) | Calls move (units) | Depth in the repeat (x) |
+|---|---|---|---|---|---|
+| base (1.25 / 1.22) | 0.38 | 0.35 | 0.37 / 0.34 | - | - |
+| chance control | 0.38 | 0.34 | - | +0.01 | 1.00 |
+| tilt 1.05 | 0.37 | 0.33 | 0.35 / 0.30 | -0.10 / -0.08 | 0.96-0.97 |
+| PCR-plus curve (1.09-1.11) | 0.38 | 0.34 | 0.37 / 0.32 | -0.06 | 0.98 |
+| tilt 0.85 | 0.29 | 0.24 | 0.17 / 0.15 | -0.20 / -0.18 | 0.92 |
+| Element (0.84) / MGI (0.89) curve | 0.31 (MGI) | 0.23 (Element) | 0.22 / 0.14 | -0.15 / -0.18 | 0.93-0.94 |
+| tilt 0.65 | 0.15 | 0.11 | -0.09 / -0.13 | -0.31 / -0.32 | 0.85-0.86 |
+| HiSeq 2500 curve (0.57) | 0.10 | 0.06 | -0.25 / -0.29 | -0.29 | 0.81-0.82 |
+| tilt 0.50 | 0.01 | -0.03 | -0.37 / -0.42 | -0.37 / -0.36 | 0.79-0.80 |
+
+- Which signal moved: **depth inside the repeat** (x0.80 at 0.50; x0.74 in 100-299 bp repeats) and reads inside
+  the repeat (x0.60 in repeats of 1000 bp+); depth beside the repeat moves less, because the flanks are less GC-rich
+  than the repeats.  So the repeat looks "thinner than its neighbours" and is called shorter.
+- Spread groups: the loss is spread over all groups; the 100-299 bp group goes negative first (HG002 0.04 ->
+  -0.20 at 0.50).
+- vntrlen's flag `gc_coverage_untested` fires at 0.86 and below, which is where the loss becomes clear (0.06 or more).
+- **`--gc-correct` (the experimental correction) does not help; it makes every GC-shifted copy worse** (e.g.
+  HiSeq 2500 curve 0.10 -> -0.25).  This repeats VALIDATION.md Test 4 in a clean, one-variable setting: the
+  correction should not be recommended; a different fix is needed (section 10).
+- Real-data link: the HiSeq 2500 curve alone takes HG002 from 0.38 to 0.10 and HG005 from 0.35 to 0.06.  The real
+  HiSeq 2500 data of HG00514 (G) fall much further (0.54 -> -0.76), so GC is a large part of G's loss but not all
+  of it (read length 126 and fragment length 570 add to it; see sections 4, 5 and 9).
 
 ---
 
