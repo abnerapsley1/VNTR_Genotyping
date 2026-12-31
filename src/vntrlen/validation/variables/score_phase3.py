@@ -66,7 +66,9 @@ def _fragment_spec() -> dict:
         low = min(v["levels"].values(), key=lambda x: x["share"])
         pairs[src] = [(f"frag{t}", tw) for t, tw in twins.items()]
         pairs[src] += [(f"flat{round(100 * low['share'])}_s2", f"flat{round(100 * low['share'])}")]
-    return {"pairs": pairs}
+    pairs["ES2"] = [("eq_s2", "eq")]
+    pairs["ES5"] = [("eq_s2", "eq")]
+    return {"pairs": pairs, "cross": [("ES2", "eq", "EL2", "eq"), ("ES5", "eq", "EL5", "eq")]}
 
 
 def _gc_spec() -> dict:

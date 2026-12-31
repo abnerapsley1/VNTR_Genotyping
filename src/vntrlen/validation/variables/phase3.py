@@ -69,6 +69,10 @@ SOURCES = {
             f"{GIAB}/AshkenazimTrio/HG002_NA24385_son/Element_AVITI_20240920/HG002_Element-StdInsert_80x_GRCh38-GIABv3.bam"),
     "EL2": ("HG002", "Element AVITI, long insert, 34x (GIAB 2024; same lab and machine as ES2)",
             f"{GIAB}/AshkenazimTrio/HG002_NA24385_son/Element_AVITI_20240920/HG002_Element-LngInsert_34x_GRCh38-GIABv3.bam"),
+    "ES5": ("HG005", "Element AVITI, standard insert, 78x (GIAB 2024)",
+            f"{GIAB}/ChineseTrio/HG005_NA24631_son/Element_AVITI_20240920/HG005_Element-StdInsert_78x_GRCh38-GIABv3.bam"),
+    "EL5": ("HG005", "Element AVITI, long insert, 35x (GIAB 2024; same lab and machine as ES5)",
+            f"{GIAB}/ChineseTrio/HG005_NA24631_son/Element_AVITI_20240920/HG005_Element-LngInsert_35x_GRCh38-GIABv3.bam"),
 }
 
 
