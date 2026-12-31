@@ -54,6 +54,53 @@ SPECS = {
 SPECS["read_length"]["pairs"]["N5"] = SPECS["read_length"]["pairs"]["N2"]
 
 
+def _plan(variable: str) -> dict:
+    f = VARW / variable / "phase3" / "plan.json"
+    return json.loads(f.read_text()) if f.exists() else {}
+
+
+def _fragment_spec() -> dict:
+    pairs = {}
+    for src, v in _plan("fragment_length").items():
+        twins = {t: f"flat{round(100 * x['share'])}" for t, x in v["levels"].items()}
+        low = min(v["levels"].values(), key=lambda x: x["share"])
+        pairs[src] = [(f"frag{t}", tw) for t, tw in twins.items()]
+        pairs[src] += [(f"flat{round(100 * low['share'])}_s2", f"flat{round(100 * low['share'])}")]
+    return {"pairs": pairs}
+
+
+def _gc_spec() -> dict:
+    pairs = {}
+    for src, v in _plan("gc_bias").items():
+        base = f"flat{round(100 * round(v['common_share'], 4))}"
+        pairs[src] = [(f"{base}_s2", base)] + [(k, base) for k in v["levels"]]
+        pairs[src] += [(f"{base}_gccorr", base)] + [(f"{k}_gccorr", base) for k in v["levels"]]
+        pairs[src] += [(f"{k}_gccorr", f"{base}_gccorr") for k in v["levels"]]
+    return {"pairs": pairs}
+
+
+def _pcr_spec() -> dict:
+    pairs = {}
+    for n, p in (("N2", "P2"), ("N5", "P5")):
+        rb = VARW / "pcr" / "phase3" / "reads" / n / "rebuild.json"
+        pairs[n] = [("orig_f49_s2", "orig_f49")]
+        if rb.exists():
+            base = f"flat{round(100 * json.loads(rb.read_text())['common_share'])}"
+            pairs[n] += [(k, base) for k in ("pcr_frag", "pcr_gc", "pcr_both")]
+        pairs[p] = [("unmarked_eq", "orig_eq")]
+    return {"pairs": pairs, "cross": [("N2", "orig_f49", "P2", "orig_eq"), ("N5", "orig_f49", "P5", "orig_eq")]}
+
+
+def spec(variable: str) -> dict:
+    if variable == "fragment_length":
+        return _fragment_spec()
+    if variable == "gc_bias":
+        return _gc_spec()
+    if variable == "pcr":
+        return _pcr_spec()
+    return SPECS[variable]
+
+
 def copies(variable: str) -> dict[tuple[str, str], Path]:
     d = VARW / variable / "phase3" / "vntrlen"
     out = {}
@@ -62,6 +109,11 @@ def copies(variable: str) -> dict[tuple[str, str], Path]:
             continue
         src, tag = f.stem.split(".", 1)
         out[(src, tag)] = f
+    if variable == "pcr":                          # the PCR-free base is section 4's original-alignment copy
+        for src in ("N2", "N5"):
+            f = VARW / "read_length" / "phase3" / "vntrlen" / f"{src}.orig_f49.tsv"
+            if f.exists():
+                out[(src, "orig_f49")] = f
     return out
 
 
@@ -94,15 +146,21 @@ def rounded(f: Path) -> pl.DataFrame:
     return calls(f).select("locus_id", "chrom", u=pl.col("vntrlen").round().clip(lower_bound=0))
 
 
+def todo_pairs(spec_: dict) -> list[tuple[str, str, str, str]]:
+    """(base source, base tag, source, tag): same-source pairs plus cross-source ones (PCR-free vs PCR-plus)."""
+    t = [(src, base, src, tag) for src, pairs in spec_["pairs"].items() for tag, base in pairs]
+    return t + list(spec_.get("cross", []))
+
+
 def agreement(variable: str, cp: dict) -> pl.DataFrame:
-    spec = SPECS[variable]
+    spec_ = spec(variable)
     L = sr.loci().select("locus_id", "spread")
     rows = []
-    for src, pairs in spec["pairs"].items():
-        for tag, base in pairs:
-            if (src, tag) not in cp or (src, base) not in cp:
-                continue
-            a = rounded(cp[(src, base)]).rename({"u": "a"})
+    for bsrc, base, src, tag in todo_pairs(spec_):
+        if (src, tag) not in cp or (bsrc, base) not in cp:
+            continue
+        if True:
+            a = rounded(cp[(bsrc, base)]).rename({"u": "a"})
             b = rounded(cp[(src, tag)]).select("locus_id", b="u")
             d = (a.join(b, on="locus_id").filter(pl.col("chrom").is_in(AUTO)).join(L, on="locus_id")
                  .filter(pl.col("a").is_not_null() & pl.col("b").is_not_null()))
@@ -114,10 +172,11 @@ def agreement(variable: str, cp: dict) -> pl.DataFrame:
     return pl.DataFrame(rows)
 
 
-def features(variable: str, src: str, tag: str) -> pl.DataFrame:
-    fs = sorted((VARW / variable / "phase3" / "vntrlen" / "features" / f"{src}.{tag}").glob("*.features.parquet"))
+def features(f: Path) -> pl.DataFrame:
+    """Signals of the copy whose calls are in f (features/<stem>/ next to it)."""
+    fs = sorted((f.parent / "features" / f.stem).glob("*.features.parquet"))
     if not fs:
-        raise FileNotFoundError(f"{src}.{tag}")
+        raise FileNotFoundError(f)
     d = pl.read_parquet(fs[0], columns=["locus_id", "chrom", "nuis_depth_median", *SIGNALS.values()])
     dep = d["nuis_depth_median"].drop_nulls()[0]
     return d.filter(pl.col("chrom").is_in(AUTO)).select(
@@ -126,20 +185,23 @@ def features(variable: str, src: str, tag: str) -> pl.DataFrame:
 
 
 def signals(variable: str, cp: dict) -> pl.DataFrame:
-    spec = SPECS[variable]
     L = sr.loci().select("locus_id", "bp_per_unit")
-    rows = []
-    for src, pairs in spec["pairs"].items():
+    rows, trs = [], {}
+    for bsrc, base, src, tag in todo_pairs(spec(variable)):
         p = PERSON[src]
-        tr = sr.truth({p}).join(L, on="locus_id").select(
-            "locus_id", bp=pl.col("truth") * pl.col("bp_per_unit") / 2)        # mean allele length, bp
-        band = pl.lit(None, dtype=pl.Utf8)
-        for lo, hi, lab in LEN_BANDS:
-            band = pl.when((pl.col("bp") >= lo) & (pl.col("bp") < hi)).then(pl.lit(lab)).otherwise(band)
-        tr = tr.with_columns(band=band)
-        for tag, base in pairs:
+        if p not in trs:
+            tr = sr.truth({p}).join(L, on="locus_id").select(
+                "locus_id", bp=pl.col("truth") * pl.col("bp_per_unit") / 2)        # mean allele length, bp
+            band = pl.lit(None, dtype=pl.Utf8)
+            for lo, hi, lab in LEN_BANDS:
+                band = pl.when((pl.col("bp") >= lo) & (pl.col("bp") < hi)).then(pl.lit(lab)).otherwise(band)
+            trs[p] = tr.with_columns(band=band)
+        tr = trs[p]
+        if True:
+            if (bsrc, base) not in cp or (src, tag) not in cp:
+                continue
             try:
-                a, b = features(variable, src, base), features(variable, src, tag)
+                a, b = features(cp[(bsrc, base)]), features(cp[(src, tag)])
             except FileNotFoundError:
                 continue
             d = a.join(b, on="locus_id", suffix="_b").join(tr, on="locus_id")
@@ -178,7 +240,7 @@ def checks(variable: str, cp: dict) -> pl.DataFrame:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("variable", choices=list(SPECS))
+    ap.add_argument("variable", choices=list(SPECS) + ["fragment_length", "gc_bias", "pcr"])
     a = ap.parse_args()
     cp = copies(a.variable)
     pre = FIG / f"variables_{a.variable}_phase3"

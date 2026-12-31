@@ -1412,6 +1412,19 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
   Signal that moved: reads fully inside the repeat (x1.24 / x1.63 / x2.27 in repeats of 300 bp and longer) and
   pairs crossing the repeat (x1.17 / x1.45 / x1.9 in repeats under 300 bp), relative to depth; depth in and beside
   the repeat x0.91-1.05.  Details and tables go into section 4's "Phase 3 run" when HG002 is done.
+- 2026-12-31 15:30 (phase 3, interim, HG005 only; sections 5 and 7 run in the free slot while section 4 aligns):
+  - **GC (section 7):** the change worked (vntrlen's measured GC-rich ratio 1.22 -> 1.05 / 0.86 / 0.66 / 0.51; the
+    Element, HiSeq 2500 and PCR-plus curves give 0.84 / 0.57 / 1.09, close to the real 0.79 / 0.51 / 1.07).  All at
+    the same share of pairs (63%, ~28x).  vntrlen, all repeats: base 0.35 (chance control 0.34) -> 0.33 / 0.24 /
+    0.11 / -0.03; Element curve 0.23, HiSeq 2500 curve 0.06, PCR-plus curve 0.34.  Calls move down (-0.08 to -0.36
+    units: repeats look shorter).  Signal: depth in the repeat x0.97 / 0.92 / 0.86 / 0.80 (HiSeq 2500 curve x0.82),
+    reads inside and pairs crossing x0.93-0.98.
+  - `--gc-correct` runs first failed: the isolated model store had no `gc_curve.json` (the experimental curve of
+    VALIDATION.md Test 4).  Copied that file (unchanged) from `validation/work/home` into the phase 3 store;
+    the shipped bundle is untouched.  The GC jobs' slot sat idle 12:40-15:00 because of this.
+  - **Fragment length (section 5, part A):** middle 366 -> 320 bp: 0.35 -> 0.14 (twin at the same depth 0.35);
+    -> 280 bp: 0.27 -> -0.32 (twin at the same depth, ~15x).  Calls move up (+0.5 / +1.4 units).  Signal: pairs
+    crossing the repeat x0.82 / x0.67; depth unchanged.  Longer levels (340 with more depth, 450, 520) still running.
 - 2026-12-31 (sex-chromosome check; `validation/sexchrom/compare_runs.py`, outputs `work/sexchrom/run_diff.tsv`,
   `truth_check.tsv`, `platform_score_effect.tsv`): the chrX/chrY halving is not a bug in the re-run.  The original
   platform runs (`work/platform/`, 2026-12-11/12) predate vntrlen's sex-chromosome step (commit 3bec8dd,
