@@ -1370,6 +1370,15 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
   inside the repeat x1.24-1.35** (repeats of 100 bp and longer) and **pairs crossing the repeat x1.14-1.17**; depth
   in and beside the repeat unchanged (x1.00).  So vntrlen reads "more reads fit inside" as "the repeat is longer".
   Waiting for 100 and 75 bases and for HG002.
+- 2026-12-31 11:30 (phase 3, read length, **HG005 complete**; HG002 aligning, ~11 h): improvement over guessing,
+  autosomes, all repeats: base (151, 21.5x) 0.31; chance control 0.31; **126 bases 0.03; 100 bases -0.58; 75 bases
+  -1.50** (all at the same depth).  Same fragments but less depth (arm a) gives nearly the same (0.00 / -0.55 /
+  -1.31), while 151-base reads thinned to the same lower depths give 0.26 / 0.26 / 0.26.  So depth is not the
+  problem; read length is.  Calls move up by +0.24 / +0.58 / +1.40 units on average.  vntrlen's own flag
+  `read_length_untested` fires on every cut copy (the mismatch warning fires on everything, as noted).
+  Signal that moved: reads fully inside the repeat (x1.24 / x1.63 / x2.27 in repeats of 300 bp and longer) and
+  pairs crossing the repeat (x1.17 / x1.45 / x1.9 in repeats under 300 bp), relative to depth; depth in and beside
+  the repeat x0.91-1.05.  Details and tables go into section 4's "Phase 3 run" when HG002 is done.
 - 2026-12-31 (sex-chromosome check; `validation/sexchrom/compare_runs.py`, outputs `work/sexchrom/run_diff.tsv`,
   `truth_check.tsv`, `platform_score_effect.tsv`): the chrX/chrY halving is not a bug in the re-run.  The original
   platform runs (`work/platform/`, 2026-12-11/12) predate vntrlen's sex-chromosome step (commit 3bec8dd,
