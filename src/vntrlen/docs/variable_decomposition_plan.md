@@ -1359,6 +1359,17 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
     The 4-thread slot for vntrlen and pair selection is shared by sections 4, 5 and 7 (one job at a time, a lock),
     so sections 5 and 7 use the time while section 4 waits for alignments.  Expected: read-length alignments done
     in ~14 h; everything in sections 4/5/7 in ~1.5 days.
+- 2026-12-31 06:20 (phase 3, compute): the shared vntrlen slot was the bottleneck (~30 h of queued jobs vs ~13 h of
+  alignment).  Rebalanced at an alignment boundary: BWA now 8 threads, plus two 4-thread slots (section 4 and 5 jobs
+  share one, section 7 jobs use the other); still 16 threads in all.  Nothing was lost except a GC pair-selection
+  copy that was 6 min in (restarted).
+- 2026-12-31 08:50 (phase 3, read length, **first result, HG005 only, interim**): cutting reads from 151 to 126 bases
+  at the same depth drops vntrlen from 0.31 to **0.03** (all repeats, autosomes).  The chance control (same depth,
+  other reads) gives 0.315, and depth alone (151-base reads thinned to 18x) only 0.26, so the drop is from read
+  length.  Calls move up by 0.24 units on average (repeats look longer).  Which signal moved: **reads lying fully
+  inside the repeat x1.24-1.35** (repeats of 100 bp and longer) and **pairs crossing the repeat x1.14-1.17**; depth
+  in and beside the repeat unchanged (x1.00).  So vntrlen reads "more reads fit inside" as "the repeat is longer".
+  Waiting for 100 and 75 bases and for HG002.
 - 2026-12-31 (sex-chromosome check; `validation/sexchrom/compare_runs.py`, outputs `work/sexchrom/run_diff.tsv`,
   `truth_check.tsv`, `platform_score_effect.tsv`): the chrX/chrY halving is not a bug in the re-run.  The original
   platform runs (`work/platform/`, 2026-12-11/12) predate vntrlen's sex-chromosome step (commit 3bec8dd,
