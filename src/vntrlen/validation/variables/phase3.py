@@ -135,8 +135,9 @@ def fetch(src: str) -> Path:
         sh(f"{SAMTOOLS} view -@4 -P -M -L {BED} {fmt} -o {dest}.part {full}")
         os.replace(f"{dest}.part", dest)
         sh(f"{SAMTOOLS} index -@4 {dest}")
-    for f in d.glob("*.bai"):                    # remote index copies downloaded by htslib
-        f.unlink()
+    for f in d.glob("*.bai"):                    # remote index copies downloaded by htslib (never orig's own index;
+        if not f.name.startswith("orig."):       # deleting it was a bug found 2027-01-01)
+            f.unlink()
     full_bytes = full.stat().st_size
     shutil.rmtree(full.parent)
     info = dict(source=src, person=person, what=what, url=url, bytes=dest.stat().st_size, full_bytes=full_bytes,

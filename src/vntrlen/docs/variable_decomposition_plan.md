@@ -1558,3 +1558,13 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
   (chrY:11.18-11.45 Mb and 56.857-56.887 Mb) carry sequence in women too (two-copy truth in nearly all 416 truth
   samples), so halving them in men and blanking them in women is wrong there; never PASS, low impact.
   Proposed fix: ship a list of such shared chrY repeats and treat them like autosomes in `genotype.sex_adjust`.
+- 2027-01-01 01:20 (phase 3): **bug found and fixed in `phase3.fetch`.**  After taking the region reads out of a
+  whole-file download, the clean-up step deleted every `.bai` file in the folder, including the new copy's own
+  index.  This only hits sources kept as BAM (not CRAM): W2 (HiSeq 2500 2x250, fetched 2026-12-31 19:27) and the
+  Element pair ES2/EL2 (fetched 2027-01-01 00:20/00:48).  The W2 chain and the Element run stopped at once
+  ("FileNotFoundError"), so the 250 -> 150 arm of section 4 lost ~6 hours.  No results were affected.  Fix: keep
+  files named `orig.*`; re-indexed the three BAMs; restarted W2 (align, then vntrlen) and the Element run (part B of
+  section 5) at 01:15.  Also noted: the Element files are aligned to a GRCh38 without ALT contigs (218 contigs), so
+  vntrlen marks those calls LOW_CONF.  Both Element copies (standard and long insert) share this, so the comparison
+  between them stays fair, but their scores should not be compared directly with the Google-lab copies.
+  N2 read-length runs finished (section 4 results complete except the 250 arm).  PCR HG002 runs continue.
