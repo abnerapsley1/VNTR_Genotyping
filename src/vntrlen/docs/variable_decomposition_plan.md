@@ -11,7 +11,7 @@ Sections 4-9 end with **Decisions**; those were first written for real reads and
 | 1 | **Simulator pilot**: simulate reads at the standard training conditions from the long-read genome sequences of 8 test people; check the simulated reads score like those people's real reads | **stopped: fails the bar** (2026-12-28): after four tuning attempts on HG00514 the simulated reads still score far below the real reads (0.11 vs 0.54 overall); tuning stopped, results and options in "Phase 1 results" below; awaiting your decision |
 | 1b | **Repeat-by-repeat comparison** (no new simulation): why does each repeat get a different number of reads in simulated and real data; do repeats fall into groups; can a per-repeat correction fix it; does the same approach work across real platforms | **done** (2026-12-30): a simulator bug found; the rest is repeat by repeat, not a few groups; no correction is exact enough; platforms: partly explained by GC, corrections help only a little.  See "Phase 1b" below; awaiting your decision |
 | 2 | **Simulated campaign**: change one variable at a time in the simulator (depth, read length, fragment length, PCR, GC, machine/chemistry) | after phase 1 passes |
-| 3 | **Real reads**: check the phase 2 findings on real data (sections 4-9 below, plus deep public data) | **running** (started 2026-12-31, user decision; phase 2 skipped because simulation cannot stand in for real reads).  Done: read length (section 4, except the 250 -> 150 arm, running), fragment length part A (5), PCR (6), GC (7).  Running: fragment part B (Element), 250-base arm, machine step 1 (8).  See "Phase 3" below and each section's "Phase 3 run (2026-12-31)" |
+| 3 | **Real reads**: check the phase 2 findings on real data (sections 4-9 below, plus deep public data) | **running** (started 2026-12-31, user decision; phase 2 skipped because simulation cannot stand in for real reads).  Done: read length (section 4, except the 250 -> 150 arm, running), fragment length parts A and B (5), PCR (6), GC (7), machine step 1 (8).  Running: 250-base arm, machine step 2 (error copies).  See "Phase 3" below and each section's "Phase 3 run (2026-12-31)" |
 | 4 | **Fixes** (section 10) | after review |
 
 Decisions of 2026-12-28 (user's answers to the eight questions):
@@ -785,8 +785,36 @@ Improvement over guessing, all repeats, autosomes (each level vs its own same-de
   relative to what the person's other repeats look like, not from leaving the training range; worth a look in
   section 10 (e.g. scaling the crossing-pair signals by the sample's own fragment length).
 
-Part B (Element standard vs long insert) is queued after the read-length runs (downloads of 122 + 70 + 119 + 69 GB,
-one at a time).
+#### Phase 3 results, part B (2027-01-01; Element standard vs long insert, HG002 and HG005)
+
+*In one line:* **the real long-insert library (middle fragment ~1,100-1,200 bp) breaks vntrlen: the score falls from
+-0.33 / -0.36 to -1.17 / -1.14, and calls drop by ~1.1 units.**  This fits part A's rule (longer fragments -> repeats
+look shorter), just much bigger.
+
+| Copy (~30x, same depth) | HG002 all | 100-299 | 300-999 | >=1000 | HG005 all | 100-299 | 300-999 | >=1000 |
+|---|---|---|---|---|---|---|---|---|
+| standard insert (`ES.eq`; 379 / 359 bp) | -0.33 | -0.19 | -0.28 | -0.42 | -0.36 | -0.22 | -0.36 | -0.41 |
+| chance control (seed 2) | -0.32 | -0.18 | -0.29 | -0.41 | -0.36 | -0.20 | -0.38 | -0.42 |
+| **long insert** (`EL.eq`; 1,196 / 1,058 bp) | **-1.17** | -2.68 | -1.38 | -0.73 | **-1.14** | -2.83 | -1.39 | -0.69 |
+| long insert, all of it (34x / 36x) | -1.15 | | | | -1.11 | | | |
+
+- Same whole-unit call as standard insert: 63% / 64% (chance control 82%).  Mean call shift -1.13 / -1.18 units.
+- **Which signal moved:** pairs crossing the repeat x5.6 / x5.2 overall (x26-32 in 300-999 bp repeats, which
+  standard fragments rarely cross); depth in the repeat x1.07-1.09; depth beside x1.02; reads inside x1.0-1.13.
+  So, as in part A, vntrlen reads "more pairs cross" as "the repeat is shorter".
+- **Even the standard Element copy scores below guessing (-0.33 / -0.36)**, as the platform test found for E.
+  Both Element files are aligned to a GRCh38 without ALT contigs (vntrlen flags `reference_version_untested`)
+  and have a low GC-rich coverage ratio (0.89 / 0.80), so this part only compares the two Element libraries with
+  each other.
+- **What else changed (unavoidable):** the long-insert runs have 3-4.5x more wrong bases (EL 4.1 / 2.9 vs ES 0.9 /
+  1.0 per 1,000; section 8 step 1) and a higher GC-rich ratio (1.14 / 1.03 vs 0.89 / 0.80).  Section 7 says GC
+  closer to the base helps, not hurts, and section 8 step 2 will show how much errors alone matter; the fragment
+  change is by far the largest difference and matches the direction of part A.
+- Flags: `fragment_size_untested` fires on both long-insert copies; the mismatch warning fires on all.
+- **Verdict:** long-insert libraries are a hard failure for vntrlen today; fragment length is the single most
+  damaging variable we have measured on real reads.
+
+Tables: `src/VNTR_Benchmark/figures/variables_fragment_length_phase3_*.tsv` (sources ES2, EL2, ES5, EL5).
 
 ---
 
@@ -1702,3 +1730,8 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
   Section 8 step 1 (error patterns outside repeats) started at 01:19 (`phase3_errors.py`); step 2's read-editing
   tool written (`variables/fqerr.c`: wrong bases even or rising, or one-letter-run gains/losses; tested on a toy
   read).
+- 2027-01-01 04:35 (phase 3): **section 5 part B (Element standard vs long insert) done**; results in section 5.
+  Long insert (~1,100-1,200 bp) at the same 30x: -0.33 -> -1.17 (HG002), -0.36 -> -1.14 (HG005); calls ~1.1 units
+  too short; pairs crossing the repeat x5.  Long-insert runs also have 3-4.5x more wrong bases (measured in section 8
+  step 1, now including ES5/EL5).  Section 8 step 1 done (results in section 8); step 2 (error copies, N5 then N2)
+  is queued behind the W2 alignments on the one BWA lane.

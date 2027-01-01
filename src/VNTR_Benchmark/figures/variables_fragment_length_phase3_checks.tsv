@@ -1,4 +1,14 @@
 source	tag	read_length	depth	insert_median	gc_ratio	mapq0_frac	flags	mismatch_score	mismatch_warn_score	sample_unlike_training	depth_check_tuned_depth
+EL2	eq	150	29.9638	1196.0000	1.1360	0.0252	reference_version_untested;fragment_size_untested:1196bp;sample_unlike_training	38.8630	1.3770	true	31.4500
+EL2	full	150	33.8125	1196.0000	1.1333	0.0252	reference_version_untested;fragment_size_untested:1196bp;sample_unlike_training	38.8630	1.3770	true	31.4500
+EL5	eq	150	30.0408	1058.0000	1.0298	0.0258	reference_version_untested;fragment_size_untested:1058bp;sample_unlike_training	42.1710	1.3770	true	31.4500
+EL5	full	150	35.5380	1057.0000	1.0294	0.0259	reference_version_untested;fragment_size_untested:1057bp;sample_unlike_training	42.4220	1.3770	true	31.4500
+ES2	eq	150	29.9680	379.0000	0.8907	0.0261	reference_version_untested;gc_coverage_untested:0.89;sample_unlike_training	5.1050	1.3770	true	31.4500
+ES2	eq_s2	150	29.9115	379.0000	0.8901	0.0258	reference_version_untested;gc_coverage_untested:0.89;sample_unlike_training	5.3010	1.3770	true	31.4500
+ES2	f40	150	33.7930	379.0000	0.8891	0.0260	reference_version_untested;gc_coverage_untested:0.89;sample_unlike_training	5.3660	1.3770	true	31.4500
+ES5	eq	150	29.9372	359.0000	0.7991	0.0293	reference_version_untested;gc_coverage_untested:0.80;sample_unlike_training	6.6750	1.3770	true	31.4500
+ES5	eq_s2	150	29.8302	359.0000	0.7989	0.0292	reference_version_untested;gc_coverage_untested:0.80;sample_unlike_training	7.0520	1.3770	true	31.4500
+ES5	f40	150	33.1825	359.0000	0.8018	0.0293	reference_version_untested;gc_coverage_untested:0.80;sample_unlike_training	6.8060	1.3770	true	31.4500
 N2	flat22	151	11.3745	380.0000	1.2396	0.0355	depth_below_validated:11x;sample_unlike_training	24.3790	1.3770	true	10.0000
 N2	flat22_s2	151	11.4505	379.0000	1.2471	0.0349	depth_below_validated:11x;sample_unlike_training	23.7510	1.3770	true	10.0000
 N2	flat33	151	16.9115	380.0000	1.2482	0.0351	sample_unlike_training	23.7740	1.3770	true	15.0000
