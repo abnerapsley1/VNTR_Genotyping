@@ -1035,6 +1035,28 @@ This is cheap, and gives a table that belongs in the paper either way.
 - Step 1: small.
 - Step 2: medium (sequence editing + re-aligning). About 2 days.
 
+### Phase 3 run (2026-12-31)
+
+Written 2027-01-01 01:19, before step 1 starts.  Step 1 only measures; nothing is changed or re-aligned.
+
+**Step 1 test list** (`variables/phase3_errors.py`, outputs `work/variables/machine/phase3/errors.tsv` and
+`errors_by_cycle.tsv`):
+
+- Where: the same 800 windows of 2,000 bases for every dataset, 3 kb past the end of a randomly picked autosomal
+  catalogue repeat, with no repeat within 1 kb.  So the numbers describe ordinary sequence, not repeats.
+- Datasets: the kept read copies A0-A3, C0-C3, D (Ultima), G (HiSeq 2500, HG00514), and the deep phase 3 copies
+  N2, N5, P2, P5, W2 (HiSeq 2500 2x250), ES2/EL2, ES5/EL5 (Element standard / long insert).  E and F were not kept;
+  ES5 is E's own file, so E is covered.
+- Aligner check: N2 and N5 again after re-alignment by vntrlen's BWA (rl150 copies).  Same reads, other aligner.
+- Measures (reads with mapping quality >= 30): wrong bases per 1,000 bases (overall, first 10 and last 10 cycles);
+  extra/missing bases per 1,000 bases inside runs of one letter (4 or more) and outside; read length spread;
+  soft-clipped share; MAPQ-0 share; duplicate flag share; middle fragment length.  Sites where 20% or more of
+  reads agree on a change are the person's own variants and are left out.
+- What else unavoidably differs: each file was aligned by its own lab's tool; the aligner check shows how much
+  that alone moves the numbers.
+
+**Step 2 test list**: written after step 1, from its numbers (error levels are set by the measured worst case).
+
 **Decisions:**
 - [ ] Step 1 measurement table (recommended in any case)?
 - [ ] Which error types and levels in step 2?
