@@ -11,7 +11,7 @@ Sections 4-9 end with **Decisions**; those were first written for real reads and
 | 1 | **Simulator pilot**: simulate reads at the standard training conditions from the long-read genome sequences of 8 test people; check the simulated reads score like those people's real reads | **stopped: fails the bar** (2026-12-28): after four tuning attempts on HG00514 the simulated reads still score far below the real reads (0.11 vs 0.54 overall); tuning stopped, results and options in "Phase 1 results" below; awaiting your decision |
 | 1b | **Repeat-by-repeat comparison** (no new simulation): why does each repeat get a different number of reads in simulated and real data; do repeats fall into groups; can a per-repeat correction fix it; does the same approach work across real platforms | **done** (2026-12-30): a simulator bug found; the rest is repeat by repeat, not a few groups; no correction is exact enough; platforms: partly explained by GC, corrections help only a little.  See "Phase 1b" below; awaiting your decision |
 | 2 | **Simulated campaign**: change one variable at a time in the simulator (depth, read length, fragment length, PCR, GC, machine/chemistry) | after phase 1 passes |
-| 3 | **Real reads**: check the phase 2 findings on real data (sections 4-9 below, plus deep public data) | **running** (started 2026-12-31, user decision; phase 2 skipped because simulation cannot stand in for real reads).  Done: read length (section 4, except the 250 -> 150 arm, running), fragment length part A (5), GC (7).  Running: PCR (6), fragment part B (Element), 250-base arm.  See "Phase 3" below and each section's "Phase 3 run (2026-12-31)" |
+| 3 | **Real reads**: check the phase 2 findings on real data (sections 4-9 below, plus deep public data) | **running** (started 2026-12-31, user decision; phase 2 skipped because simulation cannot stand in for real reads).  Done: read length (section 4, except the 250 -> 150 arm, running), fragment length part A (5), PCR (6), GC (7).  Running: fragment part B (Element), 250-base arm, machine step 1 (8).  See "Phase 3" below and each section's "Phase 3 run (2026-12-31)" |
 | 4 | **Fixes** (section 10) | after review |
 
 Decisions of 2026-12-28 (user's answers to the eight questions):
@@ -875,6 +875,53 @@ read editing + re-aligning; it is postponed to section 8 step 2, where the read-
 **Cost:** two downloads (~45 min), region extraction ~10 min each, pair selection ~18 min per copy (8 copies),
 vntrlen ~15 min per run (~16 runs).
 
+#### Phase 3 results (2027-01-01, both people)
+
+**Bird's eye:** PCR-plus data costs vntrlen about a third of its score (0.36 -> 0.24 for HG002, 0.31 -> 0.19 for
+HG005, same depth).  Almost all of that drop comes back when we only shorten the fragments of the PCR-free reads to
+the PCR-plus spread.  Copying the GC curve alone does almost nothing.  But the real PCR-plus calls move **down**
+(repeats look shorter) while the rebuilt calls move **up**, so the rebuild gets the size of the damage right, not its
+whole cause.  The missing piece: the real PCR-plus reads have ~7% less depth inside repeats than beside them, which
+the whole-genome GC curve does not copy.  Keeping duplicates (not marking them) costs a little more (about 0.03).
+
+Score (improvement over guessing the long-read average; autosomes; 1 = perfect, 0 = no better than the guess):
+
+| Copy | HG002 all | HG002 300-999 | HG002 >=1000 | HG005 all | HG005 300-999 | HG005 >=1000 |
+|---|---|---|---|---|---|---|
+| PCR-free base (`N.orig_f49`; 25.5x / 21.7x) | 0.36 | 0.25 | 0.52 | 0.31 | 0.19 | 0.45 |
+| chance control (seed 2) | 0.35 | 0.26 | 0.52 | 0.32 | 0.20 | 0.47 |
+| **real PCR-plus, same depth** (`P.orig_eq`) | **0.24** | 0.13 | 0.39 | **0.19** | 0.07 | 0.32 |
+| real PCR-plus, same share of pairs (more depth: 31x / 30x) | 0.25 | 0.16 | 0.40 | 0.23 | 0.13 | 0.38 |
+| real PCR-plus, duplicate marks removed, same share | 0.21 | 0.11 | 0.36 | 0.16 | 0.05 | 0.28 |
+| rebuild twin (plain thinning, same share as below) | 0.36 | 0.24 | 0.51 | 0.31 | 0.20 | 0.46 |
+| rebuild: PCR-plus fragment spread (`pcr_frag`) | 0.19 | 0.13 | 0.28 | 0.21 | 0.14 | 0.31 |
+| rebuild: PCR-plus GC curve (`pcr_gc`) | 0.34 | 0.21 | 0.51 | 0.31 | 0.19 | 0.45 |
+| rebuild: both (`pcr_both`) | 0.21 | 0.14 | 0.31 | 0.22 | 0.14 | 0.33 |
+
+- Groups with spread below 300 bp barely move (all within about 0.06 of the base, except the 0 and 1-24 bp groups,
+  which are unstable because their guess error is tiny; see the tables).
+- **Share explained** (all repeats): HG002 (0.36 - 0.21) / (0.36 - 0.24) = ~120%; HG005 (0.31 - 0.22) / (0.31 -
+  0.19) = ~80%.  By size alone, fragment length explains PCR's damage.
+- **Direction does not match:** mean call shift vs base: real PCR-plus -0.19 (HG002) / -0.26 (HG005) units;
+  `pcr_frag` +0.48 / +0.34; `pcr_both` +0.39 / +0.26; `pcr_gc` -0.06 / -0.07.  Same whole-unit call as base: real
+  PCR-plus 71% / 75%; rebuild 79% / 80%; chance control 78% / 79%.
+- **Which signal moved** (middle ratio, copy / base): pairs crossing the repeat x0.68 / x0.75 for real PCR-plus and
+  x0.72 / x0.79 for `pcr_frag` (the shorter fragments, copied well).  Depth inside the repeat x0.93 / x0.94 for real
+  PCR-plus but only x0.99-1.01 for `pcr_frag` and x0.985 for `pcr_gc`; reads partly in long (>= 1000 bp) repeats
+  x0.87 (HG005 real).  So real PCR-plus also loses reads inside repeats, beyond what the genome-wide GC curve
+  predicts; that pulls calls down and is what the rebuild misses (slipped copies, or repeat-specific PCR loss).
+- **Duplicates** (flag share of region reads, `work/variables/pcr/phase3/duplicates.tsv`): PCR-free 15.0% / 15.4%,
+  PCR-plus 9.1% / 9.4% (HG005 / HG002).  The PCR-free files carry more marked duplicates than the PCR-plus ones;
+  these are region reads plus mates and the lab's own marks, so this is not a clean library measure.  Removing the
+  marks on PCR-plus: 0.24 -> 0.21 and 0.19 -> 0.16, calls -0.11 units, depth in repeats x0.99.
+- Mismatch warning: fires on every copy, base included (score 18-24, limit 1.4), so it cannot tell these apart.
+  `fragment_size_untested` fires on every PCR-plus copy and on `pcr_frag` / `pcr_both` (middle fragment 301-306 bp),
+  not on the base, twin or `pcr_gc`.
+- **Verdict:** PCR-plus hurts long repeats (300 bp and up) by about a third of the score; shorter fragments are the
+  main reason, and lost reads inside repeats are a second reason that GC copying does not capture.
+
+Tables: `src/VNTR_Benchmark/figures/variables_pcr_phase3_{by_group,agreement,signals,checks}.tsv`.
+
 ---
 
 ## 7. GC bias
@@ -1590,3 +1637,11 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
   vntrlen marks those calls LOW_CONF.  Both Element copies (standard and long insert) share this, so the comparison
   between them stays fair, but their scores should not be compared directly with the Google-lab copies.
   N2 read-length runs finished (section 4 results complete except the 250 arm).  PCR HG002 runs continue.
+- 2027-01-01 01:45 (phase 3): **PCR (section 6) done for both people**; results in section 6.  PCR-plus at the same
+  depth: 0.36 -> 0.24 (HG002), 0.31 -> 0.19 (HG005).  Shortening the PCR-free fragments to the PCR-plus spread alone
+  gives about the same drop (0.19 / 0.21), the GC curve alone almost none (0.34 / 0.31).  But real PCR-plus calls go
+  down and the rebuilt ones go up: real PCR-plus also loses ~7% of reads inside repeats, which the rebuild misses.
+  Removing duplicate marks costs another ~0.03.  PCR pair-selection copies deleted after scoring (104 GB).
+  Section 8 step 1 (error patterns outside repeats) started at 01:19 (`phase3_errors.py`); step 2's read-editing
+  tool written (`variables/fqerr.c`: wrong bases even or rising, or one-letter-run gains/losses; tested on a toy
+  read).
