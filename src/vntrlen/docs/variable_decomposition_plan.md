@@ -1102,7 +1102,64 @@ Written 2027-01-01 01:19, before step 1 starts.  Step 1 only measures; nothing i
 - What else unavoidably differs: each file was aligned by its own lab's tool; the aligner check shows how much
   that alone moves the numbers.
 
-**Step 2 test list**: written after step 1, from its numbers (error levels are set by the measured worst case).
+#### Step 1 results (2027-01-01 01:34; 800 windows, ~0.2-0.9 million reads per dataset, ~1 min each)
+
+**Bird's eye:** outside repeats, all Illumina and Element data make very few reading errors: 1-5 wrong bases per
+1,000, rising 2-20x toward the read's end.  PCR-plus libraries have ~2x more extra/missing bases in runs of one
+letter than PCR-free ones.  Ultima is the odd one out: ~25x more extra/missing bases in runs of one letter and ~80x
+more elsewhere, and reads of very different lengths.  The aligner alone (Google's BWA vs vntrlen's BWA on the same
+reads) moves these numbers by less than 10%.
+
+| Data | Wrong bases /1,000 | first 10 / last 10 cycles | Extra/missing /1,000, in runs / outside | Read length (5th-50th-95th pct) | Clipped share | Dup. flag share | Middle fragment |
+|---|---|---|---|---|---|---|---|
+| N2 / N5 NovaSeq PCR-free 50x | 2.9 / 2.8 | 1.2 / 5.0 | 0.18-0.20 / 0.03 | 151 | 3.4% | 15.7% / 15.3% | 381 / 366 |
+| N2 / N5 re-aligned by vntrlen's BWA | 2.9 / 2.7 | 1.2 / 4.5 | 0.18-0.21 / 0.03 | 150 (cut) | 3.3% | 15.8% / 15.3% | 381 / 367 |
+| A0 / C0 NovaSeq PCR-free 30x | 3.0 / 2.9 | 1.3 / 5.0 | 0.26-0.28 / 0.03 | 151 | 3.4% | 9.4% / 10.9% | 380 / 367 |
+| A1 / C1, P2 / P5 NovaSeq PCR-plus | 3.8-4.0 | 1.8-2.0 / 6.1-6.4 | **0.51-0.57** / 0.03 | 151 | 4.2% | 5% (30x), 9-10% (50x) | 304-305 |
+| A2 / C2 HiSeq X PCR-free | 4.6 / 3.5 | 1.4 / 9.3 and 1.2 / 6.4 | 0.28-0.32 / 0.04 | 150 | 3-4% | 11% | 308 / 322 |
+| A3 / C3 HiSeq X PCR-plus | 3.9 / 3.4 | 1.6-1.8 / 6.2-7.1 | **0.63-0.70** / 0.04 | 150 | 3.5% | 10-13% | 395 / 359 |
+| G HiSeq 2500 2x126 (HG00514) | 4.6 | 2.3 / 7.3 | 0.17 / 0.03 | 126 | 3.5% | 0.5% | 568 |
+| W2 HiSeq 2500 2x250 (novoalign) | 4.3 | 0.4 / **9.9** | 0.24 / 0.04 | 248-250-250 | **18%** | 0 | 405 |
+| ES2 Element standard insert | **0.9** | 0.4 / 1.1 | 0.06 / 0.02 | 150 | 1.1% | 0 | 380 |
+| EL2 Element long insert | 4.1 | 1.2 / 6.5 | 0.18 / 0.02 | 150 | 2.4% | 0 | 1,229 |
+| D Ultima single-end | 1.4 | 0.9 / 3.7 | **5.7 / 2.5** | **213-306-348** | 8.1% | 3.7% | (single) |
+
+- Wrong bases include the person's own rare variants only where fewer than 20% of reads carry them, so the rates
+  are slight over-estimates and the same for every dataset of one person.
+- W2's 18% clipped share is novoalign's style (it clips poor read ends); the other files were aligned by BWA.
+- Duplicate flags: Element and W2 files have none marked; G almost none; the Google files 5-16%.
+- **Surprise for section 5 part B:** the Element long-insert run (EL2) has 4.5x more wrong bases than the standard
+  run (ES2).  So ES2 vs EL2 changes reading errors as well as fragment length.  Step 2 below shows how much that
+  alone can matter; the part B write-up will say so.
+- Where the real data sit vs the base (N): wrong bases at most +1.8 per 1,000 (A2, G); read-end rate at most +5
+  per 1,000 (W2); extra/missing in runs +0.5 (PCR-plus) to +5.5 (Ultima) per 1,000.
+
+### Phase 3 run, step 2 test list (written 2027-01-01 01:55, before it starts)
+
+- Base: N5 (HG005) first, then N2 (HG002), PCR-free 50x.  Each copy keeps the same 49% of read pairs (vntrlen's
+  thinning rule, seed 1: the same pairs as section 4's base), then gets **one** kind of error added
+  (`variables/fqerr.c`), then is re-aligned exactly as vntrlen's `--realign` does (`phase3_errinject.py`).
+- Twin (`err_none`): the same pipe with no errors added.  Every level is compared with its twin; the twin is
+  compared with section 4's base (`orig_f49`, the lab's own alignment) as the aligner check.
+- Levels:
+
+| Tag | Error added | Why this level |
+|---|---|---|
+| `err_sub025` | wrong bases, even along the read, 2.5 per 1,000 | lifts N just above the worst real data (A2, G: 4.6) |
+| `err_sub100` | wrong bases, even, 10 per 1,000 | stress level, ~3x the worst real data |
+| `err_ramp080` | wrong bases rising to 8 per 1,000 at the last base (0 at the first, curved) | last 10 cycles ~13 per 1,000, above the worst real (W2, 9.9) |
+| `err_hp055` | one-letter runs (4+) gain or lose one letter, 5.5 per 1,000 run bases | Ultima's measured rate |
+| `err_hp110` | the same at 11 per 1,000 | twice Ultima |
+
+- Depth: the same pairs at every level (errors add or remove no pairs), so depth can only change through alignment.
+- Scored like the other variables (`score_phase3.py machine`).
+- **Departures (logged):** the plan's 0.5% / 1% / 2% even levels are replaced by 0.25% / 1%: the measured real
+  data never exceed +0.18%, so 2% would only test an impossible case.  Read-length spread and single-end are not
+  re-tested here: single-end was tested already (VALIDATION.md: error 2.1 vs 0.78 paired, same reads) and read
+  length is section 4.  Ultima's extra/missing bases outside runs (2.5 per 1,000) are not copied (the editing tool
+  only changes runs of 4+).  PCR slippage inside repeats (postponed here from section 6) needs edits placed at repeat
+  positions in each read; it is not in this list and stays open.
+
 
 **Decisions:**
 - [ ] Step 1 measurement table (recommended in any case)?

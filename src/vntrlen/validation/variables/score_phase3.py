@@ -93,7 +93,16 @@ def _pcr_spec() -> dict:
     return {"pairs": pairs, "cross": [("N2", "orig_f49", "P2", "orig_eq"), ("N5", "orig_f49", "P5", "orig_eq")]}
 
 
+def _machine_spec() -> dict:
+    """Section 8 step 2: each error level vs its error-free twin (same pipe); twin vs section 4's base (aligner)."""
+    lv = ("sub025", "sub100", "ramp080", "hp055", "hp110")
+    pairs = {s: [(f"err_{x}", "err_none") for x in lv] + [("err_none", "orig_f49")] for s in ("N2", "N5")}
+    return {"pairs": pairs}
+
+
 def spec(variable: str) -> dict:
+    if variable == "machine":
+        return _machine_spec()
     if variable == "fragment_length":
         return _fragment_spec()
     if variable == "gc_bias":
@@ -111,7 +120,7 @@ def copies(variable: str) -> dict[tuple[str, str], Path]:
             continue
         src, tag = f.stem.split(".", 1)
         out[(src, tag)] = f
-    if variable == "pcr":                          # the PCR-free base is section 4's original-alignment copy
+    if variable in ("pcr", "machine"):             # the PCR-free base is section 4's original-alignment copy
         for src in ("N2", "N5"):
             f = VARW / "read_length" / "phase3" / "vntrlen" / f"{src}.orig_f49.tsv"
             if f.exists():
@@ -242,7 +251,7 @@ def checks(variable: str, cp: dict) -> pl.DataFrame:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("variable", choices=list(SPECS) + ["fragment_length", "gc_bias", "pcr"])
+    ap.add_argument("variable", choices=list(SPECS) + ["fragment_length", "gc_bias", "pcr", "machine"])
     a = ap.parse_args()
     cp = copies(a.variable)
     pre = FIG / f"variables_{a.variable}_phase3"
