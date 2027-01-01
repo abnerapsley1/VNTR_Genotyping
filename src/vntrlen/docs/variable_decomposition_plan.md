@@ -11,7 +11,7 @@ Sections 4-9 end with **Decisions**; those were first written for real reads and
 | 1 | **Simulator pilot**: simulate reads at the standard training conditions from the long-read genome sequences of 8 test people; check the simulated reads score like those people's real reads | **stopped: fails the bar** (2026-12-28): after four tuning attempts on HG00514 the simulated reads still score far below the real reads (0.11 vs 0.54 overall); tuning stopped, results and options in "Phase 1 results" below; awaiting your decision |
 | 1b | **Repeat-by-repeat comparison** (no new simulation): why does each repeat get a different number of reads in simulated and real data; do repeats fall into groups; can a per-repeat correction fix it; does the same approach work across real platforms | **done** (2026-12-30): a simulator bug found; the rest is repeat by repeat, not a few groups; no correction is exact enough; platforms: partly explained by GC, corrections help only a little.  See "Phase 1b" below; awaiting your decision |
 | 2 | **Simulated campaign**: change one variable at a time in the simulator (depth, read length, fragment length, PCR, GC, machine/chemistry) | after phase 1 passes |
-| 3 | **Real reads**: check the phase 2 findings on real data (sections 4-9 below, plus deep public data) | **running** (started 2026-12-31, user decision; phase 2 skipped because simulation cannot stand in for real reads).  Done: read length (section 4, except the 250 -> 150 arm, running), fragment length parts A and B (5), PCR (6), GC (7), machine step 1 (8).  Running: 250-base arm, machine step 2 (error copies).  See "Phase 3" below and each section's "Phase 3 run (2026-12-31)" |
+| 3 | **Real reads**: check the phase 2 findings on real data (sections 4-9 below, plus deep public data) | **running** (started 2026-12-31, user decision; phase 2 skipped because simulation cannot stand in for real reads).  Done: read length (section 4, incl. the 250 -> 150 arm), fragment length parts A and B (5), PCR (6), GC (7), machine step 1 (8).  Running: machine step 2 (error copies, N5 then N2).  Not started: section 9 (rebuilds; needs a scope decision)  See "Phase 3" below and each section's "Phase 3 run (2026-12-31)" |
 | 4 | **Fixes** (section 10) | after review |
 
 Decisions of 2026-12-28 (user's answers to the eight questions):
@@ -607,7 +607,7 @@ between them.  Controls: original alignment (novoalign) at 0.55; seed-2 copy of 
 
 **People and truth:** HG002 and HG005 (never in training), truth = HPRC phase 2 vamos calls (as in the platform test).
 
-#### Phase 3 results (2026-12-31; HG002 and HG005 done; the 250 -> 150 arm still running)
+#### Phase 3 results (2026-12-31; HG002 and HG005; 250 -> 150 arm added 2027-01-01)
 
 *In one line:* **shorter reads hurt a lot, even at the same depth: 126 bases takes vntrlen from ~0.33 to ~0.04, 100
 bases to about -0.6, 75 bases to about -1.5.  vntrlen calls repeats too long, because more of the shorter reads fit
@@ -653,6 +653,33 @@ Improvement over guessing, all repeats, autosomes (HG002 / HG005):
 - **What this points to (section 10):** make the count signals relative to read length (e.g. count bases inside the
   repeat rather than reads, or scale by fragments per position), or train on cut copies (idea 3).  Both are
   cheap to test now that the cut copies exist (`work/variables/phase3/reads/<N2|N5>/rl*.cram`, kept).
+
+**250 -> 150 arm (W2, HG002 HiSeq 2500 PCR-free 2x250, ~38x, 2027-01-01):**
+
+*In one line:* **reads longer than training also hurt; cutting the same reads back to 150 bases at the same depth
+gives back about a fifth of the loss (-0.81 -> -0.61), almost all of it in repeats under 300 bp.**
+
+| Copy (same depth, ~38x) | all | 0 | 1-24 | 25-99 | 100-299 | 300-999 | >=1000 |
+|---|---|---|---|---|---|---|---|
+| 250 bases, re-aligned by vntrlen's BWA (base) | -0.81 | -0.51 | -0.28 | -0.46 | -0.61 | -0.86 | -0.90 |
+| chance control (seed 2) | -0.80 | -0.58 | -0.28 | -0.44 | -0.60 | -0.86 | -0.90 |
+| **cut to 150 bases** | **-0.61** | -0.13 | 0.07 | 0.05 | -0.03 | -0.42 | -0.91 |
+| 250 bases, the lab's own novoalign alignment | -0.92 | -0.70 | -0.43 | -0.60 | -0.72 | -1.05 | -0.99 |
+
+- Same whole-unit call as the base: cut 74%, chance control 82%, novoalign 83%.
+- Signals when cut (cut / base): reads inside x1.31 (x4.9 in 100-299 bp, x2.1 in 300-999 bp repeats); pairs
+  crossing x1.48 in repeats under 300 bp; depth x1.04.  The same count signals as section 4 move, in the same
+  direction.  But here calls move **down** (-0.23 units), not up: at 250 bases the models are outside what they
+  learned, so the 250-base calls were not "right but shifted"; cutting brings them back into the trained range.
+- Even cut to 150, this dataset stays below guessing (-0.61): the rest is HiSeq 2500 itself (GC-rich ratio 0.92,
+  wrong bases at the read end 9.9 per 1,000, section 8) and long repeats (>= 1000 bp stay at -0.9).  This matches the
+  platform result for G (HiSeq 2500 2x126).
+- Aligner check: the lab's novoalign alignment scores worse than vntrlen's own BWA on the same reads (-0.92 vs
+  -0.81), so re-aligning with `--realign` helps a little here.
+- Flags: `read_length_untested:250bp` fires on the 250-base copies, not on the cut copy; all copies carry
+  `instrument_untested`, `gc_coverage_untested` and the mismatch warning.
+- **Verdict:** vntrlen works best at the read length it was trained on; both shorter (section 4) and longer reads
+  hurt, and cutting long reads to 150 before running vntrlen is a cheap fix worth offering.
 
 Files: calls and signals `work/variables/read_length/phase3/vntrlen/`; tables
 `src/VNTR_Benchmark/figures/variables_read_length_phase3_{by_group,agreement,signals,checks}.tsv`.
@@ -1735,3 +1762,6 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
   too short; pairs crossing the repeat x5.  Long-insert runs also have 3-4.5x more wrong bases (measured in section 8
   step 1, now including ES5/EL5).  Section 8 step 1 done (results in section 8); step 2 (error copies, N5 then N2)
   is queued behind the W2 alignments on the one BWA lane.
+- 2027-01-01 07:45 (phase 3): **250 -> 150 arm of section 4 done** (W2, HG002 HiSeq 2500 2x250, same depth ~38x).
+  250 bases -0.81 -> cut to 150 bases -0.61; gain is in repeats under 1,000 bp (100-299 bp: -0.61 -> -0.03); long
+  repeats stay at -0.9.  Lab's own novoalign alignment -0.92.  Section 8 step 2 alignments started on the BWA lane.

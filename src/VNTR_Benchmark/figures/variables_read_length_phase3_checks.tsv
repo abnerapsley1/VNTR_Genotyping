@@ -23,3 +23,7 @@ N5	rl150_f49	150	21.5243	366.0000	1.2229	0.0217	sample_unlike_training	21.4000	1
 N5	rl150_f49_s2	150	21.4522	365.0000	1.2402	0.0216	sample_unlike_training	19.3150	1.3770	true	20.0000
 N5	rl75_eq	75	21.5705	366.0000	1.2341	0.0248	read_length_untested:75bp;sample_unlike_training	21.4610	1.3770	true	20.0000
 N5	rl75_f49	75	10.7445	366.0000	1.2232	0.0249	depth_below_validated:11x;read_length_untested:75bp;sample_unlike_training	21.4610	1.3770	true	10.0000
+W2	orig_f55	250	38.9865	405.0000	0.9117	0.0000	reference_version_untested;read_length_untested:250bp;mapping_quality_profile_untested:0.000;gc_coverage_untested:0.91;aligner_untested:novoalign;instrument_untested:hiseq_2000_2500;sample_unlike_training	4.0280	1.3770	true	31.4500
+W2	rl150_eq	150	38.4775	405.0000	0.9272	0.0031	mapping_quality_profile_untested:0.003;gc_coverage_untested:0.93;instrument_untested:hiseq_2000_2500;sample_unlike_training	2.6990	1.3770	true	31.4500
+W2	rl250_f55	250	37.9940	405.0000	0.9193	0.0014	read_length_untested:250bp;mapping_quality_profile_untested:0.001;gc_coverage_untested:0.92;instrument_untested:hiseq_2000_2500;sample_unlike_training	3.5600	1.3770	true	31.4500
+W2	rl250_f55_s2	250	37.9275	405.0000	0.9174	0.0014	read_length_untested:250bp;mapping_quality_profile_untested:0.001;gc_coverage_untested:0.92;instrument_untested:hiseq_2000_2500;sample_unlike_training	3.7250	1.3770	true	31.4500
