@@ -1369,6 +1369,48 @@ fragment spread.
   the crossing-pair count also falls (x0.64-0.70), and a fragment-proof count should remove that part too; the
   remaining read-loss in repeats belongs to the PCR/GC fix.
 
+**Step 2a-b, the geometry (2027-01-02; `fraghist.py`, `physics_check.py`, `fragment_physics_check.tsv`).**
+Full fragment-length histograms were measured for every dataset (same 800 ordinary windows as section 8 step 1;
+training people: middle 415-445 bp; Google 365-380; PCR-plus 300-305; Element standard 360-380, long insert
+1,075-1,230).  A read pair crosses a repeat of length L when its fragment is longer than L plus a margin, so per
+unit of flank depth the expected count is G_F(L) = E[max(0, f - L - c)] / E[min(f, 2 x read length)].  With one
+fitted margin, **c = 70 bp** (vntrlen itself asks 30 bp on each side), this predicts the observed change in
+crossing pairs for repeats up to ~500-700 bp in every comparison, real or chosen-pairs (e.g. Element long vs
+standard, 350-500 bp: observed x35, predicted x39; PCR-plus vs PCR-free: x0.38 vs x0.34).  Above ~700 bp almost no
+pair truly crosses; the few counted pairs are misplaced ones and do not follow the geometry.
+
+**Step 2c, first fix test on the shipped models (no retraining; `fix_test.py`, `fragment_fix_test.tsv`).**
+Each sample's crossing-pair count is converted to what it would be with the training lab's fragments:
+n x G_ref(L*) / G_sample(L*), L* = the repeat's panel average allele length capped at 500 bp.  "+shift" also
+moves the crossing pairs' middle-length shift by its geometric change.  Improvement over guessing, all repeats:
+
+| Sample | shipped | count adjusted | count + shift |
+|---|---|---|---|
+| HG002 / HG005 Element long insert | -1.17 / -1.14 | -0.66 / -0.60 | **-0.65 / -0.57** |
+| HG002 / HG005 Element standard (the target) | -0.33 / -0.36 | -0.33 / -0.37 | -0.33 / -0.36 |
+| HG002 / HG005 chosen pairs 450 bp (twin 0.34 / 0.26) | 0.22 / 0.09 | 0.27 / 0.14 | 0.29 / 0.18 |
+| HG002 / HG005 chosen pairs 520 bp (twin 0.28 / 0.18) | 0.07 / -0.08 | 0.13 / 0.00 | 0.14 / 0.00 |
+| HG002 / HG005 Google PCR-free 30x (A0 / C0) | 0.40 / 0.36 | 0.40 / 0.36 | **0.42 / 0.40** |
+| HG002 / HG005 Google PCR-free 25x | 0.36 / 0.31 | 0.35 / 0.30 | 0.37 / 0.34 |
+| HG002 / HG005 Google PCR-plus 25x | 0.24 / 0.19 | 0.22 / 0.18 | 0.25 / 0.20 |
+| 52 1000 Genomes test people (mean) | 0.534 | 0.533 | 0.533 |
+
+- The long-insert library's loss is more than halved with no retraining; the 450/520 bp copies recover 40-50%
+  of their loss; the Google samples gain 0.02-0.04 (their fragments are ~60 bp shorter than training).
+- The 52 test people are unchanged on average (-0.001; worst NA19776 -0.026: middle fragment 404 bp, the panel's
+  shortest, whose adjusted count no longer matches what the shipped model learned from people like them).  This
+  is expected: the shipped model learned from *unadjusted* counts of training people at 395-459 bp.
+- PCR-plus barely moves: its damage is the read loss in repeats (step 1b), not the count.
+- **What is left for the Element long insert (-0.6 vs -0.35):** repeats >= 700 bp, where the geometry does not
+  hold and the other crossing-pair features (`pa_*`, `spanning_tlen_p10/p90`) still differ; plus its 3-4.5x more
+  reading errors (section 8).
+
+**Next (proposed):** (a) store each sample's fragment histogram in vntrlen's sample check (today it keeps only
+median/MAD/p10/p90), so the adjustment can run inside vntrlen; (b) retrain with the adjusted count for the training
+people too (each adjusted to the common reference), so the model learns a fragment-proof count; re-test on the
+same samples and the 52 test people; (c) handle the long repeats (e.g. scale the misplaced-pair background
+separately, or leave crossing-pair features out above ~700 bp panel length).
+
 ---
 
 ## 11. Order, effort and output (real-read phase; superseded for now by section 0)
