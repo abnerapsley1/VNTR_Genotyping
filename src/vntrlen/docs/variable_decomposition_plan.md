@@ -1475,6 +1475,60 @@ calls unchanged.  New test `tests/test_insert_hist.py`.  Not released; the shipp
 - For comparison: robustness round 1 tried *dropping* the fragment signals (`drop_abs+frag`); its numbers are
   quoted next to the results.
 
+**Step 3b, histograms (done).**  All 290 people and 12 platform datasets measured (302 of 302, no failures; new
+file `validation/work/fragment_features/fraghist_all.parquet`).  Remeasured sets equal step 2a exactly (the 10
+training people, A0, C0).  Middle fragment: training 398-463 bp, interval group 413-463, test 408-463 (NA19776 408);
+reference 438.  Platforms: A0 383, A1 303, A2 308, A3 398, C0 368, C1 308, C2 323, C3 358, E 363, F 333, G 568
+(HiSeq 2500; longer than training), D single-end (none).
+
+**Step 3b, design data (26 interval-group people, A0-A3, G only; written before any test person was scored).**
+- *Change from the test list:* the first run of "shipped + adjusted" broke A2 (0.05 -> -0.36).  A2 (HiSeq X) has
+  no fragment above 600 bp, so at repeats of 300-500 bp the factor became 15 to 30 million.  Added a limit: the
+  factor may not exceed R_MAX; beyond that repeat length the sample's values are held (like the 500 bp cap).
+  Scan on the shipped models, design data only: R_MAX 4 / 3 / 2 gave A3 0.098 / 0.113 / 0.130, A2 0.091 / 0.100 /
+  0.103, A1 0.281 / 0.281 / 0.275, interval group unchanged -> **R_MAX = 2 chosen.**  It also caps a few training
+  people at their longest repeats (largest factor among the 290 people 3.2), so the retrain was run with it
+  (`fragADJ2`, the main arm).  The first retrain (R_MAX 4, `fragADJ`) is kept as a side arm.
+- *Retrain control:* `fragR0` reproduces the shipped models almost exactly (same estimates to 0.00003 units;
+  same scores to the 3rd decimal everywhere).  So every difference below comes from the adjustment, not from
+  retraining.  (Round 1's R0 of 2026-12-24 did not reproduce them exactly; the shipped bundle was rebuilt since.)
+- Improvement over guessing, by spread group (fragR0 = shipped, not repeated):
+
+  | Data | Arm | 0 | 1-24 | 25-99 | 100-299 | 300-999 | >=1000 | all |
+  |---|---|---|---|---|---|---|---|---|
+  | 26 people, full | shipped | 0.255 | 0.274 | 0.359 | 0.393 | 0.437 | 0.624 | 0.525 |
+  | | shipped + adjusted | 0.249 | 0.271 | 0.357 | 0.391 | 0.434 | 0.620 | 0.521 |
+  | | **retrained ADJ** | 0.262 | 0.274 | 0.361 | 0.394 | 0.436 | 0.623 | 0.524 |
+  | 26 people, 20x | shipped | 0.200 | 0.205 | 0.247 | 0.281 | 0.347 | 0.554 | 0.444 |
+  | | **retrained ADJ** | 0.194 | 0.206 | 0.246 | 0.284 | 0.350 | 0.562 | 0.449 |
+  | 26 people, 15x | shipped | 0.199 | 0.162 | 0.179 | 0.226 | 0.310 | 0.520 | 0.404 |
+  | | **retrained ADJ** | 0.193 | 0.161 | 0.176 | 0.219 | 0.304 | 0.524 | 0.404 |
+  | 26 people, 10x | shipped | 0.179 | 0.095 | 0.096 | 0.152 | 0.245 | 0.464 | 0.342 |
+  | | **retrained ADJ** | 0.172 | 0.093 | 0.098 | 0.150 | 0.240 | 0.458 | 0.338 |
+  | 26 people, 5x | shipped | 0.132 | -0.009 | -0.014 | 0.015 | 0.103 | 0.321 | 0.205 |
+  | | **retrained ADJ** | 0.134 | -0.011 | -0.017 | 0.009 | 0.093 | 0.308 | 0.195 |
+  | A0 Google PCR-free | shipped | -0.43 | 0.100 | 0.049 | 0.056 | 0.306 | 0.566 | 0.401 |
+  | | shipped + adjusted | -0.07 | 0.160 | 0.205 | 0.181 | 0.313 | 0.540 | 0.416 |
+  | | **retrained ADJ** | -0.37 | 0.062 | 0.180 | 0.160 | 0.309 | 0.544 | 0.407 |
+  | A1 Google PCR-plus | shipped | -1.82 | -0.326 | 0.039 | 0.054 | 0.169 | 0.429 | 0.264 |
+  | | shipped + adjusted | -1.58 | -0.294 | 0.075 | 0.072 | 0.175 | 0.433 | 0.275 |
+  | | **retrained ADJ** | **-0.32** | **0.016** | 0.122 | 0.086 | 0.196 | 0.443 | **0.312** |
+  | A2 HiSeq X PCR-free | shipped | -3.27 | -0.697 | -0.185 | -0.199 | 0.010 | 0.228 | 0.049 |
+  | | shipped + adjusted | -3.08 | -0.597 | 0.010 | -0.051 | 0.059 | 0.247 | 0.103 |
+  | | **retrained ADJ** | **-0.24** | **0.047** | 0.105 | -0.084 | 0.040 | 0.231 | **0.141** |
+  | A3 HiSeq X PCR-plus | shipped | 0.041 | 0.163 | 0.147 | 0.006 | -0.068 | 0.223 | 0.133 |
+  | | **retrained ADJ** | 0.043 | 0.124 | 0.188 | 0.045 | -0.052 | 0.209 | 0.132 |
+  | G HiSeq 2500 | shipped | -2.85 | -0.733 | -0.497 | -0.931 | -0.853 | -0.741 | -0.774 |
+  | | shipped + adjusted | -1.78 | -0.528 | -0.384 | -0.455 | -0.741 | -0.750 | -0.690 |
+  | | **retrained ADJ** | -1.69 | -0.575 | -0.375 | -0.446 | -0.767 | -0.787 | -0.716 |
+
+  (R_MAX 4 side arm `fragADJ`: 26 people 0.524 / 0.447 / 0.396 / 0.333 / 0.191; A0 0.424, A1 0.336, A2 0.141,
+  A3 0.106, G -0.677.)
+- **Reading (design data):** the retrain is what turns the adjustment into a large gain at the stable repeats on
+  the shorter-fragment Google libraries (A1 0 bp -1.82 -> -0.32, A2 -3.27 -> -0.24; 1-24 bp both turn positive);
+  full depth unchanged; the 300-999 / >=1000 bp groups lose 0.01 at 5-10x (and G's long repeats lose 0.03-0.05).
+  Design fixed here: `fragADJ2`.  Test people and the held-back data are scored next, once.
+
 ---
 
 ### 10b. Signal fixes from the tool review (started 2027-01-02)
