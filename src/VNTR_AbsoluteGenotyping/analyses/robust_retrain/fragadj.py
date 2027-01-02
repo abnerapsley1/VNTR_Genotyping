@@ -97,7 +97,7 @@ def adjust(feat: pl.DataFrame, fw, shift: bool = True) -> pl.DataFrame:
     rlv = feat["nuis_read_length_mode"].drop_nulls() if "nuis_read_length_mode" in feat.columns else []
     rl = float(rlv[0]) if len(rlv) else 150.0
     r, dm = tables(fw, rl)
-    L = feat.select("locus_id").join(lstar(), on="locus_id", how="left")["_Lstar"].fill_null(0.0).to_numpy()
+    L = feat.select("locus_id").join(lstar(), on="locus_id", how="left", maintain_order="left")["_Lstar"].fill_null(0.0).to_numpy()
     fac = np.interp(L, GRID, r)
     out = feat.with_columns(n_spanning_norm=pl.col("n_spanning_norm") * pl.Series(fac),
                             n_spanning=pl.col("n_spanning") * pl.Series(fac))

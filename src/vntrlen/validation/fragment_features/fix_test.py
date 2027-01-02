@@ -75,7 +75,7 @@ def Mtab(f, w, Ls):
 
 def adjust(feat: pl.DataFrame, fw, H, ms, shift=False) -> pl.DataFrame:
     loci = ms.loci.select("locus_id", Lp=(pl.col("cov_mean_combined_units") * pl.col("bp_per_unit") / 2))
-    d = feat.select("locus_id").join(loci, on="locus_id", how="left")
+    d = feat.select("locus_id").join(loci, on="locus_id", how="left", maintain_order="left")
     L = np.minimum(np.nan_to_num(d["Lp"].to_numpy(), nan=0.0), L_CAP)
     rl = float(feat["nuis_read_length_mode"].drop_nulls()[0])
     grid = np.arange(0, L_CAP + 1, 5.0)
