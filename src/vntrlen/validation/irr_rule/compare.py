@@ -139,11 +139,16 @@ def separation(lc: pl.DataFrame) -> pl.DataFrame:
     if len(tp) >= 10:
         allp = pl.concat([table(t).select("locus_id", *[f"norm_{r}" for r in RULES]).with_columns(sample_id=pl.lit(t))
                           for t in tp]).join(tr, on=["sample_id", "locus_id"]).join(lc, on="locus_id")
+        common = None                    # repeats where the old rule's count varies: the same repeats for every rule
         for r in RULES:
             g = (allp.group_by("locus_id", "spread")
                  .agg(n=pl.len(), st=pl.col("truth").std(), sx=pl.col(f"norm_{r}").std(),
                       rr=pl.corr(f"norm_{r}", "truth"))
-                 .filter((pl.col("n") >= 10) & (pl.col("st") > 0) & (pl.col("sx") > 0)))
+                 .filter((pl.col("n") >= 10) & (pl.col("st") > 0)))
+            if common is None:
+                common = g.filter(pl.col("sx") > 0)["locus_id"]
+            g = g.filter(pl.col("locus_id").is_in(common.implode())).with_columns(
+                rr=pl.when(pl.col("sx") > 0).then(pl.col("rr")).otherwise(0.0))
             for sp in GROUPS + ["all"]:
                 s = g if sp == "all" else g.filter(pl.col("spread") == sp)
                 rows.append(dict(read_set=f"train{len(tp)}_within_repeat", person="train", spread=sp, rule=r,

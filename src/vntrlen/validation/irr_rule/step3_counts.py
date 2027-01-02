@@ -8,7 +8,7 @@ scoring need, in one pass per person (count_multi.py):
           the same reads as the cached signals used for interval calibration and the depth check)
   test    52 test people (data/Benchmark/cram), full + 20/15/10/5x
 
-    python step3_counts.py local  [--workers 8]            pi, test, then the 35 local training people
+    python step3_counts.py local  [--workers 8]            the 35 local training people, pi, then test
     python step3_counts.py remote [--workers 8 --dl 2]     the 177 remote training people
 -> src/vntrlen/validation/work/irr_rule/step3/<kind>/<sid>.<depth>.parquet
 """
@@ -70,13 +70,13 @@ def count(kind: str, sid: str, aln: Path, thinned: bool, workers: int) -> None:
 
 def local(workers: int) -> None:
     sp = split()
+    for sid in sp["train"]:                 # the 35 training people with a local CRAM (full depth only); first,
+        if (J.CRAM / f"{sid}.cram").exists():   # as they are also step 2's design data for choosing the cut-off
+            count("train", sid, J.CRAM / f"{sid}.cram", False, workers)
     for sid in sp["val"]:
         count("pi", sid, CRAM_PI / f"{sid}.cram", True, workers)
     for sid in sp["test"]:
         count("test", sid, J.CRAM / f"{sid}.cram", True, workers)
-    for sid in sp["train"]:                 # the 35 training people with a local CRAM (full depth only)
-        if (J.CRAM / f"{sid}.cram").exists():
-            count("train", sid, J.CRAM / f"{sid}.cram", False, workers)
 
 
 def urls() -> dict[str, str]:
@@ -141,14 +141,21 @@ def remote(workers: int, n_dl: int) -> None:
         print(f"[{time.strftime('%H:%M')}] remote {done}/{len(todo)} {sid}", flush=True)
 
 
+def test_reverse(workers: int) -> None:
+    """A second local runner: the test people from the end of the list (meets local() in the middle)."""
+    for sid in reversed(split()["test"]):
+        count("test", sid, J.CRAM / f"{sid}.cram", True, workers)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["local", "remote"])
+    ap.add_argument("what", choices=["local", "remote", "test_reverse"])
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--dl", type=int, default=2)
     a = ap.parse_args()
     (OUT).mkdir(parents=True, exist_ok=True)
-    local(a.workers) if a.what == "local" else remote(a.workers, a.dl)
+    {"local": lambda: local(a.workers), "remote": lambda: remote(a.workers, a.dl),
+     "test_reverse": lambda: test_reverse(a.workers)}[a.what]()
 
 
 if __name__ == "__main__":

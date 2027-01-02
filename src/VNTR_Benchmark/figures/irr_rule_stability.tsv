@@ -1,0 +1,1765 @@
+pair	x	y	kind	use	spread	rule	n_repeats	n_with_irr	shift_pct	typical_pct	pooled_pct
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	0	kmer	18899	7320	-0.28	13.26	-0.73
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	0	kcovq80	18899	7320	-0.08	10.75	0.49
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	0	kcovq85	18899	7320	0.16	11.17	1.40
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	0	kcovq90	18899	7320	0.11	12.04	0.01
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	0	kcovq95	18899	7320	-0.22	13.28	0.05
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	0	kcov85	18899	7320	0.12	11.36	-0.10
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	0	kcov90	18899	7320	-0.07	12.25	-0.87
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	0	eh95	18899	7320	0.00	17.16	-0.82
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	0	eh90	18899	7320	-0.50	16.01	0.76
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	1-24	kmer	19117	4740	-0.20	11.89	-3.10
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	1-24	kcovq80	19117	4740	0.03	9.66	-0.26
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	1-24	kcovq85	19117	4740	-0.18	10.29	1.07
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	1-24	kcovq90	19117	4740	-0.25	10.63	2.69
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	1-24	kcovq95	19117	4740	0.07	11.22	2.57
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	1-24	kcov85	19117	4740	-0.19	10.29	1.08
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	1-24	kcov90	19117	4740	-0.13	10.75	2.41
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	1-24	eh95	19117	4740	0.75	12.77	-0.44
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	1-24	eh90	19117	4740	0.60	12.50	1.82
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	25-99	kmer	10136	5521	-0.11	13.77	-0.42
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	25-99	kcovq80	10136	5521	-0.38	10.98	-1.03
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	25-99	kcovq85	10136	5521	-0.18	11.66	-0.84
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	25-99	kcovq90	10136	5521	-0.28	12.52	-1.55
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	25-99	kcovq95	10136	5521	-0.15	13.29	-0.63
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	25-99	kcov85	10136	5521	-0.18	11.92	-0.75
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	25-99	kcov90	10136	5521	-0.14	12.60	-1.29
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	25-99	eh95	10136	5521	-0.51	20.33	-0.59
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	25-99	eh90	10136	5521	-0.42	18.93	8.91
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	100-299	kmer	5866	5169	-0.01	12.17	2.43
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	100-299	kcovq80	5866	5169	-0.18	9.84	2.25
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	100-299	kcovq85	5866	5169	0.26	10.51	2.21
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	100-299	kcovq90	5866	5169	0.15	10.95	2.26
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	100-299	kcovq95	5866	5169	-0.11	12.09	2.70
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	100-299	kcov85	5866	5169	0.18	10.60	2.26
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	100-299	kcov90	5866	5169	0.04	11.21	2.38
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	100-299	eh95	5866	5169	0.54	16.83	4.71
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	100-299	eh90	5866	5169	0.15	15.82	3.05
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	300-999	kmer	4198	4025	-0.01	9.87	1.18
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	300-999	kcovq80	4198	4025	0.00	8.62	0.26
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	300-999	kcovq85	4198	4025	-0.09	8.63	0.24
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	300-999	kcovq90	4198	4025	-0.24	9.13	0.27
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	300-999	kcovq95	4198	4025	0.02	9.58	0.59
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	300-999	kcov85	4198	4025	-0.13	8.92	0.28
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	300-999	kcov90	4198	4025	-0.06	9.30	0.28
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	300-999	eh95	4198	4025	0.18	14.07	-3.74
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	300-999	eh90	4198	4025	-0.04	12.73	-3.24
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	>=1000	kmer	2024	2000	0.12	7.79	-5.89
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	>=1000	kcovq80	2024	2000	-0.08	6.81	-2.99
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	>=1000	kcovq85	2024	2000	-0.02	6.84	-3.47
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	>=1000	kcovq90	2024	2000	-0.16	7.35	-3.86
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	>=1000	kcovq95	2024	2000	-0.15	7.63	-5.08
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	>=1000	kcov85	2024	2000	-0.04	7.12	-3.79
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	>=1000	kcov90	2024	2000	-0.14	7.47	-4.59
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	>=1000	eh95	2024	2000	0.34	11.70	-3.44
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	>=1000	eh90	2024	2000	-0.15	9.95	-4.11
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	all	kmer	60274	28800	-0.13	11.90	-3.06
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	all	kcovq80	60274	28800	-0.11	9.81	-1.70
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	all	kcovq85	60274	28800	-0.03	10.25	-1.62
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	all	kcovq90	60274	28800	-0.10	10.80	-2.01
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	all	kcovq95	60274	28800	-0.08	11.58	-2.19
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	all	kcov85	60274	28800	-0.03	10.45	-1.94
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	all	kcov90	60274	28800	-0.10	11.02	-2.27
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	all	eh95	60274	28800	0.24	15.27	-4.69
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	noise	held	all	eh90	60274	28800	-0.10	14.37	-3.75
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	0	kmer	18899	7165	-0.83	14.12	14.78
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	0	kcovq80	18899	7165	-0.34	11.43	26.25
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	0	kcovq85	18899	7165	-0.43	12.14	26.67
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	0	kcovq90	18899	7165	-0.35	12.65	27.56
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	0	kcovq95	18899	7165	-0.23	14.15	26.96
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	0	kcov85	18899	7165	-0.50	12.25	24.36
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	0	kcov90	18899	7165	-0.43	12.77	20.27
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	0	eh95	18899	7165	-0.35	18.87	0.25
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	0	eh90	18899	7165	-0.33	17.76	10.54
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	1-24	kmer	19117	4665	-0.22	12.10	-6.42
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	1-24	kcovq80	19117	4665	0.25	10.43	-10.44
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	1-24	kcovq85	19117	4665	0.01	10.75	-10.62
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	1-24	kcovq90	19117	4665	-0.04	11.16	-11.30
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	1-24	kcovq95	19117	4665	-0.04	11.74	-10.85
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	1-24	kcov85	19117	4665	-0.13	10.89	-10.92
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	1-24	kcov90	19117	4665	-0.20	11.24	-10.95
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	1-24	eh95	19117	4665	-0.20	13.75	-4.03
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	1-24	eh90	19117	4665	-0.18	13.19	-8.91
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	25-99	kmer	10137	5449	-0.26	14.22	2.17
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	25-99	kcovq80	10137	5449	0.19	11.37	2.36
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	25-99	kcovq85	10137	5449	0.32	12.27	2.27
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	25-99	kcovq90	10137	5449	0.18	13.02	1.96
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	25-99	kcovq95	10137	5449	0.43	13.95	2.28
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	25-99	kcov85	10137	5449	0.06	12.45	2.22
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	25-99	kcov90	10137	5449	-0.00	13.47	2.00
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	25-99	eh95	10137	5449	0.76	20.64	3.51
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	25-99	eh90	10137	5449	0.17	18.49	3.12
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	100-299	kmer	5860	5107	-0.09	13.42	0.70
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	100-299	kcovq80	5860	5107	0.04	11.16	1.53
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	100-299	kcovq85	5860	5107	-0.14	11.41	1.47
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	100-299	kcovq90	5860	5107	-0.07	12.30	1.41
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	100-299	kcovq95	5860	5107	0.00	12.99	1.32
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	100-299	kcov85	5860	5107	-0.16	11.62	1.37
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	100-299	kcov90	5860	5107	-0.12	12.23	1.32
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	100-299	eh95	5860	5107	0.15	18.75	-0.55
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	100-299	eh90	5860	5107	0.43	17.02	-0.49
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	300-999	kmer	4198	3992	0.22	10.71	4.42
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	300-999	kcovq80	4198	3992	0.24	9.54	3.67
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	300-999	kcovq85	4198	3992	0.25	9.69	3.71
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	300-999	kcovq90	4198	3992	0.08	10.08	3.81
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	300-999	kcovq95	4198	3992	0.45	10.49	4.03
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	300-999	kcov85	4198	3992	0.21	9.76	3.79
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	300-999	kcov90	4198	3992	0.18	10.26	3.90
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	300-999	eh95	4198	3992	0.05	14.64	-1.41
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	300-999	eh90	4198	3992	0.58	13.49	-0.61
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	>=1000	kmer	2022	1999	0.18	8.98	6.11
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	>=1000	kcovq80	2022	1999	0.37	7.60	6.24
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	>=1000	kcovq85	2022	1999	0.33	7.60	6.34
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	>=1000	kcovq90	2022	1999	0.37	7.83	6.50
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	>=1000	kcovq95	2022	1999	0.42	8.14	6.72
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	>=1000	kcov85	2022	1999	0.17	7.63	6.55
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	>=1000	kcov90	2022	1999	0.40	8.07	6.64
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	>=1000	eh95	2022	1999	0.03	12.29	10.73
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	>=1000	eh90	2022	1999	0.40	11.06	8.91
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	all	kmer	60263	28398	-0.23	12.70	3.84
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	all	kcovq80	60263	28398	0.05	10.57	5.24
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	all	kcovq85	60263	28398	-0.00	11.04	5.11
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	all	kcovq90	60263	28398	-0.02	11.52	5.01
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	all	kcovq95	60263	28398	0.08	12.34	4.96
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	all	kcov85	60263	28398	-0.09	11.16	4.73
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	all	kcov90	60263	28398	-0.10	11.70	3.97
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	all	eh95	60263	28398	0.04	16.55	2.54
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	noise	held	all	eh90	60263	28398	0.16	15.34	2.69
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	0	kmer	18904	7369	-0.04	0.58	-4.58
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	0	kcovq80	18904	7369	0.00	0.04	-1.83
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	0	kcovq85	18904	7369	0.00	0.05	-1.72
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	0	kcovq90	18904	7369	0.00	0.05	-2.08
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	0	kcovq95	18904	7369	0.00	0.07	-3.48
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	0	kcov85	18904	7369	0.00	0.05	-2.23
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	0	kcov90	18904	7369	0.00	0.06	-2.36
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	0	eh95	18904	7369	0.00	0.08	-4.23
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	0	eh90	18904	7369	0.00	0.04	-2.65
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	1-24	kmer	19119	4771	0.00	0.45	-0.98
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	1-24	kcovq80	19119	4771	0.00	0.05	-0.82
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	1-24	kcovq85	19119	4771	0.00	0.05	-0.70
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	1-24	kcovq90	19119	4771	0.00	0.06	-0.64
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	1-24	kcovq95	19119	4771	0.00	0.07	-0.64
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	1-24	kcov85	19119	4771	0.00	0.06	-0.53
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	1-24	kcov90	19119	4771	0.00	0.06	-0.35
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	1-24	eh95	19119	4771	-0.61	0.96	-1.61
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	1-24	eh90	19119	4771	0.00	0.13	-0.89
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	25-99	kmer	10139	5568	-0.02	0.61	-0.39
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	25-99	kcovq80	10139	5568	0.00	0.09	-0.48
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	25-99	kcovq85	10139	5568	0.00	0.09	-0.46
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	25-99	kcovq90	10139	5568	0.00	0.09	-0.91
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	25-99	kcovq95	10139	5568	0.00	0.08	-0.28
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	25-99	kcov85	10139	5568	0.00	0.10	-0.43
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	25-99	kcov90	10139	5568	0.00	0.09	-0.89
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	25-99	eh95	10139	5568	0.00	0.13	-3.70
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	25-99	eh90	10139	5568	0.00	0.06	-2.21
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	100-299	kmer	5866	5193	-0.11	0.92	-0.96
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	100-299	kcovq80	5866	5193	0.00	0.14	-0.75
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	100-299	kcovq85	5866	5193	0.00	0.19	-0.64
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	100-299	kcovq90	5866	5193	0.00	0.17	-0.48
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	100-299	kcovq95	5866	5193	0.00	0.19	-0.24
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	100-299	kcov85	5866	5193	0.00	0.22	-0.51
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	100-299	kcov90	5866	5193	0.00	0.20	-0.45
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	100-299	eh95	5866	5193	0.00	0.14	-1.95
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	100-299	eh90	5866	5193	0.00	0.06	-2.00
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	300-999	kmer	4199	4033	-0.57	1.17	-1.53
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	300-999	kcovq80	4199	4033	0.00	0.37	-0.88
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	300-999	kcovq85	4199	4033	0.00	0.45	-0.88
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	300-999	kcovq90	4199	4033	0.00	0.55	-1.03
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	300-999	kcovq95	4199	4033	0.00	0.69	-1.31
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	300-999	kcov85	4199	4033	0.00	0.47	-0.90
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	300-999	kcov90	4199	4033	0.00	0.61	-1.05
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	300-999	eh95	4199	4033	-0.30	1.33	-4.03
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	300-999	eh90	4199	4033	0.00	0.24	-2.68
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	>=1000	kmer	2025	2001	-0.60	1.04	-0.85
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	>=1000	kcovq80	2025	2001	0.01	0.39	-0.29
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	>=1000	kcovq85	2025	2001	0.01	0.40	-0.36
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	>=1000	kcovq90	2025	2001	0.00	0.45	-0.35
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	>=1000	kcovq95	2025	2001	0.00	0.58	-0.40
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	>=1000	kcov85	2025	2001	0.00	0.45	-0.29
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	>=1000	kcov90	2025	2001	0.00	0.51	-0.38
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	>=1000	eh95	2025	2001	-2.14	2.46	-2.19
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	>=1000	eh90	2025	2001	-0.53	0.89	-0.99
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	all	kmer	60284	28957	-0.10	0.78	-1.59
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	all	kcovq80	60284	28957	0.00	0.10	-0.87
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	all	kcovq85	60284	28957	0.00	0.12	-0.82
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	all	kcovq90	60284	28957	0.00	0.13	-0.93
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	all	kcovq95	60284	28957	0.00	0.15	-1.13
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	all	kcov85	60284	28957	0.00	0.13	-0.87
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	all	kcov90	60284	28957	0.00	0.14	-0.96
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	all	eh95	60284	28957	-0.06	0.49	-2.62
+errors sub025, HG002	N2.err_sub025	N2.err_none	errors	held	all	eh90	60284	28957	0.00	0.10	-1.67
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	0	kmer	18904	7369	-6.21	6.28	-7.97
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	0	kcovq80	18904	7369	0.01	1.19	-3.88
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	0	kcovq85	18904	7369	-0.01	1.46	-4.08
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	0	kcovq90	18904	7369	-0.41	1.83	-5.03
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	0	kcovq95	18904	7369	-1.42	2.47	-6.99
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	0	kcov85	18904	7369	-0.04	1.57	-3.93
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	0	kcov90	18904	7369	-0.54	1.92	-5.40
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	0	eh95	18904	7369	-9.98	10.13	-11.96
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	0	eh90	18904	7369	-3.78	3.97	-10.12
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	1-24	kmer	19118	4771	-3.32	3.61	-2.67
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	1-24	kcovq80	19118	4771	0.02	0.81	0.35
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	1-24	kcovq85	19118	4771	0.02	0.85	0.68
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	1-24	kcovq90	19118	4771	-0.00	1.04	0.47
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	1-24	kcovq95	19118	4771	-0.36	1.35	0.07
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	1-24	kcov85	19118	4771	0.01	0.87	0.72
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	1-24	kcov90	19118	4771	0.00	1.05	0.69
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	1-24	eh95	19118	4771	-5.32	5.48	-5.43
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	1-24	eh90	19118	4771	-3.13	3.35	-3.15
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	25-99	kmer	10139	5568	-5.56	5.85	-7.04
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	25-99	kcovq80	10139	5568	0.00	1.47	-2.72
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	25-99	kcovq85	10139	5568	-0.08	1.68	-3.28
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	25-99	kcovq90	10139	5568	-0.28	2.02	-4.11
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	25-99	kcovq95	10139	5568	-1.10	2.26	-4.53
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	25-99	kcov85	10139	5568	-0.11	1.80	-3.31
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	25-99	kcov90	10139	5568	-0.36	2.07	-4.20
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	25-99	eh95	10139	5568	-12.42	12.44	-18.91
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	25-99	eh90	10139	5568	-5.11	5.55	-9.84
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	100-299	kmer	5864	5191	-5.15	5.43	-2.87
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	100-299	kcovq80	5864	5191	0.01	1.41	0.23
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	100-299	kcovq85	5864	5191	-0.08	1.62	0.08
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	100-299	kcovq90	5864	5191	-0.36	1.85	-0.09
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	100-299	kcovq95	5864	5191	-1.44	2.65	-0.63
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	100-299	kcov85	5864	5191	-0.21	1.78	-0.02
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	100-299	kcov90	5864	5191	-0.50	1.99	-0.28
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	100-299	eh95	5864	5191	-9.42	9.60	-11.66
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	100-299	eh90	5864	5191	-3.51	3.99	-4.63
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	300-999	kmer	4198	4032	-3.67	4.11	-3.64
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	300-999	kcovq80	4198	4032	0.01	1.18	-0.61
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	300-999	kcovq85	4198	4032	0.00	1.33	-0.95
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	300-999	kcovq90	4198	4032	-0.23	1.53	-1.46
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	300-999	kcovq95	4198	4032	-1.17	2.21	-2.73
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	300-999	kcov85	4198	4032	-0.06	1.47	-1.35
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	300-999	kcov90	4198	4032	-0.48	1.67	-1.88
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	300-999	eh95	4198	4032	-7.47	7.85	-10.89
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	300-999	eh90	4198	4032	-3.00	3.45	-6.39
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	>=1000	kmer	2025	2001	-3.71	4.11	-7.54
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	>=1000	kcovq80	2025	2001	0.03	0.87	-4.96
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	>=1000	kcovq85	2025	2001	-0.04	0.99	-4.92
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	>=1000	kcovq90	2025	2001	-0.16	1.13	-5.14
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	>=1000	kcovq95	2025	2001	-0.88	1.66	-5.78
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	>=1000	kcov85	2025	2001	-0.13	1.09	-5.08
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	>=1000	kcov90	2025	2001	-0.39	1.41	-5.47
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	>=1000	eh95	2025	2001	-12.46	12.64	-16.38
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	>=1000	eh90	2025	2001	-3.72	4.03	-10.10
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	all	kmer	60280	28954	-4.74	5.05	-4.04
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	all	kcovq80	60280	28954	0.01	1.16	-0.40
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	all	kcovq85	60280	28954	-0.01	1.33	-0.50
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	all	kcovq90	60280	28954	-0.19	1.57	-1.03
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	all	kcovq95	60280	28954	-1.06	2.13	-2.15
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	all	kcov85	60280	28954	-0.04	1.45	-0.67
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	all	kcov90	60280	28954	-0.32	1.71	-1.41
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	all	eh95	60280	28954	-9.02	9.12	-7.98
+errors sub100, HG002	N2.err_sub100	N2.err_none	errors	held	all	eh90	60280	28954	-3.52	3.89	-3.19
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	0	kmer	18904	7369	0.00	0.44	-3.35
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	0	kcovq80	18904	7369	0.01	0.05	-1.61
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	0	kcovq85	18904	7369	0.01	0.06	-1.53
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	0	kcovq90	18904	7369	0.01	0.06	-1.84
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	0	kcovq95	18904	7369	0.01	0.08	-2.64
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	0	kcov85	18904	7369	0.01	0.06	-1.48
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	0	kcov90	18904	7369	0.01	0.07	-2.17
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	0	eh95	18904	7369	0.00	0.10	-3.81
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	0	eh90	18904	7369	0.00	0.05	-5.09
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	1-24	kmer	19119	4771	0.00	0.43	-0.76
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	1-24	kcovq80	19119	4771	0.01	0.05	-0.36
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	1-24	kcovq85	19119	4771	0.01	0.06	-0.35
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	1-24	kcovq90	19119	4771	0.01	0.07	-0.16
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	1-24	kcovq95	19119	4771	0.01	0.08	-0.20
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	1-24	kcov85	19119	4771	0.01	0.07	-0.28
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	1-24	kcov90	19119	4771	0.01	0.07	0.14
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	1-24	eh95	19119	4771	-0.12	0.85	-1.38
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	1-24	eh90	19119	4771	0.00	0.11	-0.79
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	25-99	kmer	10139	5568	0.00	0.50	-0.56
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	25-99	kcovq80	10139	5568	0.01	0.08	-0.52
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	25-99	kcovq85	10139	5568	0.01	0.09	-0.55
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	25-99	kcovq90	10139	5568	0.01	0.09	-0.82
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	25-99	kcovq95	10139	5568	0.01	0.10	-0.08
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	25-99	kcov85	10139	5568	0.01	0.10	-0.48
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	25-99	kcov90	10139	5568	0.01	0.10	-0.81
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	25-99	eh95	10139	5568	0.00	0.11	-3.90
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	25-99	eh90	10139	5568	0.00	0.06	-2.96
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	100-299	kmer	5866	5193	-0.01	0.76	-0.65
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	100-299	kcovq80	5866	5193	0.01	0.13	-0.33
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	100-299	kcovq85	5866	5193	0.01	0.15	-0.30
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	100-299	kcovq90	5866	5193	0.01	0.21	0.05
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	100-299	kcovq95	5866	5193	0.01	0.31	0.14
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	100-299	kcov85	5866	5193	0.01	0.23	-0.05
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	100-299	kcov90	5866	5193	0.01	0.27	-0.08
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	100-299	eh95	5866	5193	0.00	0.14	-1.43
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	100-299	eh90	5866	5193	0.01	0.07	-0.30
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	300-999	kmer	4199	4033	-0.21	0.98	-1.09
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	300-999	kcovq80	4199	4033	0.01	0.35	-0.68
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	300-999	kcovq85	4199	4033	0.01	0.41	-0.67
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	300-999	kcovq90	4199	4033	0.01	0.51	-0.71
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	300-999	kcovq95	4199	4033	0.00	0.73	-0.90
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	300-999	kcov85	4199	4033	0.01	0.53	-0.71
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	300-999	kcov90	4199	4033	0.01	0.65	-0.76
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	300-999	eh95	4199	4033	-0.11	1.11	-4.95
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	300-999	eh90	4199	4033	0.00	0.25	-3.30
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	>=1000	kmer	2025	2001	-0.30	0.86	-0.85
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	>=1000	kcovq80	2025	2001	0.03	0.35	-0.53
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	>=1000	kcovq85	2025	2001	0.02	0.40	-0.43
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	>=1000	kcovq90	2025	2001	0.02	0.47	-0.45
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	>=1000	kcovq95	2025	2001	0.00	0.63	-0.58
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	>=1000	kcov85	2025	2001	0.02	0.50	-0.44
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	>=1000	kcov90	2025	2001	0.01	0.56	-0.48
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	>=1000	eh95	2025	2001	-1.92	2.19	-2.14
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	>=1000	eh90	2025	2001	-0.32	0.74	-1.30
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	all	kmer	60284	28957	-0.00	0.67	-1.21
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	all	kcovq80	60284	28957	0.01	0.09	-0.71
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	all	kcovq85	60284	28957	0.01	0.11	-0.66
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	all	kcovq90	60284	28957	0.01	0.13	-0.68
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	all	kcovq95	60284	28957	0.01	0.19	-0.76
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	all	kcov85	60284	28957	0.01	0.13	-0.60
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	all	kcov90	60284	28957	0.01	0.16	-0.73
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	all	eh95	60284	28957	-0.02	0.42	-2.62
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	errors	held	all	eh90	60284	28957	0.00	0.10	-1.92
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	0	kmer	18904	7369	0.05	0.06	-0.74
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	0	kcovq80	18904	7369	0.05	0.07	0.51
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	0	kcovq85	18904	7369	0.05	0.07	0.49
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	0	kcovq90	18904	7369	0.05	0.06	0.59
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	0	kcovq95	18904	7369	0.05	0.07	0.23
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	0	kcov85	18904	7369	0.05	0.07	0.50
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	0	kcov90	18904	7369	0.05	0.06	0.26
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	0	eh95	18904	7369	-0.52	1.44	-4.93
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	0	eh90	18904	7369	-1.03	1.64	-4.54
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	1-24	kmer	19118	4771	0.05	0.07	0.14
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	1-24	kcovq80	19118	4771	0.05	0.08	0.16
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	1-24	kcovq85	19118	4771	0.05	0.08	0.16
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	1-24	kcovq90	19118	4771	0.05	0.08	-0.05
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	1-24	kcovq95	19118	4771	0.05	0.08	0.27
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	1-24	kcov85	19118	4771	0.05	0.08	0.15
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	1-24	kcov90	19118	4771	0.05	0.08	0.02
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	1-24	eh95	19118	4771	-3.80	3.96	-5.31
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	1-24	eh90	19118	4771	-2.77	2.97	-4.16
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	25-99	kmer	10139	5568	0.05	0.07	0.14
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	25-99	kcovq80	10139	5568	0.05	0.07	-0.01
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	25-99	kcovq85	10139	5568	0.05	0.07	0.02
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	25-99	kcovq90	10139	5568	0.05	0.07	0.10
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	25-99	kcovq95	10139	5568	0.05	0.07	0.22
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	25-99	kcov85	10139	5568	0.05	0.07	0.03
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	25-99	kcov90	10139	5568	0.05	0.07	0.15
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	25-99	eh95	10139	5568	-0.19	0.20	-5.88
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	25-99	eh90	10139	5568	-0.20	0.23	-4.55
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	100-299	kmer	5866	5193	0.05	0.07	0.38
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	100-299	kcovq80	5866	5193	0.05	0.07	0.30
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	100-299	kcovq85	5866	5193	0.05	0.07	0.32
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	100-299	kcovq90	5866	5193	0.05	0.07	0.39
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	100-299	kcovq95	5866	5193	0.05	0.07	0.44
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	100-299	kcov85	5866	5193	0.05	0.07	0.41
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	100-299	kcov90	5866	5193	0.05	0.07	0.41
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	100-299	eh95	5866	5193	-0.23	0.32	-5.30
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	100-299	eh90	5866	5193	-0.40	1.08	-3.97
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	300-999	kmer	4199	4033	0.05	0.08	-0.26
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	300-999	kcovq80	4199	4033	0.05	0.09	-0.26
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	300-999	kcovq85	4199	4033	0.05	0.09	-0.26
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	300-999	kcovq90	4199	4033	0.05	0.09	-0.24
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	300-999	kcovq95	4199	4033	0.05	0.10	-0.23
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	300-999	kcov85	4199	4033	0.05	0.09	-0.26
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	300-999	kcov90	4199	4033	0.05	0.09	-0.25
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	300-999	eh95	4199	4033	-2.19	2.52	-5.95
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	300-999	eh90	4199	4033	-1.85	2.28	-4.92
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	>=1000	kmer	2025	2001	0.05	0.10	0.55
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	>=1000	kcovq80	2025	2001	0.05	0.12	0.65
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	>=1000	kcovq85	2025	2001	0.05	0.13	0.66
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	>=1000	kcovq90	2025	2001	0.05	0.14	0.66
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	>=1000	kcovq95	2025	2001	0.05	0.14	0.67
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	>=1000	kcov85	2025	2001	0.05	0.15	0.67
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	>=1000	kcov90	2025	2001	0.05	0.14	0.69
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	>=1000	eh95	2025	2001	-2.94	3.31	-5.60
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	>=1000	eh90	2025	2001	-2.70	3.09	-4.51
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	all	kmer	60286	28960	0.05	0.07	-0.09
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	all	kcovq80	60286	28960	0.05	0.07	0.08
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	all	kcovq85	60286	28960	0.05	0.07	0.11
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	all	kcovq90	60286	28960	0.05	0.07	0.10
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	all	kcovq95	60286	28960	0.05	0.07	0.10
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	all	kcov85	60286	28960	0.05	0.07	0.10
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	all	kcov90	60286	28960	0.05	0.07	0.07
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	all	eh95	60286	28960	-1.57	2.02	-5.31
+errors hp055, HG002	N2.err_hp055	N2.err_none	errors	held	all	eh90	60286	28960	-1.46	1.95	-4.46
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	0	kmer	18904	7369	0.07	0.13	-1.88
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	0	kcovq80	18904	7369	0.08	0.14	-1.41
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	0	kcovq85	18904	7369	0.08	0.14	-1.42
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	0	kcovq90	18904	7369	0.07	0.14	-1.54
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	0	kcovq95	18904	7369	0.07	0.14	-2.24
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	0	kcov85	18904	7369	0.07	0.14	-1.47
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	0	kcov90	18904	7369	0.07	0.14	-1.78
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	0	eh95	18904	7369	-6.90	7.06	-10.13
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	0	eh90	18904	7369	-5.45	5.87	-9.12
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	1-24	kmer	19118	4771	0.08	0.15	0.63
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	1-24	kcovq80	19118	4771	0.08	0.16	0.65
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	1-24	kcovq85	19118	4771	0.08	0.16	0.75
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	1-24	kcovq90	19118	4771	0.08	0.16	0.53
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	1-24	kcovq95	19118	4771	0.08	0.16	0.72
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	1-24	kcov85	19118	4771	0.08	0.16	0.77
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	1-24	kcov90	19118	4771	0.08	0.16	0.63
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	1-24	eh95	19118	4771	-8.26	8.42	-9.96
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	1-24	eh90	19118	4771	-6.20	6.44	-7.71
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	25-99	kmer	10139	5568	0.07	0.14	2.19
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	25-99	kcovq80	10139	5568	0.08	0.15	1.63
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	25-99	kcovq85	10139	5568	0.08	0.15	1.78
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	25-99	kcovq90	10139	5568	0.07	0.14	1.95
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	25-99	kcovq95	10139	5568	0.07	0.14	2.29
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	25-99	kcov85	10139	5568	0.08	0.15	1.86
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	25-99	kcov90	10139	5568	0.08	0.14	2.02
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	25-99	eh95	10139	5568	-0.82	2.30	-10.52
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	25-99	eh90	10139	5568	-2.37	3.77	-8.48
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	100-299	kmer	5866	5193	0.07	0.14	0.18
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	100-299	kcovq80	5866	5193	0.08	0.16	-0.06
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	100-299	kcovq85	5866	5193	0.08	0.16	-0.07
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	100-299	kcovq90	5866	5193	0.07	0.15	0.02
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	100-299	kcovq95	5866	5193	0.07	0.15	0.11
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	100-299	kcov85	5866	5193	0.08	0.16	0.08
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	100-299	kcov90	5866	5193	0.07	0.15	0.19
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	100-299	eh95	5866	5193	-4.75	5.26	-11.39
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	100-299	eh90	5866	5193	-4.57	5.20	-8.95
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	300-999	kmer	4199	4033	0.08	0.17	-1.69
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	300-999	kcovq80	4199	4033	0.08	0.19	-1.36
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	300-999	kcovq85	4199	4033	0.08	0.19	-1.44
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	300-999	kcovq90	4199	4033	0.08	0.19	-1.55
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	300-999	kcovq95	4199	4033	0.08	0.20	-1.69
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	300-999	kcov85	4199	4033	0.08	0.19	-1.51
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	300-999	kcov90	4199	4033	0.08	0.19	-1.63
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	300-999	eh95	4199	4033	-6.65	6.96	-15.29
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	300-999	eh90	4199	4033	-5.21	5.60	-12.03
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	>=1000	kmer	2025	2001	0.08	0.21	0.25
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	>=1000	kcovq80	2025	2001	0.07	0.23	0.49
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	>=1000	kcovq85	2025	2001	0.07	0.23	0.50
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	>=1000	kcovq90	2025	2001	0.08	0.25	0.45
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	>=1000	kcovq95	2025	2001	0.08	0.25	0.44
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	>=1000	kcov85	2025	2001	0.08	0.25	0.48
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	>=1000	kcov90	2025	2001	0.08	0.24	0.46
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	>=1000	eh95	2025	2001	-7.57	7.94	-10.78
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	>=1000	eh90	2025	2001	-6.53	7.09	-8.74
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	all	kmer	60286	28960	0.07	0.15	0.29
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	all	kcovq80	60286	28960	0.08	0.16	0.36
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	all	kcovq85	60286	28960	0.08	0.16	0.44
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	all	kcovq90	60286	28960	0.08	0.16	0.36
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	all	kcovq95	60286	28960	0.07	0.16	0.26
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	all	kcov85	60286	28960	0.08	0.16	0.39
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	all	kcov90	60286	28960	0.08	0.16	0.34
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	all	eh95	60286	28960	-6.59	6.94	-9.56
+errors hp110, HG002	N2.err_hp110	N2.err_none	errors	held	all	eh90	60286	28960	-5.29	5.79	-7.94
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	0	kmer	18902	7224	0.00	0.18	-1.92
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	0	kcovq80	18902	7224	0.00	0.03	-0.40
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	0	kcovq85	18902	7224	0.00	0.03	-0.45
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	0	kcovq90	18902	7224	0.00	0.04	-0.32
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	0	kcovq95	18902	7224	0.00	0.04	-0.97
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	0	kcov85	18902	7224	0.00	0.04	-0.35
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	0	kcov90	18902	7224	0.00	0.04	-0.57
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	0	eh95	18902	7224	0.00	0.04	-2.49
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	0	eh90	18902	7224	0.00	0.03	-2.31
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	1-24	kmer	19122	4706	0.00	0.22	-1.71
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	1-24	kcovq80	19122	4706	0.00	0.04	-1.29
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	1-24	kcovq85	19122	4706	0.00	0.04	-1.33
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	1-24	kcovq90	19122	4706	0.00	0.05	-1.46
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	1-24	kcovq95	19122	4706	0.00	0.06	-2.83
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	1-24	kcov85	19122	4706	0.00	0.04	-1.85
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	1-24	kcov90	19122	4706	0.00	0.05	-2.14
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	1-24	eh95	19122	4706	-0.02	0.24	-2.01
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	1-24	eh90	19122	4706	0.00	0.10	-1.24
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	25-99	kmer	10141	5508	0.00	0.26	-1.60
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	25-99	kcovq80	10141	5508	0.00	0.06	-1.18
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	25-99	kcovq85	10141	5508	0.00	0.06	-1.52
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	25-99	kcovq90	10141	5508	0.00	0.05	-1.35
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	25-99	kcovq95	10141	5508	0.00	0.05	-1.13
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	25-99	kcov85	10141	5508	0.00	0.06	-1.36
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	25-99	kcov90	10141	5508	0.00	0.06	-1.26
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	25-99	eh95	10141	5508	0.00	0.06	-3.41
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	25-99	eh90	10141	5508	0.00	0.04	-2.87
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	100-299	kmer	5860	5120	-0.00	0.69	-2.00
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	100-299	kcovq80	5860	5120	0.00	0.09	-0.79
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	100-299	kcovq85	5860	5120	0.00	0.10	-0.91
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	100-299	kcovq90	5860	5120	0.00	0.12	-1.02
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	100-299	kcovq95	5860	5120	0.00	0.12	-1.11
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	100-299	kcov85	5860	5120	0.00	0.12	-0.97
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	100-299	kcov90	5860	5120	0.00	0.13	-0.91
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	100-299	eh95	5860	5120	0.00	0.09	-3.72
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	100-299	eh90	5860	5120	0.00	0.05	-1.78
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	300-999	kmer	4198	3999	-0.15	1.06	-2.70
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	300-999	kcovq80	4198	3999	0.00	0.30	-1.69
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	300-999	kcovq85	4198	3999	0.00	0.40	-1.77
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	300-999	kcovq90	4198	3999	0.00	0.43	-1.88
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	300-999	kcovq95	4198	3999	0.00	0.59	-2.15
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	300-999	kcov85	4198	3999	0.00	0.48	-1.81
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	300-999	kcov90	4198	3999	0.00	0.49	-1.94
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	300-999	eh95	4198	3999	-0.04	0.90	0.78
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	300-999	eh90	4198	3999	0.00	0.17	1.01
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	>=1000	kmer	2022	2003	-0.57	1.01	-1.34
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	>=1000	kcovq80	2022	2003	0.00	0.39	-0.53
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	>=1000	kcovq85	2022	2003	0.00	0.41	-0.47
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	>=1000	kcovq90	2022	2003	0.00	0.48	-0.49
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	>=1000	kcovq95	2022	2003	0.00	0.59	-0.91
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	>=1000	kcov85	2022	2003	0.00	0.49	-0.50
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	>=1000	kcov90	2022	2003	0.00	0.51	-0.64
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	>=1000	eh95	2022	2003	-1.89	2.17	-3.30
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	>=1000	eh90	2022	2003	-0.40	0.79	-1.96
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	all	kmer	60277	28582	0.00	0.58	-1.95
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	all	kcovq80	60277	28582	0.00	0.07	-0.99
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	all	kcovq85	60277	28582	0.00	0.08	-1.08
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	all	kcovq90	60277	28582	0.00	0.09	-1.10
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	all	kcovq95	60277	28582	0.00	0.11	-1.55
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	all	kcov85	60277	28582	0.00	0.09	-1.14
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	all	kcov90	60277	28582	0.00	0.09	-1.27
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	all	eh95	60277	28582	0.00	0.16	-2.33
+errors sub025, HG005	N5.err_sub025	N5.err_none	errors	held	all	eh90	60277	28582	0.00	0.07	-1.42
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	0	kmer	18902	7224	-5.83	5.95	-5.70
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	0	kcovq80	18902	7224	0.01	1.16	-1.56
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	0	kcovq85	18902	7224	0.01	1.36	-2.12
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	0	kcovq90	18902	7224	-0.06	1.70	-2.50
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	0	kcovq95	18902	7224	-1.02	2.24	-3.62
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	0	kcov85	18902	7224	0.00	1.42	-2.29
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	0	kcov90	18902	7224	-0.08	1.78	-2.96
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	0	eh95	18902	7224	-8.97	8.99	-10.46
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	0	eh90	18902	7224	-3.57	3.93	-6.88
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	1-24	kmer	19122	4706	-3.14	3.43	-5.15
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	1-24	kcovq80	19122	4706	0.02	0.78	-1.97
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	1-24	kcovq85	19122	4706	0.01	0.91	-2.10
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	1-24	kcovq90	19122	4706	0.01	0.96	-4.23
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	1-24	kcovq95	19122	4706	-0.43	1.44	-6.70
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	1-24	kcov85	19122	4706	0.01	0.91	-2.62
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	1-24	kcov90	19122	4706	0.00	1.00	-4.85
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	1-24	eh95	19122	4706	-5.23	5.34	-7.56
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	1-24	eh90	19122	4706	-3.14	3.36	-5.07
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	25-99	kmer	10141	5508	-5.38	5.69	-3.80
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	25-99	kcovq80	10141	5508	0.01	1.51	-1.02
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	25-99	kcovq85	10141	5508	-0.00	1.65	-1.89
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	25-99	kcovq90	10141	5508	-0.12	1.88	-1.63
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	25-99	kcovq95	10141	5508	-0.86	2.23	-1.99
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	25-99	kcov85	10141	5508	-0.02	1.71	-2.17
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	25-99	kcov90	10141	5508	-0.22	1.96	-1.63
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	25-99	eh95	10141	5508	-11.72	12.00	-15.03
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	25-99	eh90	10141	5508	-4.21	4.58	-6.92
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	100-299	kmer	5860	5120	-5.02	5.42	-4.35
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	100-299	kcovq80	5860	5120	0.01	1.41	-1.18
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	100-299	kcovq85	5860	5120	-0.01	1.65	-1.50
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	100-299	kcovq90	5860	5120	-0.11	1.93	-1.54
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	100-299	kcovq95	5860	5120	-1.20	2.64	-2.25
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	100-299	kcov85	5860	5120	-0.05	1.84	-1.61
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	100-299	kcov90	5860	5120	-0.26	2.05	-1.60
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	100-299	eh95	5860	5120	-9.16	9.50	-12.29
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	100-299	eh90	5860	5120	-3.21	3.77	-5.37
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	300-999	kmer	4198	3999	-3.55	4.13	-5.37
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	300-999	kcovq80	4198	3999	0.02	1.29	-2.70
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	300-999	kcovq85	4198	3999	0.01	1.33	-2.83
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	300-999	kcovq90	4198	3999	-0.07	1.60	-3.10
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	300-999	kcovq95	4198	3999	-0.95	2.32	-3.76
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	300-999	kcov85	4198	3999	0.00	1.49	-2.90
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	300-999	kcov90	4198	3999	-0.12	1.76	-3.26
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	300-999	eh95	4198	3999	-7.32	7.68	-7.51
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	300-999	eh90	4198	3999	-2.92	3.47	-2.98
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	>=1000	kmer	2022	2003	-3.69	4.13	-5.80
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	>=1000	kcovq80	2022	2003	0.03	0.87	-3.20
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	>=1000	kcovq85	2022	2003	0.01	0.94	-3.13
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	>=1000	kcovq90	2022	2003	-0.17	1.16	-3.28
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	>=1000	kcovq95	2022	2003	-0.87	1.65	-3.65
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	>=1000	kcov85	2022	2003	-0.14	1.16	-3.28
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	>=1000	kcov90	2022	2003	-0.37	1.40	-3.44
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	>=1000	eh95	2022	2003	-12.33	12.50	-12.68
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	>=1000	eh90	2022	2003	-3.44	3.80	-6.47
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	all	kmer	60277	28582	-4.61	4.94	-2.84
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	all	kcovq80	60277	28582	0.01	1.18	-0.19
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	all	kcovq85	60277	28582	0.01	1.34	-0.44
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	all	kcovq90	60277	28582	-0.05	1.55	-0.89
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	all	kcovq95	60277	28582	-0.84	2.11	-1.59
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	all	kcov85	60277	28582	0.00	1.43	-0.60
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	all	kcov90	60277	28582	-0.11	1.66	-1.08
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	all	eh95	60277	28582	-8.50	8.77	-10.53
+errors sub100, HG005	N5.err_sub100	N5.err_none	errors	held	all	eh90	60277	28582	-3.33	3.76	-5.48
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	0	kmer	18901	7224	0.00	0.15	-1.47
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	0	kcovq80	18901	7224	0.01	0.04	-0.36
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	0	kcovq85	18901	7224	0.01	0.05	-0.55
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	0	kcovq90	18901	7224	0.01	0.05	-0.22
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	0	kcovq95	18901	7224	0.01	0.06	-0.90
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	0	kcov85	18901	7224	0.01	0.05	-0.58
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	0	kcov90	18901	7224	0.01	0.06	-0.70
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	0	eh95	18901	7224	0.00	0.06	-2.50
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	0	eh90	18901	7224	0.01	0.04	-1.97
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	1-24	kmer	19122	4706	0.00	0.16	-1.12
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	1-24	kcovq80	19122	4706	0.01	0.05	-2.34
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	1-24	kcovq85	19122	4706	0.01	0.05	-2.51
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	1-24	kcovq90	19122	4706	0.01	0.05	-2.68
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	1-24	kcovq95	19122	4706	0.01	0.07	-3.69
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	1-24	kcov85	19122	4706	0.01	0.05	-3.09
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	1-24	kcov90	19122	4706	0.01	0.06	-3.93
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	1-24	eh95	19122	4706	-0.01	0.24	-1.82
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	1-24	eh90	19122	4706	0.00	0.08	-0.72
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	25-99	kmer	10141	5508	0.00	0.23	-1.42
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	25-99	kcovq80	10141	5508	0.01	0.06	-0.16
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	25-99	kcovq85	10141	5508	0.01	0.07	-0.55
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	25-99	kcovq90	10141	5508	0.01	0.07	-0.68
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	25-99	kcovq95	10141	5508	0.01	0.08	-0.91
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	25-99	kcov85	10141	5508	0.01	0.08	-0.33
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	25-99	kcov90	10141	5508	0.01	0.08	-0.59
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	25-99	eh95	10141	5508	0.00	0.07	-3.47
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	25-99	eh90	10141	5508	0.01	0.04	-2.83
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	100-299	kmer	5860	5120	0.00	0.59	-1.19
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	100-299	kcovq80	5860	5120	0.01	0.08	-0.58
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	100-299	kcovq85	5860	5120	0.01	0.09	-0.71
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	100-299	kcovq90	5860	5120	0.01	0.13	-0.82
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	100-299	kcovq95	5860	5120	0.01	0.14	-0.88
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	100-299	kcov85	5860	5120	0.01	0.12	-0.77
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	100-299	kcov90	5860	5120	0.01	0.17	-0.74
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	100-299	eh95	5860	5120	0.00	0.08	-3.63
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	100-299	eh90	5860	5120	0.01	0.05	-1.39
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	300-999	kmer	4198	3999	-0.01	0.98	0.58
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	300-999	kcovq80	4198	3999	0.01	0.22	1.00
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	300-999	kcovq85	4198	3999	0.01	0.31	1.00
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	300-999	kcovq90	4198	3999	0.01	0.46	1.02
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	300-999	kcovq95	4198	3999	0.01	0.72	0.88
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	300-999	kcov85	4198	3999	0.01	0.49	1.00
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	300-999	kcov90	4198	3999	0.01	0.58	0.96
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	300-999	eh95	4198	3999	-0.01	0.57	3.00
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	300-999	eh90	4198	3999	0.00	0.13	3.04
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	>=1000	kmer	2022	2003	-0.28	0.85	-0.37
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	>=1000	kcovq80	2022	2003	0.02	0.35	0.32
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	>=1000	kcovq85	2022	2003	0.02	0.40	0.38
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	>=1000	kcovq90	2022	2003	0.01	0.49	0.37
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	>=1000	kcovq95	2022	2003	0.01	0.62	0.16
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	>=1000	kcov85	2022	2003	0.01	0.48	0.32
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	>=1000	kcov90	2022	2003	0.01	0.59	0.32
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	>=1000	eh95	2022	2003	-1.70	2.03	-1.93
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	>=1000	eh90	2022	2003	-0.10	0.64	-0.71
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	all	kmer	60276	28582	0.00	0.48	-0.68
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	all	kcovq80	60276	28582	0.01	0.07	-0.24
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	all	kcovq85	60276	28582	0.01	0.08	-0.34
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	all	kcovq90	60276	28582	0.01	0.10	-0.33
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	all	kcovq95	60276	28582	0.01	0.13	-0.68
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	all	kcov85	60276	28582	0.01	0.09	-0.43
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	all	kcov90	60276	28582	0.01	0.12	-0.59
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	all	eh95	60276	28582	0.00	0.15	-1.32
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	errors	held	all	eh90	60276	28582	0.00	0.07	-0.42
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	0	kmer	18902	7224	0.05	0.06	0.24
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	0	kcovq80	18902	7224	0.05	0.06	0.07
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	0	kcovq85	18902	7224	0.05	0.06	0.21
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	0	kcovq90	18902	7224	0.05	0.06	0.38
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	0	kcovq95	18902	7224	0.05	0.06	0.58
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	0	kcov85	18902	7224	0.05	0.06	0.18
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	0	kcov90	18902	7224	0.05	0.06	0.22
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	0	eh95	18902	7224	-0.25	0.29	-5.95
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	0	eh90	18902	7224	-0.27	0.38	-5.99
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	1-24	kmer	19122	4706	0.05	0.07	0.16
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	1-24	kcovq80	19122	4706	0.05	0.07	0.51
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	1-24	kcovq85	19122	4706	0.05	0.07	0.62
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	1-24	kcovq90	19122	4706	0.05	0.07	0.65
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	1-24	kcovq95	19122	4706	0.05	0.07	0.15
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	1-24	kcov85	19122	4706	0.05	0.07	0.64
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	1-24	kcov90	19122	4706	0.05	0.07	0.68
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	1-24	eh95	19122	4706	-3.96	4.07	-5.23
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	1-24	eh90	19122	4706	-2.75	2.89	-3.88
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	25-99	kmer	10141	5508	0.05	0.06	-0.56
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	25-99	kcovq80	10141	5508	0.05	0.06	-0.91
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	25-99	kcovq85	10141	5508	0.05	0.06	-0.87
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	25-99	kcovq90	10141	5508	0.05	0.06	-0.80
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	25-99	kcovq95	10141	5508	0.05	0.06	-0.59
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	25-99	kcov85	10141	5508	0.05	0.06	-0.81
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	25-99	kcov90	10141	5508	0.05	0.06	-0.76
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	25-99	eh95	10141	5508	-0.10	0.21	-5.38
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	25-99	eh90	10141	5508	-0.18	0.25	-4.79
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	100-299	kmer	5860	5120	0.05	0.06	-0.04
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	100-299	kcovq80	5860	5120	0.05	0.06	0.02
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	100-299	kcovq85	5860	5120	0.05	0.07	0.01
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	100-299	kcovq90	5860	5120	0.05	0.07	0.00
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	100-299	kcovq95	5860	5120	0.05	0.07	0.08
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	100-299	kcov85	5860	5120	0.05	0.07	0.02
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	100-299	kcov90	5860	5120	0.05	0.07	0.07
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	100-299	eh95	5860	5120	-0.26	0.30	-5.50
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	100-299	eh90	5860	5120	-0.31	0.59	-4.55
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	300-999	kmer	4198	3999	0.05	0.07	0.11
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	300-999	kcovq80	4198	3999	0.05	0.08	0.11
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	300-999	kcovq85	4198	3999	0.05	0.08	0.11
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	300-999	kcovq90	4198	3999	0.05	0.08	0.11
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	300-999	kcovq95	4198	3999	0.05	0.08	0.09
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	300-999	kcov85	4198	3999	0.05	0.08	0.11
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	300-999	kcov90	4198	3999	0.05	0.08	0.12
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	300-999	eh95	4198	3999	-1.84	2.24	-6.13
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	300-999	eh90	4198	3999	-1.88	2.27	-4.81
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	>=1000	kmer	2022	2003	0.05	0.08	-0.02
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	>=1000	kcovq80	2022	2003	0.05	0.10	0.04
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	>=1000	kcovq85	2022	2003	0.05	0.11	0.05
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	>=1000	kcovq90	2022	2003	0.05	0.11	0.06
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	>=1000	kcovq95	2022	2003	0.05	0.12	0.10
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	>=1000	kcov85	2022	2003	0.05	0.12	0.09
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	>=1000	kcov90	2022	2003	0.05	0.12	0.07
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	>=1000	eh95	2022	2003	-2.71	3.00	-5.26
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	>=1000	eh90	2022	2003	-2.77	3.25	-4.30
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	all	kmer	60277	28582	0.05	0.06	-0.03
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	all	kcovq80	60277	28582	0.05	0.07	-0.04
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	all	kcovq85	60277	28582	0.05	0.07	0.01
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	all	kcovq90	60277	28582	0.05	0.07	0.06
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	all	kcovq95	60277	28582	0.05	0.07	0.07
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	all	kcov85	60277	28582	0.05	0.07	0.03
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	all	kcov90	60277	28582	0.05	0.07	0.06
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	all	eh95	60277	28582	-0.77	1.43	-5.69
+errors hp055, HG005	N5.err_hp055	N5.err_none	errors	held	all	eh90	60277	28582	-0.94	1.57	-4.77
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	0	kmer	18902	7224	0.08	0.13	-0.62
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	0	kcovq80	18902	7224	0.08	0.14	-1.14
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	0	kcovq85	18902	7224	0.08	0.14	-1.05
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	0	kcovq90	18902	7224	0.08	0.14	-0.96
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	0	kcovq95	18902	7224	0.08	0.14	-0.77
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	0	kcov85	18902	7224	0.08	0.14	-1.09
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	0	kcov90	18902	7224	0.08	0.14	-1.16
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	0	eh95	18902	7224	-6.15	6.50	-10.82
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	0	eh90	18902	7224	-5.02	5.43	-10.72
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	1-24	kmer	19122	4706	0.08	0.15	0.01
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	1-24	kcovq80	19122	4706	0.08	0.17	-0.30
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	1-24	kcovq85	19122	4706	0.08	0.17	-0.17
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	1-24	kcovq90	19122	4706	0.08	0.17	-0.11
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	1-24	kcovq95	19122	4706	0.08	0.18	-0.55
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	1-24	kcov85	19122	4706	0.08	0.17	-0.16
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	1-24	kcov90	19122	4706	0.08	0.17	0.03
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	1-24	eh95	19122	4706	-8.10	8.20	-9.98
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	1-24	eh90	19122	4706	-6.07	6.21	-7.86
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	25-99	kmer	10141	5508	0.08	0.14	-1.06
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	25-99	kcovq80	10141	5508	0.08	0.16	-1.19
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	25-99	kcovq85	10141	5508	0.08	0.16	-1.19
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	25-99	kcovq90	10141	5508	0.08	0.16	-1.29
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	25-99	kcovq95	10141	5508	0.08	0.15	-1.12
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	25-99	kcov85	10141	5508	0.08	0.16	-1.14
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	25-99	kcov90	10141	5508	0.08	0.16	-1.26
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	25-99	eh95	10141	5508	-0.44	0.57	-10.20
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	25-99	eh90	10141	5508	-1.44	3.29	-9.35
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	100-299	kmer	5860	5120	0.08	0.15	-0.09
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	100-299	kcovq80	5860	5120	0.08	0.16	-0.02
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	100-299	kcovq85	5860	5120	0.08	0.17	-0.05
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	100-299	kcovq90	5860	5120	0.08	0.17	-0.05
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	100-299	kcovq95	5860	5120	0.08	0.16	0.04
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	100-299	kcov85	5860	5120	0.08	0.17	-0.05
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	100-299	kcov90	5860	5120	0.08	0.16	0.03
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	100-299	eh95	5860	5120	-4.24	4.89	-10.43
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	100-299	eh90	5860	5120	-4.28	5.17	-8.77
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	300-999	kmer	4198	3999	0.08	0.18	-0.07
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	300-999	kcovq80	4198	3999	0.09	0.20	-0.19
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	300-999	kcovq85	4198	3999	0.08	0.20	-0.19
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	300-999	kcovq90	4198	3999	0.08	0.20	-0.17
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	300-999	kcovq95	4198	3999	0.09	0.20	-0.17
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	300-999	kcov85	4198	3999	0.08	0.20	-0.19
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	300-999	kcov90	4198	3999	0.08	0.20	-0.17
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	300-999	eh95	4198	3999	-6.61	7.04	-11.33
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	300-999	eh90	4198	3999	-5.46	5.76	-9.19
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	>=1000	kmer	2022	2003	0.08	0.21	-4.87
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	>=1000	kcovq80	2022	2003	0.08	0.21	-3.95
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	>=1000	kcovq85	2022	2003	0.08	0.22	-4.04
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	>=1000	kcovq90	2022	2003	0.08	0.23	-4.18
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	>=1000	kcovq95	2022	2003	0.08	0.23	-4.40
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	>=1000	kcov85	2022	2003	0.08	0.23	-4.06
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	>=1000	kcov90	2022	2003	0.08	0.23	-4.36
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	>=1000	eh95	2022	2003	-7.23	7.61	-15.00
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	>=1000	eh90	2022	2003	-6.59	7.11	-13.27
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	all	kmer	60277	28582	0.08	0.15	-1.42
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	all	kcovq80	60277	28582	0.08	0.17	-1.37
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	all	kcovq85	60277	28582	0.08	0.17	-1.37
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	all	kcovq90	60277	28582	0.08	0.17	-1.40
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	all	kcovq95	60277	28582	0.08	0.17	-1.46
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	all	kcov85	60277	28582	0.08	0.17	-1.37
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	all	kcov90	60277	28582	0.08	0.17	-1.42
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	all	eh95	60277	28582	-6.16	6.58	-12.80
+errors hp110, HG005	N5.err_hp110	N5.err_none	errors	held	all	eh90	60277	28582	-5.03	5.54	-11.02
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	0	kmer	18900	7319	-5.19	19.10	-17.05
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	0	kcovq80	18900	7319	-3.35	15.14	-17.45
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	0	kcovq85	18900	7319	-3.74	15.87	-18.68
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	0	kcovq90	18900	7319	-3.59	17.01	-18.98
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	0	kcovq95	18900	7319	-3.94	18.80	-19.43
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	0	kcov85	18900	7319	-4.26	16.12	-19.12
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	0	kcov90	18900	7319	-4.06	17.54	-18.43
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	0	eh95	18900	7319	-3.18	23.36	-3.45
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	0	eh90	18900	7319	-2.64	22.10	-10.17
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	1-24	kmer	19116	4737	-6.25	16.74	30.16
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	1-24	kcovq80	19116	4737	-5.17	14.38	17.55
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	1-24	kcovq85	19116	4737	-5.19	14.59	20.33
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	1-24	kcovq90	19116	4737	-5.37	15.19	22.76
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	1-24	kcovq95	19116	4737	-5.40	16.18	28.80
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	1-24	kcov85	19116	4737	-5.42	14.93	19.98
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	1-24	kcov90	19116	4737	-5.56	15.38	23.10
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	1-24	eh95	19116	4737	-5.26	18.62	-5.58
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	1-24	eh90	19116	4737	-5.77	17.95	-5.52
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	25-99	kmer	10138	5522	-6.42	19.90	-25.20
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	25-99	kcovq80	10138	5522	-5.69	16.51	-22.13
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	25-99	kcovq85	10138	5522	-5.83	17.55	-23.11
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	25-99	kcovq90	10138	5522	-5.64	18.63	-23.80
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	25-99	kcovq95	10138	5522	-5.59	20.18	-25.26
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	25-99	kcov85	10138	5522	-6.04	17.73	-23.76
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	25-99	kcov90	10138	5522	-5.92	18.96	-24.20
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	25-99	eh95	10138	5522	-4.65	27.85	-2.62
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	25-99	eh90	10138	5522	-5.56	26.30	-7.61
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	100-299	kmer	5866	5169	-6.67	18.53	1.60
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	100-299	kcovq80	5866	5169	-5.20	15.74	0.19
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	100-299	kcovq85	5866	5169	-5.36	16.21	0.97
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	100-299	kcovq90	5866	5169	-5.66	16.73	1.50
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	100-299	kcovq95	5866	5169	-5.57	17.94	2.09
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	100-299	kcov85	5866	5169	-5.45	16.45	1.93
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	100-299	kcov90	5866	5169	-5.59	17.23	2.20
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	100-299	eh95	5866	5169	-5.38	23.54	2.13
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	100-299	eh90	5866	5169	-5.26	22.20	0.88
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	300-999	kmer	4199	4025	-5.81	16.11	-7.15
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	300-999	kcovq80	4199	4025	-6.01	14.52	-8.86
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	300-999	kcovq85	4199	4025	-5.77	14.72	-8.10
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	300-999	kcovq90	4199	4025	-5.62	15.11	-7.79
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	300-999	kcovq95	4199	4025	-5.36	15.95	-8.26
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	300-999	kcov85	4199	4025	-5.90	14.99	-7.72
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	300-999	kcov90	4199	4025	-5.87	15.76	-8.64
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	300-999	eh95	4199	4025	-6.06	21.13	-7.22
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	300-999	eh90	4199	4025	-5.76	19.06	-5.07
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	>=1000	kmer	2025	2001	-4.83	13.44	77.57
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	>=1000	kcovq80	2025	2001	-7.47	13.04	62.02
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	>=1000	kcovq85	2025	2001	-7.30	12.95	61.52
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	>=1000	kcovq90	2025	2001	-6.76	12.74	64.03
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	>=1000	kcovq95	2025	2001	-5.60	13.03	69.64
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	>=1000	kcov85	2025	2001	-6.59	12.97	63.25
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	>=1000	kcov90	2025	2001	-5.62	12.77	66.98
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	>=1000	eh95	2025	2001	-4.89	16.82	102.29
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	>=1000	eh90	2025	2001	-6.30	15.98	83.59
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	all	kmer	60276	28795	-5.91	17.83	15.94
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	all	kcovq80	60276	28795	-5.12	15.07	8.64
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	all	kcovq85	60276	28795	-5.23	15.60	9.42
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	all	kcovq90	60276	28795	-5.25	16.25	11.21
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	all	kcovq95	60276	28795	-5.15	17.50	14.08
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	all	kcov85	60276	28795	-5.40	15.86	9.75
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	all	kcov90	60276	28795	-5.34	16.68	11.68
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	all	eh95	60276	28795	-4.95	21.94	48.78
+PCR-plus vs PCR-free, HG002 (P2/N2)	P2.orig_f49	N2.orig_f49	pcr	held	all	eh90	60276	28795	-4.97	20.77	36.29
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	0	kmer	18893	7163	-5.40	19.26	14.53
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	0	kcovq80	18893	7163	-3.14	15.71	11.97
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	0	kcovq85	18893	7163	-3.07	16.44	13.12
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	0	kcovq90	18893	7163	-3.72	17.56	14.19
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	0	kcovq95	18893	7163	-4.03	19.45	14.25
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	0	kcov85	18893	7163	-3.84	16.56	11.93
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	0	kcov90	18893	7163	-4.17	17.90	11.42
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	0	eh95	18893	7163	-3.34	25.32	-2.95
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	0	eh90	18893	7163	-2.69	24.29	-2.13
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	1-24	kmer	19117	4663	-6.32	17.06	-3.17
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	1-24	kcovq80	19117	4663	-4.29	14.75	-3.48
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	1-24	kcovq85	19117	4663	-4.22	15.11	-3.51
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	1-24	kcovq90	19117	4663	-4.39	15.61	-3.19
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	1-24	kcovq95	19117	4663	-4.58	17.06	-2.75
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	1-24	kcov85	19117	4663	-4.39	15.20	-3.10
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	1-24	kcov90	19117	4663	-4.82	15.83	-3.18
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	1-24	eh95	19117	4663	-6.53	19.32	-1.61
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	1-24	eh90	19117	4663	-6.51	18.80	-2.92
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	25-99	kmer	10140	5450	-8.39	20.34	-2.34
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	25-99	kcovq80	10140	5450	-6.02	16.58	35.64
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	25-99	kcovq85	10140	5450	-6.17	17.57	31.08
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	25-99	kcovq90	10140	5450	-6.07	18.82	14.26
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	25-99	kcovq95	10140	5450	-6.38	20.63	-0.62
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	25-99	kcov85	10140	5450	-6.75	18.01	29.57
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	25-99	kcov90	10140	5450	-6.75	19.40	13.15
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	25-99	eh95	10140	5450	-7.95	29.11	-7.58
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	25-99	eh90	10140	5450	-6.28	26.97	-11.06
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	100-299	kmer	5860	5107	-7.46	19.17	-2.00
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	100-299	kcovq80	5860	5107	-4.90	16.37	-2.26
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	100-299	kcovq85	5860	5107	-5.19	16.70	-2.17
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	100-299	kcovq90	5860	5107	-5.88	17.83	-2.28
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	100-299	kcovq95	5860	5107	-5.95	19.71	-1.99
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	100-299	kcov85	5860	5107	-5.93	17.13	-2.39
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	100-299	kcov90	5860	5107	-6.56	18.05	-2.14
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	100-299	eh95	5860	5107	-6.17	26.43	-4.90
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	100-299	eh90	5860	5107	-5.62	24.04	-5.93
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	300-999	kmer	4196	3991	-6.38	17.09	-5.46
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	300-999	kcovq80	4196	3991	-5.96	14.58	-6.53
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	300-999	kcovq85	4196	3991	-5.97	15.01	-6.50
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	300-999	kcovq90	4196	3991	-5.99	15.62	-6.35
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	300-999	kcovq95	4196	3991	-6.08	16.67	-5.96
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	300-999	kcov85	4196	3991	-6.16	15.63	-6.44
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	300-999	kcov90	4196	3991	-6.04	16.13	-6.20
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	300-999	eh95	4196	3991	-6.27	22.04	-11.75
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	300-999	eh90	4196	3991	-6.55	19.93	-10.38
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	>=1000	kmer	2021	1998	-6.53	13.94	2.64
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	>=1000	kcovq80	2021	1998	-7.63	13.28	0.66
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	>=1000	kcovq85	2021	1998	-7.49	13.27	1.05
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	>=1000	kcovq90	2021	1998	-7.13	13.35	1.60
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	>=1000	kcovq95	2021	1998	-6.69	13.77	2.44
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	>=1000	kcov85	2021	1998	-7.08	13.36	1.39
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	>=1000	kcov90	2021	1998	-7.13	13.73	1.97
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	>=1000	eh95	2021	1998	-5.52	17.48	12.01
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	>=1000	eh90	2021	1998	-5.88	16.25	7.90
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	all	kmer	60257	28393	-6.65	18.36	1.00
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	all	kcovq80	60257	28393	-5.03	15.50	6.46
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	all	kcovq85	60257	28393	-5.02	16.01	5.73
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	all	kcovq90	60257	28393	-5.32	16.88	3.27
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	all	kcovq95	60257	28393	-5.47	18.28	1.31
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	all	kcov85	60257	28393	-5.47	16.29	5.35
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	all	kcov90	60257	28393	-5.71	17.17	2.72
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	all	eh95	60257	28393	-5.70	23.48	2.18
+PCR-plus vs PCR-free, HG005 (P5/N5)	P5.orig_f49	N5.orig_f49	pcr	held	all	eh90	60257	28393	-5.49	22.29	0.30
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	0	kmer	18898	7318	-3.70	22.68	-10.01
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	0	kcovq80	18898	7318	-7.86	19.81	-16.77
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	0	kcovq85	18898	7318	-8.20	21.02	-15.59
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	0	kcovq90	18898	7318	-7.08	21.93	-13.52
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	0	kcovq95	18898	7318	-5.99	23.47	-11.50
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	0	kcov85	18898	7318	-7.35	21.03	-14.59
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	0	kcov90	18898	7318	-6.14	21.99	-12.54
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	0	eh95	18898	7318	0.85	27.50	-1.08
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	0	eh90	18898	7318	-2.13	25.53	-6.76
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	1-24	kmer	19108	4736	-7.41	21.33	-5.09
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	1-24	kcovq80	19108	4736	-12.58	19.95	-11.34
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	1-24	kcovq85	19108	4736	-12.51	20.38	-10.85
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	1-24	kcovq90	19108	4736	-11.76	20.88	-10.01
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	1-24	kcovq95	19108	4736	-10.61	21.76	-8.07
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	1-24	kcov85	19108	4736	-11.29	20.01	-9.01
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	1-24	kcov90	19108	4736	-10.72	20.64	-8.42
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	1-24	eh95	19108	4736	0.32	20.42	-1.24
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	1-24	eh90	19108	4736	-4.86	20.84	-6.12
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	25-99	kmer	10137	5523	-10.43	26.77	-28.13
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	25-99	kcovq80	10137	5523	-16.54	25.50	-30.22
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	25-99	kcovq85	10137	5523	-17.04	26.44	-31.65
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	25-99	kcovq90	10137	5523	-15.94	27.45	-30.74
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	25-99	kcovq95	10137	5523	-14.58	29.13	-31.02
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	25-99	kcov85	10137	5523	-15.15	26.26	-30.52
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	25-99	kcov90	10137	5523	-14.08	27.15	-29.35
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	25-99	eh95	10137	5523	-2.27	33.07	-15.43
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	25-99	eh90	10137	5523	-6.58	33.35	-28.72
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	100-299	kmer	5864	5167	-7.81	27.06	-10.13
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	100-299	kcovq80	5864	5167	-14.67	24.45	-18.45
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	100-299	kcovq85	5864	5167	-14.84	25.28	-18.44
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	100-299	kcovq90	5864	5167	-13.66	26.28	-18.34
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	100-299	kcovq95	5864	5167	-11.78	28.08	-15.69
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	100-299	kcov85	5864	5167	-12.75	25.47	-16.75
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	100-299	kcov90	5864	5167	-11.47	26.12	-16.16
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	100-299	eh95	5864	5167	1.08	29.05	9.86
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	100-299	eh90	5864	5167	-6.10	28.34	-1.55
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	300-999	kmer	4196	4024	-10.48	27.83	-0.42
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	300-999	kcovq80	4196	4024	-19.05	25.94	-14.72
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	300-999	kcovq85	4196	4024	-19.11	25.95	-13.40
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	300-999	kcovq90	4196	4024	-17.56	26.41	-11.02
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	300-999	kcovq95	4196	4024	-15.01	27.86	-6.71
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	300-999	kcov85	4196	4024	-16.99	26.12	-10.68
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	300-999	kcov90	4196	4024	-15.26	26.68	-8.33
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	300-999	eh95	4196	4024	-3.16	28.46	-12.19
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	300-999	eh90	4196	4024	-8.70	27.27	-19.30
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	>=1000	kmer	2024	2000	-10.03	32.22	10.14
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	>=1000	kcovq80	2024	2000	-24.54	29.28	-9.23
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	>=1000	kcovq85	2024	2000	-24.18	29.24	-7.44
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	>=1000	kcovq90	2024	2000	-22.49	29.01	-5.59
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	>=1000	kcovq95	2024	2000	-17.25	29.61	-0.59
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	>=1000	kcov85	2024	2000	-21.90	28.70	-5.13
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	>=1000	kcov90	2024	2000	-18.77	28.92	-2.09
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	>=1000	eh95	2024	2000	1.59	34.99	-10.91
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	>=1000	eh90	2024	2000	-10.79	29.80	-19.27
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	all	kmer	60260	28793	-7.53	25.24	-14.40
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	all	kcovq80	60260	28793	-13.97	22.94	-24.01
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	all	kcovq85	60260	28793	-14.06	23.84	-23.49
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	all	kcovq90	60260	28793	-13.02	24.54	-21.94
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	all	kcovq95	60260	28793	-11.31	25.97	-19.14
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	all	kcov85	60260	28793	-12.35	23.67	-21.71
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	all	kcov90	60260	28793	-11.28	24.44	-19.56
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	all	eh95	60260	28793	-0.18	28.20	-15.42
+Element vs NovaSeq, HG002 (ES2/N2)	ES2.eq	N2.orig_f49	element	held	all	eh90	60260	28793	-5.93	27.02	-22.61
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	0	kmer	18891	7163	-5.90	24.69	-4.11
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	0	kcovq80	18891	7163	-8.64	21.74	-9.89
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	0	kcovq85	18891	7163	-8.92	22.53	-9.33
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	0	kcovq90	18891	7163	-8.23	24.18	-9.36
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	0	kcovq95	18891	7163	-8.07	25.71	-7.86
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	0	kcov85	18891	7163	-7.84	22.72	-7.99
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	0	kcov90	18891	7163	-7.20	24.11	-8.05
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	0	eh95	18891	7163	0.02	29.19	0.29
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	0	eh90	18891	7163	-3.35	27.48	-5.46
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	1-24	kmer	19111	4663	-8.08	22.70	46.92
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	1-24	kcovq80	19111	4663	-12.79	21.57	37.45
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	1-24	kcovq85	19111	4663	-13.04	22.17	40.50
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	1-24	kcovq90	19111	4663	-12.56	22.86	31.92
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	1-24	kcovq95	19111	4663	-11.56	23.72	34.02
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	1-24	kcov85	19111	4663	-11.49	21.90	39.84
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	1-24	kcov90	19111	4663	-10.97	22.57	34.66
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	1-24	eh95	19111	4663	-3.06	21.13	26.30
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	1-24	eh90	19111	4663	-7.73	21.70	156.69
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	25-99	kmer	10131	5450	-12.28	30.47	-8.37
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	25-99	kcovq80	10131	5450	-16.94	27.87	-3.49
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	25-99	kcovq85	10131	5450	-17.62	29.00	-5.48
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	25-99	kcovq90	10131	5450	-16.93	30.78	-10.95
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	25-99	kcovq95	10131	5450	-15.98	32.43	-11.03
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	25-99	kcov85	10131	5450	-15.66	29.19	-2.69
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	25-99	kcov90	10131	5450	-14.50	30.74	-8.64
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	25-99	eh95	10131	5450	-5.32	33.74	-7.84
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	25-99	eh90	10131	5450	-10.76	33.72	-18.79
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	100-299	kmer	5855	5106	-9.18	28.36	-14.00
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	100-299	kcovq80	5855	5106	-15.30	26.37	-22.05
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	100-299	kcovq85	5855	5106	-15.56	27.58	-22.37
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	100-299	kcovq90	5855	5106	-14.57	28.24	-21.67
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	100-299	kcovq95	5855	5106	-12.87	29.67	-19.30
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	100-299	kcov85	5855	5106	-13.93	27.30	-20.71
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	100-299	kcov90	5855	5106	-12.34	28.02	-19.40
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	100-299	eh95	5855	5106	-3.18	32.46	-1.65
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	100-299	eh90	5855	5106	-9.28	31.11	-10.91
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	300-999	kmer	4197	3991	-10.92	29.82	11.18
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	300-999	kcovq80	4197	3991	-19.56	27.37	-2.62
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	300-999	kcovq85	4197	3991	-19.51	27.83	-1.95
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	300-999	kcovq90	4197	3991	-18.88	28.52	-0.25
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	300-999	kcovq95	4197	3991	-16.09	29.45	4.20
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	300-999	kcov85	4197	3991	-17.68	27.77	-0.10
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	300-999	kcov90	4197	3991	-16.06	28.23	2.36
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	300-999	eh95	4197	3991	-5.51	30.72	-6.68
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	300-999	eh90	4197	3991	-12.50	30.08	-13.72
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	>=1000	kmer	2019	1997	-9.94	31.72	6.27
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	>=1000	kcovq80	2019	1997	-24.89	30.87	-12.92
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	>=1000	kcovq85	2019	1997	-23.98	30.55	-11.68
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	>=1000	kcovq90	2019	1997	-22.59	29.93	-9.68
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	>=1000	kcovq95	2019	1997	-17.36	30.07	-4.94
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	>=1000	kcov85	2019	1997	-21.46	29.62	-9.13
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	>=1000	kcov90	2019	1997	-18.14	30.02	-5.83
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	>=1000	eh95	2019	1997	-1.38	33.08	6.71
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	>=1000	eh90	2019	1997	-12.66	31.63	-6.62
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	all	kmer	60235	28392	-8.87	27.01	7.49
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	all	kcovq80	60235	28392	-14.55	24.83	-2.64
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	all	kcovq85	60235	28392	-14.70	25.57	-2.09
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	all	kcovq90	60235	28392	-13.97	26.62	-3.22
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	all	kcovq95	60235	28392	-12.57	28.09	0.15
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	all	kcov85	60235	28392	-13.08	25.43	-0.38
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	all	kcov90	60235	28392	-11.96	26.57	-0.46
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	all	eh95	60235	28392	-3.00	29.82	2.28
+Element vs NovaSeq, HG005 (ES5/N5)	ES5.eq	N5.orig_f49	element	held	all	eh90	60235	28392	-8.71	29.21	9.43
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	0	kmer	18907	7215	-3.87	22.85	-88.78
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	0	kcovq80	18907	7215	-0.13	18.95	-83.12
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	0	kcovq85	18907	7215	-0.23	19.80	-84.67
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	0	kcovq90	18907	7215	-0.55	21.23	-86.27
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	0	kcovq95	18907	7215	-1.64	23.03	-88.50
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	0	kcov85	18907	7215	-1.56	20.12	-84.96
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	0	kcov90	18907	7215	-1.87	21.19	-86.48
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	0	eh95	18907	7215	-6.10	28.33	-4.16
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	0	eh90	18907	7215	-3.69	26.56	-3.58
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	1-24	kmer	19113	4636	-2.27	20.73	-2.13
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	1-24	kcovq80	19113	4636	1.45	17.95	29.20
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	1-24	kcovq85	19113	4636	1.38	18.78	20.84
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	1-24	kcovq90	19113	4636	0.95	19.11	8.98
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	1-24	kcovq95	19113	4636	-0.03	20.08	-2.97
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	1-24	kcov85	19113	4636	0.52	18.72	12.73
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	1-24	kcov90	19113	4636	0.04	18.91	4.70
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	1-24	eh95	19113	4636	-9.34	21.18	-13.11
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	1-24	eh90	19113	4636	-7.46	21.84	-11.49
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	25-99	kmer	10142	5434	-0.18	24.81	-18.31
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	25-99	kcovq80	10142	5434	4.96	21.41	-23.32
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	25-99	kcovq85	10142	5434	4.71	22.50	-22.67
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	25-99	kcovq90	10142	5434	4.43	23.70	-21.23
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	25-99	kcovq95	10142	5434	3.62	25.46	-18.28
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	25-99	kcov85	10142	5434	3.07	22.52	-23.37
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	25-99	kcov90	10142	5434	2.50	23.37	-21.75
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	25-99	eh95	10142	5434	-1.43	29.53	-2.80
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	25-99	eh90	10142	5434	-1.22	30.17	8.49
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	100-299	kmer	5870	5052	1.87	23.62	-3.31
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	100-299	kcovq80	5870	5052	5.68	21.11	-1.99
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	100-299	kcovq85	5870	5052	5.85	21.63	-1.95
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	100-299	kcovq90	5870	5052	5.10	22.65	-1.75
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	100-299	kcovq95	5870	5052	4.40	23.91	-2.08
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	100-299	kcov85	5870	5052	4.21	21.40	-2.40
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	100-299	kcov90	5870	5052	3.53	22.68	-2.36
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	100-299	eh95	5870	5052	-1.55	28.48	-5.35
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	100-299	eh90	5870	5052	-0.44	26.90	-3.73
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	300-999	kmer	4197	3893	2.41	22.18	-18.95
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	300-999	kcovq80	4197	3893	4.62	20.13	-16.23
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	300-999	kcovq85	4197	3893	4.81	20.58	-16.57
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	300-999	kcovq90	4197	3893	4.25	20.94	-17.09
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	300-999	kcovq95	4197	3893	4.51	22.18	-18.02
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	300-999	kcov85	4197	3893	4.04	20.72	-16.84
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	300-999	kcov90	4197	3893	3.72	21.02	-17.41
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	300-999	eh95	4197	3893	-0.25	26.26	5.68
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	300-999	eh90	4197	3893	1.40	24.97	2.45
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	>=1000	kmer	2023	1902	4.53	23.21	-38.20
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	>=1000	kcovq80	2023	1902	5.48	21.80	-37.09
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	>=1000	kcovq85	2023	1902	5.83	22.03	-37.32
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	>=1000	kcovq90	2023	1902	6.02	22.30	-37.47
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	>=1000	kcovq95	2023	1902	5.64	23.44	-37.49
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	>=1000	kcov85	2023	1902	5.62	22.10	-37.32
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	>=1000	kcov90	2023	1902	5.23	22.71	-37.45
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	>=1000	eh95	2023	1902	3.07	24.90	-15.64
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	>=1000	eh90	2023	1902	6.75	25.66	-18.81
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	all	kmer	60285	28157	-0.61	22.95	-58.00
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	all	kcovq80	60285	28157	3.05	19.97	-50.21
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	all	kcovq85	60285	28157	2.97	20.62	-52.13
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	all	kcovq90	60285	28157	2.64	21.65	-54.40
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	all	kcovq95	60285	28157	1.96	23.10	-57.40
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	all	kcov85	60285	28157	1.89	20.74	-53.08
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	all	kcov90	60285	28157	1.51	21.59	-55.02
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	all	eh95	60285	28157	-3.13	26.75	-13.75
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	element	held	all	eh90	60285	28157	-1.45	26.14	-12.42
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	0	kmer	18896	7195	-0.83	22.11	-32.91
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	0	kcovq80	18896	7195	1.97	18.48	-23.42
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	0	kcovq85	18896	7195	2.64	19.61	-25.30
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	0	kcovq90	18896	7195	2.23	20.72	-27.26
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	0	kcovq95	18896	7195	2.34	22.66	-30.81
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	0	kcov85	18896	7195	1.25	19.81	-26.08
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	0	kcov90	18896	7195	1.11	20.73	-27.97
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	0	eh95	18896	7195	-0.63	27.13	-45.71
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	0	eh90	18896	7195	0.24	24.42	-40.31
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	1-24	kmer	19114	4606	3.06	20.57	-38.55
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	1-24	kcovq80	19114	4606	4.98	18.20	-35.54
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	1-24	kcovq85	19114	4606	4.91	18.66	-36.94
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	1-24	kcovq90	19114	4606	4.91	19.13	-32.94
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	1-24	kcovq95	19114	4606	5.03	20.66	-35.09
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	1-24	kcov85	19114	4606	4.23	18.72	-35.49
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	1-24	kcov90	19114	4606	4.24	19.17	-33.43
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	1-24	eh95	19114	4606	-2.98	21.81	-32.10
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	1-24	eh90	19114	4606	-1.08	21.39	-67.93
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	25-99	kmer	10134	5392	4.22	24.76	22.63
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	25-99	kcovq80	10134	5392	8.16	21.91	-8.89
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	25-99	kcovq85	10134	5392	8.48	23.00	-3.93
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	25-99	kcovq90	10134	5392	7.97	24.19	9.64
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	25-99	kcovq95	10134	5392	8.97	26.16	24.26
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	25-99	kcov85	10134	5392	6.66	23.09	-4.54
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	25-99	kcov90	10134	5392	6.58	24.23	9.55
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	25-99	eh95	10134	5392	4.42	29.64	2.98
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	25-99	eh90	10134	5392	6.20	31.13	52.15
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	100-299	kmer	5862	5004	6.37	24.71	7.46
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	100-299	kcovq80	5862	5004	8.31	21.07	7.00
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	100-299	kcovq85	5862	5004	8.96	22.28	7.39
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	100-299	kcovq90	5862	5004	8.41	23.42	7.13
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	100-299	kcovq95	5862	5004	9.30	25.70	7.90
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	100-299	kcov85	5862	5004	7.99	22.16	6.71
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	100-299	kcov90	5862	5004	7.70	23.40	6.55
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	100-299	eh95	5862	5004	3.63	28.21	3.96
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	100-299	eh90	5862	5004	4.84	26.31	6.07
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	300-999	kmer	4199	3861	9.52	23.89	-16.65
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	300-999	kcovq80	4199	3861	10.25	21.69	-14.05
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	300-999	kcovq85	4199	3861	10.59	22.34	-14.39
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	300-999	kcovq90	4199	3861	10.58	22.78	-14.85
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	300-999	kcovq95	4199	3861	11.34	24.12	-15.63
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	300-999	kcov85	4199	3861	10.30	22.26	-14.65
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	300-999	kcov90	4199	3861	10.14	22.76	-15.14
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	300-999	eh95	4199	3861	6.97	26.56	6.95
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	300-999	eh90	4199	3861	9.24	26.93	5.64
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	>=1000	kmer	2020	1886	7.71	23.22	-22.24
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	>=1000	kcovq80	2020	1886	7.65	21.63	-21.63
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	>=1000	kcovq85	2020	1886	8.08	22.35	-21.79
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	>=1000	kcovq90	2020	1886	8.43	23.07	-22.01
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	>=1000	kcovq95	2020	1886	9.11	23.34	-21.84
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	>=1000	kcov85	2020	1886	7.77	22.29	-21.96
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	>=1000	kcov90	2020	1886	8.20	22.58	-22.25
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	>=1000	eh95	2020	1886	6.84	25.79	-11.25
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	>=1000	eh90	2020	1886	9.95	27.91	-12.38
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	all	kmer	60257	27968	3.92	23.02	-22.37
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	all	kcovq80	60257	27968	6.17	20.04	-22.20
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	all	kcovq85	60257	27968	6.32	21.07	-22.40
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	all	kcovq90	60257	27968	6.20	21.93	-20.78
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	all	kcovq95	60257	27968	6.80	23.57	-20.95
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	all	kcov85	60257	27968	5.41	21.12	-22.45
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	all	kcov90	60257	27968	5.35	21.93	-21.21
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	all	eh95	60257	27968	2.57	26.65	-27.65
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	element	held	all	eh90	60257	27968	4.06	25.89	-31.87
+A1 PCR-plus vs A0	A1	A0	platform	design	0	kmer	18899	7434	-4.57	18.11	-2.51
+A1 PCR-plus vs A0	A1	A0	platform	design	0	kcovq80	18899	7434	-3.12	14.36	-5.27
+A1 PCR-plus vs A0	A1	A0	platform	design	0	kcovq85	18899	7434	-3.13	15.11	-5.82
+A1 PCR-plus vs A0	A1	A0	platform	design	0	kcovq90	18899	7434	-3.32	16.22	-1.61
+A1 PCR-plus vs A0	A1	A0	platform	design	0	kcovq95	18899	7434	-3.83	17.93	-0.96
+A1 PCR-plus vs A0	A1	A0	platform	design	0	kcov85	18899	7434	-3.78	15.38	-6.40
+A1 PCR-plus vs A0	A1	A0	platform	design	0	kcov90	18899	7434	-3.83	16.60	-1.43
+A1 PCR-plus vs A0	A1	A0	platform	design	0	eh95	18899	7434	-3.46	22.57	-9.98
+A1 PCR-plus vs A0	A1	A0	platform	design	0	eh90	18899	7434	-2.70	20.93	-0.19
+A1 PCR-plus vs A0	A1	A0	platform	design	1-24	kmer	19116	4832	-5.56	16.23	-11.46
+A1 PCR-plus vs A0	A1	A0	platform	design	1-24	kcovq80	19116	4832	-4.84	13.93	-10.50
+A1 PCR-plus vs A0	A1	A0	platform	design	1-24	kcovq85	19116	4832	-4.92	14.54	-11.16
+A1 PCR-plus vs A0	A1	A0	platform	design	1-24	kcovq90	19116	4832	-4.90	14.85	-9.10
+A1 PCR-plus vs A0	A1	A0	platform	design	1-24	kcovq95	19116	4832	-4.51	15.84	-6.92
+A1 PCR-plus vs A0	A1	A0	platform	design	1-24	kcov85	19116	4832	-5.22	14.57	-10.62
+A1 PCR-plus vs A0	A1	A0	platform	design	1-24	kcov90	19116	4832	-5.05	15.24	-8.53
+A1 PCR-plus vs A0	A1	A0	platform	design	1-24	eh95	19116	4832	-6.25	17.38	-5.68
+A1 PCR-plus vs A0	A1	A0	platform	design	1-24	eh90	19116	4832	-5.95	17.59	1.83
+A1 PCR-plus vs A0	A1	A0	platform	design	25-99	kmer	10137	5663	-6.10	18.41	6.77
+A1 PCR-plus vs A0	A1	A0	platform	design	25-99	kcovq80	10137	5663	-5.27	15.47	4.60
+A1 PCR-plus vs A0	A1	A0	platform	design	25-99	kcovq85	10137	5663	-5.15	16.23	5.22
+A1 PCR-plus vs A0	A1	A0	platform	design	25-99	kcovq90	10137	5663	-5.36	17.45	5.38
+A1 PCR-plus vs A0	A1	A0	platform	design	25-99	kcovq95	10137	5663	-5.22	18.64	5.95
+A1 PCR-plus vs A0	A1	A0	platform	design	25-99	kcov85	10137	5663	-5.31	16.57	4.92
+A1 PCR-plus vs A0	A1	A0	platform	design	25-99	kcov90	10137	5663	-5.77	18.04	5.36
+A1 PCR-plus vs A0	A1	A0	platform	design	25-99	eh95	10137	5663	-3.49	26.94	-6.56
+A1 PCR-plus vs A0	A1	A0	platform	design	25-99	eh90	10137	5663	-3.38	23.96	-3.53
+A1 PCR-plus vs A0	A1	A0	platform	design	100-299	kmer	5866	5243	-5.66	17.48	-7.41
+A1 PCR-plus vs A0	A1	A0	platform	design	100-299	kcovq80	5866	5243	-4.56	14.61	-10.42
+A1 PCR-plus vs A0	A1	A0	platform	design	100-299	kcovq85	5866	5243	-4.44	15.11	-10.01
+A1 PCR-plus vs A0	A1	A0	platform	design	100-299	kcovq90	5866	5243	-4.73	16.17	-8.16
+A1 PCR-plus vs A0	A1	A0	platform	design	100-299	kcovq95	5866	5243	-4.88	17.36	-6.97
+A1 PCR-plus vs A0	A1	A0	platform	design	100-299	kcov85	5866	5243	-4.70	15.43	-8.33
+A1 PCR-plus vs A0	A1	A0	platform	design	100-299	kcov90	5866	5243	-5.01	16.26	-6.41
+A1 PCR-plus vs A0	A1	A0	platform	design	100-299	eh95	5866	5243	-4.59	23.27	-24.61
+A1 PCR-plus vs A0	A1	A0	platform	design	100-299	eh90	5866	5243	-3.54	21.04	-23.40
+A1 PCR-plus vs A0	A1	A0	platform	design	300-999	kmer	4198	4043	-5.68	15.44	-6.18
+A1 PCR-plus vs A0	A1	A0	platform	design	300-999	kcovq80	4198	4043	-5.39	13.70	-8.55
+A1 PCR-plus vs A0	A1	A0	platform	design	300-999	kcovq85	4198	4043	-5.42	13.73	-8.38
+A1 PCR-plus vs A0	A1	A0	platform	design	300-999	kcovq90	4198	4043	-5.36	14.38	-8.13
+A1 PCR-plus vs A0	A1	A0	platform	design	300-999	kcovq95	4198	4043	-5.00	15.06	-7.34
+A1 PCR-plus vs A0	A1	A0	platform	design	300-999	kcov85	4198	4043	-5.56	14.00	-7.98
+A1 PCR-plus vs A0	A1	A0	platform	design	300-999	kcov90	4198	4043	-5.42	14.53	-7.47
+A1 PCR-plus vs A0	A1	A0	platform	design	300-999	eh95	4198	4043	-5.51	19.28	-13.45
+A1 PCR-plus vs A0	A1	A0	platform	design	300-999	eh90	4198	4043	-5.69	18.50	-14.38
+A1 PCR-plus vs A0	A1	A0	platform	design	>=1000	kmer	2024	2004	-3.80	12.76	-6.90
+A1 PCR-plus vs A0	A1	A0	platform	design	>=1000	kcovq80	2024	2004	-6.55	12.31	-9.60
+A1 PCR-plus vs A0	A1	A0	platform	design	>=1000	kcovq85	2024	2004	-6.39	12.36	-9.19
+A1 PCR-plus vs A0	A1	A0	platform	design	>=1000	kcovq90	2024	2004	-5.72	12.26	-8.69
+A1 PCR-plus vs A0	A1	A0	platform	design	>=1000	kcovq95	2024	2004	-4.63	12.82	-7.61
+A1 PCR-plus vs A0	A1	A0	platform	design	>=1000	kcov85	2024	2004	-5.97	12.39	-8.73
+A1 PCR-plus vs A0	A1	A0	platform	design	>=1000	kcov90	2024	2004	-5.38	12.32	-8.19
+A1 PCR-plus vs A0	A1	A0	platform	design	>=1000	eh95	2024	2004	-3.72	16.39	-10.09
+A1 PCR-plus vs A0	A1	A0	platform	design	>=1000	eh90	2024	2004	-4.35	14.99	-10.09
+A1 PCR-plus vs A0	A1	A0	platform	design	all	kmer	60270	29243	-5.31	16.90	-2.23
+A1 PCR-plus vs A0	A1	A0	platform	design	all	kcovq80	60270	29243	-4.67	14.27	-4.07
+A1 PCR-plus vs A0	A1	A0	platform	design	all	kcovq85	60270	29243	-4.66	14.84	-3.98
+A1 PCR-plus vs A0	A1	A0	platform	design	all	kcovq90	60270	29243	-4.75	15.63	-2.34
+A1 PCR-plus vs A0	A1	A0	platform	design	all	kcovq95	60270	29243	-4.62	16.65	-1.35
+A1 PCR-plus vs A0	A1	A0	platform	design	all	kcov85	60270	29243	-4.90	15.04	-3.59
+A1 PCR-plus vs A0	A1	A0	platform	design	all	kcov90	60270	29243	-4.99	15.91	-1.82
+A1 PCR-plus vs A0	A1	A0	platform	design	all	eh95	60270	29243	-4.35	21.09	-2.68
+A1 PCR-plus vs A0	A1	A0	platform	design	all	eh90	60270	29243	-4.22	19.78	-1.99
+A2 HiSeq X vs A0	A2	A0	platform	design	0	kmer	18895	7432	1.48	18.70	38.16
+A2 HiSeq X vs A0	A2	A0	platform	design	0	kcovq80	18895	7432	2.06	14.55	25.95
+A2 HiSeq X vs A0	A2	A0	platform	design	0	kcovq85	18895	7432	2.43	15.58	26.49
+A2 HiSeq X vs A0	A2	A0	platform	design	0	kcovq90	18895	7432	3.59	17.12	29.77
+A2 HiSeq X vs A0	A2	A0	platform	design	0	kcovq95	18895	7432	4.89	18.89	31.43
+A2 HiSeq X vs A0	A2	A0	platform	design	0	kcov85	18895	7432	1.67	15.63	27.07
+A2 HiSeq X vs A0	A2	A0	platform	design	0	kcov90	18895	7432	2.18	17.36	30.20
+A2 HiSeq X vs A0	A2	A0	platform	design	0	eh95	18895	7432	6.41	24.18	11.19
+A2 HiSeq X vs A0	A2	A0	platform	design	0	eh90	18895	7432	10.52	23.53	17.75
+A2 HiSeq X vs A0	A2	A0	platform	design	1-24	kmer	19111	4830	2.15	17.31	2.97
+A2 HiSeq X vs A0	A2	A0	platform	design	1-24	kcovq80	19111	4830	1.64	14.31	4.17
+A2 HiSeq X vs A0	A2	A0	platform	design	1-24	kcovq85	19111	4830	2.01	14.91	3.50
+A2 HiSeq X vs A0	A2	A0	platform	design	1-24	kcovq90	19111	4830	2.55	15.52	2.78
+A2 HiSeq X vs A0	A2	A0	platform	design	1-24	kcovq95	19111	4830	3.84	16.99	2.68
+A2 HiSeq X vs A0	A2	A0	platform	design	1-24	kcov85	19111	4830	1.71	15.13	3.45
+A2 HiSeq X vs A0	A2	A0	platform	design	1-24	kcov90	19111	4830	2.05	15.89	2.73
+A2 HiSeq X vs A0	A2	A0	platform	design	1-24	eh95	19111	4830	1.88	17.34	1.24
+A2 HiSeq X vs A0	A2	A0	platform	design	1-24	eh90	19111	4830	4.80	18.39	2.74
+A2 HiSeq X vs A0	A2	A0	platform	design	25-99	kmer	10137	5664	6.09	21.29	33.13
+A2 HiSeq X vs A0	A2	A0	platform	design	25-99	kcovq80	10137	5664	4.79	16.47	23.50
+A2 HiSeq X vs A0	A2	A0	platform	design	25-99	kcovq85	10137	5664	6.12	17.65	25.11
+A2 HiSeq X vs A0	A2	A0	platform	design	25-99	kcovq90	10137	5664	7.86	19.47	27.31
+A2 HiSeq X vs A0	A2	A0	platform	design	25-99	kcovq95	10137	5664	10.59	21.92	32.44
+A2 HiSeq X vs A0	A2	A0	platform	design	25-99	kcov85	10137	5664	5.27	18.21	24.92
+A2 HiSeq X vs A0	A2	A0	platform	design	25-99	kcov90	10137	5664	6.63	20.15	27.58
+A2 HiSeq X vs A0	A2	A0	platform	design	25-99	eh95	10137	5664	19.77	33.20	49.16
+A2 HiSeq X vs A0	A2	A0	platform	design	25-99	eh90	10137	5664	23.87	32.86	44.84
+A2 HiSeq X vs A0	A2	A0	platform	design	100-299	kmer	5865	5240	6.28	18.99	41.81
+A2 HiSeq X vs A0	A2	A0	platform	design	100-299	kcovq80	5865	5240	5.16	15.30	36.45
+A2 HiSeq X vs A0	A2	A0	platform	design	100-299	kcovq85	5865	5240	5.82	16.38	38.70
+A2 HiSeq X vs A0	A2	A0	platform	design	100-299	kcovq90	5865	5240	7.05	17.59	41.40
+A2 HiSeq X vs A0	A2	A0	platform	design	100-299	kcovq95	5865	5240	9.42	19.70	44.11
+A2 HiSeq X vs A0	A2	A0	platform	design	100-299	kcov85	5865	5240	5.72	16.59	40.26
+A2 HiSeq X vs A0	A2	A0	platform	design	100-299	kcov90	5865	5240	5.98	17.68	42.67
+A2 HiSeq X vs A0	A2	A0	platform	design	100-299	eh95	5865	5240	17.00	27.93	114.19
+A2 HiSeq X vs A0	A2	A0	platform	design	100-299	eh90	5865	5240	19.06	27.21	88.70
+A2 HiSeq X vs A0	A2	A0	platform	design	300-999	kmer	4198	4042	9.45	19.02	1.11
+A2 HiSeq X vs A0	A2	A0	platform	design	300-999	kcovq80	4198	4042	5.49	15.10	-4.35
+A2 HiSeq X vs A0	A2	A0	platform	design	300-999	kcovq85	4198	4042	6.10	15.65	-4.13
+A2 HiSeq X vs A0	A2	A0	platform	design	300-999	kcovq90	4198	4042	7.87	16.52	-2.50
+A2 HiSeq X vs A0	A2	A0	platform	design	300-999	kcovq95	4198	4042	10.70	18.75	-1.29
+A2 HiSeq X vs A0	A2	A0	platform	design	300-999	kcov85	4198	4042	6.74	16.15	-2.05
+A2 HiSeq X vs A0	A2	A0	platform	design	300-999	kcov90	4198	4042	7.73	16.92	-1.33
+A2 HiSeq X vs A0	A2	A0	platform	design	300-999	eh95	4198	4042	17.89	26.74	6.93
+A2 HiSeq X vs A0	A2	A0	platform	design	300-999	eh90	4198	4042	19.21	25.50	8.74
+A2 HiSeq X vs A0	A2	A0	platform	design	>=1000	kmer	2024	2004	18.67	21.91	19.68
+A2 HiSeq X vs A0	A2	A0	platform	design	>=1000	kcovq80	2024	2004	7.84	14.56	11.66
+A2 HiSeq X vs A0	A2	A0	platform	design	>=1000	kcovq85	2024	2004	8.81	15.54	12.30
+A2 HiSeq X vs A0	A2	A0	platform	design	>=1000	kcovq90	2024	2004	10.59	16.63	13.58
+A2 HiSeq X vs A0	A2	A0	platform	design	>=1000	kcovq95	2024	2004	16.61	19.90	17.00
+A2 HiSeq X vs A0	A2	A0	platform	design	>=1000	kcov85	2024	2004	10.80	16.50	13.69
+A2 HiSeq X vs A0	A2	A0	platform	design	>=1000	kcov90	2024	2004	13.74	17.94	15.37
+A2 HiSeq X vs A0	A2	A0	platform	design	>=1000	eh95	2024	2004	36.36	38.57	31.40
+A2 HiSeq X vs A0	A2	A0	platform	design	>=1000	eh90	2024	2004	31.63	34.19	27.22
+A2 HiSeq X vs A0	A2	A0	platform	design	all	kmer	60260	29236	5.52	19.19	48.68
+A2 HiSeq X vs A0	A2	A0	platform	design	all	kcovq80	60260	29236	3.95	15.08	43.31
+A2 HiSeq X vs A0	A2	A0	platform	design	all	kcovq85	60260	29236	4.61	15.94	44.82
+A2 HiSeq X vs A0	A2	A0	platform	design	all	kcovq90	60260	29236	6.02	17.19	47.05
+A2 HiSeq X vs A0	A2	A0	platform	design	all	kcovq95	60260	29236	8.20	19.25	49.55
+A2 HiSeq X vs A0	A2	A0	platform	design	all	kcov85	60260	29236	4.47	16.26	45.27
+A2 HiSeq X vs A0	A2	A0	platform	design	all	kcov90	60260	29236	5.31	17.58	46.62
+A2 HiSeq X vs A0	A2	A0	platform	design	all	eh95	60260	29236	14.34	26.44	137.84
+A2 HiSeq X vs A0	A2	A0	platform	design	all	eh90	60260	29236	16.85	25.92	113.96
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	0	kmer	18896	7433	2.35	18.66	1645.62
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	0	kcovq80	18896	7433	1.47	14.80	1327.28
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	0	kcovq85	18896	7433	2.28	15.94	1329.08
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	0	kcovq90	18896	7433	3.08	17.25	1443.86
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	0	kcovq95	18896	7433	4.27	19.50	1559.56
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	0	kcov85	18896	7433	1.81	16.20	1302.87
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	0	kcov90	18896	7433	2.26	17.24	1422.07
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	0	eh95	18896	7433	9.00	24.71	101.63
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	0	eh90	18896	7433	11.52	24.20	1087.72
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	1-24	kmer	19111	4830	-1.30	17.49	-19.27
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	1-24	kcovq80	19111	4830	-2.60	14.35	-25.86
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	1-24	kcovq85	19111	4830	-2.07	14.85	-25.04
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	1-24	kcovq90	19111	4830	-1.43	15.67	-22.24
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	1-24	kcovq95	19111	4830	-0.05	16.77	-18.20
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	1-24	kcov85	19111	4830	-1.94	15.25	-24.37
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	1-24	kcov90	19111	4830	-1.04	16.10	-21.89
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	1-24	eh95	19111	4830	0.22	17.88	-0.28
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	1-24	eh90	19111	4830	2.81	18.01	2.02
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	25-99	kmer	10137	5663	2.57	22.22	92.82
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	25-99	kcovq80	10137	5663	-0.92	17.25	238.99
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	25-99	kcovq85	10137	5663	0.10	18.38	238.03
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	25-99	kcovq90	10137	5663	2.55	19.97	172.44
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	25-99	kcovq95	10137	5663	4.74	22.73	102.47
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	25-99	kcov85	10137	5663	0.82	18.99	238.67
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	25-99	kcov90	10137	5663	2.00	20.65	150.91
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	25-99	eh95	10137	5663	18.20	33.06	11.93
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	25-99	eh90	10137	5663	19.87	31.01	13.20
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	100-299	kmer	5864	5241	2.03	22.90	8.94
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	100-299	kcovq80	5864	5241	-1.19	17.55	5.03
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	100-299	kcovq85	5864	5241	-0.46	18.78	5.56
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	100-299	kcovq90	5864	5241	1.18	20.40	6.53
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	100-299	kcovq95	5864	5241	3.21	23.25	8.45
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	100-299	kcov85	5864	5241	-0.09	19.50	6.18
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	100-299	kcov90	5864	5241	1.33	20.73	7.17
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	100-299	eh95	5864	5241	14.38	29.81	22.07
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	100-299	eh90	5864	5241	13.57	27.62	18.54
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	300-999	kmer	4197	4042	3.42	23.42	-8.88
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	300-999	kcovq80	4197	4042	-2.35	18.02	-11.21
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	300-999	kcovq85	4197	4042	-1.66	18.90	-11.16
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	300-999	kcovq90	4197	4042	-0.23	20.42	-10.95
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	300-999	kcovq95	4197	4042	2.53	23.40	-9.88
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	300-999	kcov85	4197	4042	-0.64	20.06	-10.79
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	300-999	kcov90	4197	4042	0.50	21.56	-10.45
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	300-999	eh95	4197	4042	12.94	29.44	-4.50
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	300-999	eh90	4197	4042	13.11	27.39	-2.72
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	>=1000	kmer	2024	2004	16.32	26.74	11.75
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	>=1000	kcovq80	2024	2004	4.32	16.37	8.41
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	>=1000	kcovq85	2024	2004	5.18	17.26	8.16
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	>=1000	kcovq90	2024	2004	7.17	18.95	9.00
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	>=1000	kcovq95	2024	2004	12.93	23.44	11.60
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	>=1000	kcov85	2024	2004	7.41	18.68	9.28
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	>=1000	kcov90	2024	2004	10.53	21.19	10.35
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	>=1000	eh95	2024	2004	33.73	39.83	15.09
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	>=1000	eh90	2024	2004	27.51	34.66	15.19
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	all	kmer	60259	29237	2.66	20.89	285.68
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	all	kcovq80	60259	29237	-0.35	16.17	289.54
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	all	kcovq85	60259	29237	0.40	17.11	277.19
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	all	kcovq90	60259	29237	1.69	18.53	273.21
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	all	kcovq95	60259	29237	3.75	20.93	272.73
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	all	kcov85	60259	29237	0.71	17.71	272.65
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	all	kcov90	60259	29237	1.76	19.11	266.82
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	all	eh95	60259	29237	12.74	27.83	25.46
+A3 HiSeq X PCR-plus vs A0	A3	A0	platform	design	all	eh90	60259	29237	13.51	26.27	165.66
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	0	kmer	18860	7539	13.35	28.30	18.30
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	0	kcovq80	18860	7539	8.44	23.50	3.49
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	0	kcovq85	18860	7539	11.32	25.40	4.36
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	0	kcovq90	18860	7539	16.14	27.93	6.19
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	0	kcovq95	18860	7539	25.77	33.75	9.64
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	0	kcov85	18860	7539	7.51	24.42	4.23
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	0	kcov90	18860	7539	11.12	26.66	7.96
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	0	eh95	18860	7539	64.32	64.37	80.83
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	0	eh90	18860	7539	49.53	50.19	62.79
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	1-24	kmer	19090	4882	8.62	31.64	52.97
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	1-24	kcovq80	19090	4882	5.54	26.54	41.60
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	1-24	kcovq85	19090	4882	7.58	27.64	36.77
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	1-24	kcovq90	19090	4882	10.65	29.35	36.00
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	1-24	kcovq95	19090	4882	16.43	32.79	42.61
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	1-24	kcov85	19090	4882	5.24	27.93	29.56
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	1-24	kcov90	19090	4882	7.14	29.60	32.42
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	1-24	eh95	19090	4882	27.49	34.50	50.27
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	1-24	eh90	19090	4882	30.67	35.70	53.72
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	25-99	kmer	10107	5841	14.43	37.89	-16.80
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	25-99	kcovq80	10107	5841	8.73	31.33	-23.58
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	25-99	kcovq85	10107	5841	13.10	33.84	-27.97
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	25-99	kcovq90	10107	5841	18.31	36.89	-28.08
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	25-99	kcovq95	10107	5841	28.40	43.20	-23.24
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	25-99	kcov85	10107	5841	8.94	33.75	-29.70
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	25-99	kcov90	10107	5841	13.26	36.62	-27.38
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	25-99	eh95	10107	5841	76.62	77.83	80.91
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	25-99	eh90	10107	5841	66.38	66.78	50.82
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	100-299	kmer	5858	5288	18.05	36.58	147.36
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	100-299	kcovq80	5858	5288	9.90	29.89	162.63
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	100-299	kcovq85	5858	5288	13.31	31.11	155.04
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	100-299	kcovq90	5858	5288	16.97	33.51	155.67
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	100-299	kcovq95	5858	5288	27.32	39.12	140.66
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	100-299	kcov85	5858	5288	10.72	31.66	129.49
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	100-299	kcov90	5858	5288	14.06	33.91	132.50
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	100-299	eh95	5858	5288	66.96	67.69	205.54
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	100-299	eh90	5858	5288	54.99	56.30	287.99
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	300-999	kmer	4194	4053	29.30	42.50	83.65
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	300-999	kcovq80	4194	4053	14.91	33.55	71.45
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	300-999	kcovq85	4194	4053	17.65	34.24	73.65
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	300-999	kcovq90	4194	4053	21.42	36.28	77.24
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	300-999	kcovq95	4194	4053	30.11	41.61	84.77
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	300-999	kcov85	4194	4053	18.39	35.84	75.27
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	300-999	kcov90	4194	4053	22.12	38.39	79.65
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	300-999	eh95	4194	4053	74.98	75.68	133.50
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	300-999	eh90	4194	4053	59.51	60.29	116.22
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	>=1000	kmer	2019	1997	62.88	66.42	125.91
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	>=1000	kcovq80	2019	1997	29.79	40.65	85.48
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	>=1000	kcovq85	2019	1997	31.66	41.95	87.70
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	>=1000	kcovq90	2019	1997	37.13	45.86	92.81
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	>=1000	kcovq95	2019	1997	51.57	55.75	106.54
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	>=1000	kcov85	2019	1997	36.48	46.92	92.72
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	>=1000	kcov90	2019	1997	44.49	52.12	100.22
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	>=1000	eh95	2019	1997	149.74	149.74	162.11
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	>=1000	eh90	2019	1997	113.43	113.43	128.27
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	all	kmer	60160	29625	17.31	35.42	60.65
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	all	kcovq80	60160	29625	10.21	28.80	43.59
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	all	kcovq85	60160	29625	13.14	30.32	42.62
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	all	kcovq90	60160	29625	17.59	33.09	44.91
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	all	kcovq95	60160	29625	26.85	38.56	50.66
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	all	kcov85	60160	29625	10.56	30.59	39.92
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	all	kcov90	60160	29625	14.25	33.06	44.82
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	all	eh95	60160	29625	69.94	70.60	99.92
+G HiSeq 2500 vs 1000 Genomes HG00514	G	HG00514	platform	design	all	eh90	60160	29625	57.25	58.12	99.12
+C1 PCR-plus vs C0	C1	C0	platform	held	0	kmer	18899	7450	-5.07	18.44	115.60
+C1 PCR-plus vs C0	C1	C0	platform	held	0	kcovq80	18899	7450	-3.48	14.65	117.28
+C1 PCR-plus vs C0	C1	C0	platform	held	0	kcovq85	18899	7450	-3.42	15.48	114.34
+C1 PCR-plus vs C0	C1	C0	platform	held	0	kcovq90	18899	7450	-3.49	16.80	125.89
+C1 PCR-plus vs C0	C1	C0	platform	held	0	kcovq95	18899	7450	-3.58	18.37	134.08
+C1 PCR-plus vs C0	C1	C0	platform	held	0	kcov85	18899	7450	-3.80	15.78	107.63
+C1 PCR-plus vs C0	C1	C0	platform	held	0	kcov90	18899	7450	-4.04	16.95	112.74
+C1 PCR-plus vs C0	C1	C0	platform	held	0	eh95	18899	7450	-2.33	22.47	-7.13
+C1 PCR-plus vs C0	C1	C0	platform	held	0	eh90	18899	7450	-1.90	21.05	9.26
+C1 PCR-plus vs C0	C1	C0	platform	held	1-24	kmer	19116	4826	-6.77	16.47	-1.75
+C1 PCR-plus vs C0	C1	C0	platform	held	1-24	kcovq80	19116	4826	-4.63	13.90	-2.56
+C1 PCR-plus vs C0	C1	C0	platform	held	1-24	kcovq85	19116	4826	-4.83	14.65	-2.25
+C1 PCR-plus vs C0	C1	C0	platform	held	1-24	kcovq90	19116	4826	-5.22	15.00	-1.67
+C1 PCR-plus vs C0	C1	C0	platform	held	1-24	kcovq95	19116	4826	-5.54	16.13	-1.04
+C1 PCR-plus vs C0	C1	C0	platform	held	1-24	kcov85	19116	4826	-5.26	14.89	-1.79
+C1 PCR-plus vs C0	C1	C0	platform	held	1-24	kcov90	19116	4826	-5.71	15.26	-1.39
+C1 PCR-plus vs C0	C1	C0	platform	held	1-24	eh95	19116	4826	-5.66	17.46	-0.60
+C1 PCR-plus vs C0	C1	C0	platform	held	1-24	eh90	19116	4826	-5.63	16.97	-1.27
+C1 PCR-plus vs C0	C1	C0	platform	held	25-99	kmer	10140	5725	-8.04	19.21	-6.81
+C1 PCR-plus vs C0	C1	C0	platform	held	25-99	kcovq80	10140	5725	-5.63	15.48	30.53
+C1 PCR-plus vs C0	C1	C0	platform	held	25-99	kcovq85	10140	5725	-5.64	16.23	31.71
+C1 PCR-plus vs C0	C1	C0	platform	held	25-99	kcovq90	10140	5725	-5.94	17.41	12.84
+C1 PCR-plus vs C0	C1	C0	platform	held	25-99	kcovq95	10140	5725	-6.12	18.97	-1.92
+C1 PCR-plus vs C0	C1	C0	platform	held	25-99	kcov85	10140	5725	-6.41	16.63	29.75
+C1 PCR-plus vs C0	C1	C0	platform	held	25-99	kcov90	10140	5725	-6.36	18.14	6.87
+C1 PCR-plus vs C0	C1	C0	platform	held	25-99	eh95	10140	5725	-5.14	27.03	-9.14
+C1 PCR-plus vs C0	C1	C0	platform	held	25-99	eh90	10140	5725	-3.89	24.48	-15.55
+C1 PCR-plus vs C0	C1	C0	platform	held	100-299	kmer	5860	5236	-7.89	18.09	-2.70
+C1 PCR-plus vs C0	C1	C0	platform	held	100-299	kcovq80	5860	5236	-5.58	14.81	-1.54
+C1 PCR-plus vs C0	C1	C0	platform	held	100-299	kcovq85	5860	5236	-5.88	15.66	-0.99
+C1 PCR-plus vs C0	C1	C0	platform	held	100-299	kcovq90	5860	5236	-6.35	16.64	-0.80
+C1 PCR-plus vs C0	C1	C0	platform	held	100-299	kcovq95	5860	5236	-6.32	18.26	-0.69
+C1 PCR-plus vs C0	C1	C0	platform	held	100-299	kcov85	5860	5236	-6.45	15.84	-1.45
+C1 PCR-plus vs C0	C1	C0	platform	held	100-299	kcov90	5860	5236	-6.78	16.94	-0.56
+C1 PCR-plus vs C0	C1	C0	platform	held	100-299	eh95	5860	5236	-6.12	24.67	-4.19
+C1 PCR-plus vs C0	C1	C0	platform	held	100-299	eh90	5860	5236	-5.39	21.73	-5.40
+C1 PCR-plus vs C0	C1	C0	platform	held	300-999	kmer	4196	4027	-6.24	15.50	-2.97
+C1 PCR-plus vs C0	C1	C0	platform	held	300-999	kcovq80	4196	4027	-5.33	13.73	-3.61
+C1 PCR-plus vs C0	C1	C0	platform	held	300-999	kcovq85	4196	4027	-5.38	13.89	-3.68
+C1 PCR-plus vs C0	C1	C0	platform	held	300-999	kcovq90	4196	4027	-5.37	14.51	-3.74
+C1 PCR-plus vs C0	C1	C0	platform	held	300-999	kcovq95	4196	4027	-5.42	14.74	-3.49
+C1 PCR-plus vs C0	C1	C0	platform	held	300-999	kcov85	4196	4027	-5.72	14.16	-3.61
+C1 PCR-plus vs C0	C1	C0	platform	held	300-999	kcov90	4196	4027	-5.51	14.62	-3.55
+C1 PCR-plus vs C0	C1	C0	platform	held	300-999	eh95	4196	4027	-5.86	19.43	-13.87
+C1 PCR-plus vs C0	C1	C0	platform	held	300-999	eh90	4196	4027	-6.42	18.22	-12.09
+C1 PCR-plus vs C0	C1	C0	platform	held	>=1000	kmer	2021	2006	-6.29	13.11	-5.89
+C1 PCR-plus vs C0	C1	C0	platform	held	>=1000	kcovq80	2021	2006	-6.58	12.35	-7.74
+C1 PCR-plus vs C0	C1	C0	platform	held	>=1000	kcovq85	2021	2006	-6.79	12.21	-7.58
+C1 PCR-plus vs C0	C1	C0	platform	held	>=1000	kcovq90	2021	2006	-6.07	12.51	-7.39
+C1 PCR-plus vs C0	C1	C0	platform	held	>=1000	kcovq95	2021	2006	-5.80	12.94	-7.00
+C1 PCR-plus vs C0	C1	C0	platform	held	>=1000	kcov85	2021	2006	-6.38	12.28	-7.63
+C1 PCR-plus vs C0	C1	C0	platform	held	>=1000	kcov90	2021	2006	-6.36	12.83	-7.50
+C1 PCR-plus vs C0	C1	C0	platform	held	>=1000	eh95	2021	2006	-3.75	16.24	-9.60
+C1 PCR-plus vs C0	C1	C0	platform	held	>=1000	eh90	2021	2006	-4.89	14.72	-10.28
+C1 PCR-plus vs C0	C1	C0	platform	held	all	kmer	60263	29292	-6.67	17.32	14.05
+C1 PCR-plus vs C0	C1	C0	platform	held	all	kcovq80	60263	29292	-4.92	14.41	23.03
+C1 PCR-plus vs C0	C1	C0	platform	held	all	kcovq85	60263	29292	-5.06	15.06	21.73
+C1 PCR-plus vs C0	C1	C0	platform	held	all	kcovq90	60263	29292	-5.23	15.87	19.77
+C1 PCR-plus vs C0	C1	C0	platform	held	all	kcovq95	60263	29292	-5.23	16.93	17.56
+C1 PCR-plus vs C0	C1	C0	platform	held	all	kcov85	60263	29292	-5.51	15.30	20.17
+C1 PCR-plus vs C0	C1	C0	platform	held	all	kcov90	60263	29292	-5.54	16.18	16.83
+C1 PCR-plus vs C0	C1	C0	platform	held	all	eh95	60263	29292	-4.71	21.15	-7.31
+C1 PCR-plus vs C0	C1	C0	platform	held	all	eh90	60263	29292	-4.61	19.92	-5.69
+C2 HiSeq X vs C0	C2	C0	platform	held	0	kmer	18889	7448	2.70	18.29	79.34
+C2 HiSeq X vs C0	C2	C0	platform	held	0	kcovq80	18889	7448	1.34	14.19	54.23
+C2 HiSeq X vs C0	C2	C0	platform	held	0	kcovq85	18889	7448	2.02	14.81	58.30
+C2 HiSeq X vs C0	C2	C0	platform	held	0	kcovq90	18889	7448	3.17	15.96	63.40
+C2 HiSeq X vs C0	C2	C0	platform	held	0	kcovq95	18889	7448	4.92	18.27	72.45
+C2 HiSeq X vs C0	C2	C0	platform	held	0	kcov85	18889	7448	2.03	15.18	57.75
+C2 HiSeq X vs C0	C2	C0	platform	held	0	kcov90	18889	7448	2.32	16.30	63.49
+C2 HiSeq X vs C0	C2	C0	platform	held	0	eh95	18889	7448	8.45	24.94	9.11
+C2 HiSeq X vs C0	C2	C0	platform	held	0	eh90	18889	7448	9.13	23.33	44.18
+C2 HiSeq X vs C0	C2	C0	platform	held	1-24	kmer	19112	4825	1.25	16.42	1.86
+C2 HiSeq X vs C0	C2	C0	platform	held	1-24	kcovq80	19112	4825	-0.72	14.01	-0.58
+C2 HiSeq X vs C0	C2	C0	platform	held	1-24	kcovq85	19112	4825	-0.11	14.31	-0.05
+C2 HiSeq X vs C0	C2	C0	platform	held	1-24	kcovq90	19112	4825	0.49	15.20	0.29
+C2 HiSeq X vs C0	C2	C0	platform	held	1-24	kcovq95	19112	4825	1.38	16.15	1.54
+C2 HiSeq X vs C0	C2	C0	platform	held	1-24	kcov85	19112	4825	0.06	14.54	0.71
+C2 HiSeq X vs C0	C2	C0	platform	held	1-24	kcov90	19112	4825	0.49	15.29	0.84
+C2 HiSeq X vs C0	C2	C0	platform	held	1-24	eh95	19112	4825	-0.83	17.40	0.84
+C2 HiSeq X vs C0	C2	C0	platform	held	1-24	eh90	19112	4825	2.29	18.43	1.99
+C2 HiSeq X vs C0	C2	C0	platform	held	25-99	kmer	10136	5725	5.82	19.50	-2.45
+C2 HiSeq X vs C0	C2	C0	platform	held	25-99	kcovq80	10136	5725	2.61	15.26	-2.13
+C2 HiSeq X vs C0	C2	C0	platform	held	25-99	kcovq85	10136	5725	3.69	16.05	-1.29
+C2 HiSeq X vs C0	C2	C0	platform	held	25-99	kcovq90	10136	5725	5.06	17.96	-2.55
+C2 HiSeq X vs C0	C2	C0	platform	held	25-99	kcovq95	10136	5725	8.27	20.62	-0.93
+C2 HiSeq X vs C0	C2	C0	platform	held	25-99	kcov85	10136	5725	3.91	16.60	-0.69
+C2 HiSeq X vs C0	C2	C0	platform	held	25-99	kcov90	10136	5725	4.79	18.41	-2.28
+C2 HiSeq X vs C0	C2	C0	platform	held	25-99	eh95	10136	5725	16.11	33.08	8.22
+C2 HiSeq X vs C0	C2	C0	platform	held	25-99	eh90	10136	5725	18.63	30.39	0.34
+C2 HiSeq X vs C0	C2	C0	platform	held	100-299	kmer	5859	5234	6.79	18.77	24.06
+C2 HiSeq X vs C0	C2	C0	platform	held	100-299	kcovq80	5859	5234	3.37	14.69	20.01
+C2 HiSeq X vs C0	C2	C0	platform	held	100-299	kcovq85	5859	5234	4.23	15.34	21.49
+C2 HiSeq X vs C0	C2	C0	platform	held	100-299	kcovq90	5859	5234	5.50	16.59	23.05
+C2 HiSeq X vs C0	C2	C0	platform	held	100-299	kcovq95	5859	5234	8.06	18.80	24.40
+C2 HiSeq X vs C0	C2	C0	platform	held	100-299	kcov85	5859	5234	4.37	15.71	22.35
+C2 HiSeq X vs C0	C2	C0	platform	held	100-299	kcov90	5859	5234	5.39	17.25	24.14
+C2 HiSeq X vs C0	C2	C0	platform	held	100-299	eh95	5859	5234	15.70	27.95	69.40
+C2 HiSeq X vs C0	C2	C0	platform	held	100-299	eh90	5859	5234	15.71	25.56	54.33
+C2 HiSeq X vs C0	C2	C0	platform	held	300-999	kmer	4197	4027	8.65	17.82	6.87
+C2 HiSeq X vs C0	C2	C0	platform	held	300-999	kcovq80	4197	4027	3.84	13.74	2.34
+C2 HiSeq X vs C0	C2	C0	platform	held	300-999	kcovq85	4197	4027	4.43	14.15	2.59
+C2 HiSeq X vs C0	C2	C0	platform	held	300-999	kcovq90	4197	4027	5.72	15.03	3.34
+C2 HiSeq X vs C0	C2	C0	platform	held	300-999	kcovq95	4197	4027	7.94	17.19	5.19
+C2 HiSeq X vs C0	C2	C0	platform	held	300-999	kcov85	4197	4027	5.42	14.66	3.22
+C2 HiSeq X vs C0	C2	C0	platform	held	300-999	kcov90	4197	4027	6.27	15.55	4.02
+C2 HiSeq X vs C0	C2	C0	platform	held	300-999	eh95	4197	4027	17.78	25.31	3.47
+C2 HiSeq X vs C0	C2	C0	platform	held	300-999	eh90	4197	4027	18.24	24.11	5.10
+C2 HiSeq X vs C0	C2	C0	platform	held	>=1000	kmer	2020	2006	14.80	19.30	12.29
+C2 HiSeq X vs C0	C2	C0	platform	held	>=1000	kcovq80	2020	2006	5.73	12.56	6.22
+C2 HiSeq X vs C0	C2	C0	platform	held	>=1000	kcovq85	2020	2006	6.54	13.09	6.57
+C2 HiSeq X vs C0	C2	C0	platform	held	>=1000	kcovq90	2020	2006	8.10	14.11	7.52
+C2 HiSeq X vs C0	C2	C0	platform	held	>=1000	kcovq95	2020	2006	12.15	17.16	9.39
+C2 HiSeq X vs C0	C2	C0	platform	held	>=1000	kcov85	2020	2006	8.14	14.14	7.53
+C2 HiSeq X vs C0	C2	C0	platform	held	>=1000	kcov90	2020	2006	10.12	15.43	8.69
+C2 HiSeq X vs C0	C2	C0	platform	held	>=1000	eh95	2020	2006	30.92	34.43	31.83
+C2 HiSeq X vs C0	C2	C0	platform	held	>=1000	eh90	2020	2006	27.04	29.23	25.18
+C2 HiSeq X vs C0	C2	C0	platform	held	all	kmer	60246	29288	5.37	18.27	18.29
+C2 HiSeq X vs C0	C2	C0	platform	held	all	kcovq80	60246	29288	2.35	14.24	12.76
+C2 HiSeq X vs C0	C2	C0	platform	held	all	kcovq85	60246	29288	3.14	14.83	13.63
+C2 HiSeq X vs C0	C2	C0	platform	held	all	kcovq90	60246	29288	4.19	16.00	14.48
+C2 HiSeq X vs C0	C2	C0	platform	held	all	kcovq95	60246	29288	6.39	18.10	16.66
+C2 HiSeq X vs C0	C2	C0	platform	held	all	kcov85	60246	29288	3.40	15.25	14.16
+C2 HiSeq X vs C0	C2	C0	platform	held	all	kcov90	60246	29288	4.16	16.51	15.12
+C2 HiSeq X vs C0	C2	C0	platform	held	all	eh95	60246	29288	13.79	26.02	23.39
+C2 HiSeq X vs C0	C2	C0	platform	held	all	eh90	60246	29288	14.36	24.53	23.01
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	0	kmer	18892	7447	3.47	18.87	19.26
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	0	kcovq80	18892	7447	1.52	14.78	18.97
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	0	kcovq85	18892	7447	2.24	15.69	18.34
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	0	kcovq90	18892	7447	3.40	17.13	18.07
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	0	kcovq95	18892	7447	5.23	19.25	17.03
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	0	kcov85	18892	7447	2.19	15.82	17.99
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	0	kcov90	18892	7447	3.00	17.41	17.13
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	0	eh95	18892	7447	10.09	25.31	8.21
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	0	eh90	18892	7447	10.59	24.31	7.68
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	1-24	kmer	19108	4825	-1.54	17.67	-0.92
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	1-24	kcovq80	19108	4825	-3.47	14.99	-4.26
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	1-24	kcovq85	19108	4825	-3.09	15.46	-3.60
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	1-24	kcovq90	19108	4825	-2.17	15.90	-2.64
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	1-24	kcovq95	19108	4825	-1.12	17.23	-1.36
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	1-24	kcov85	19108	4825	-2.49	15.57	-2.65
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	1-24	kcov90	19108	4825	-2.04	16.22	-1.94
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	1-24	eh95	19108	4825	-2.18	17.88	-3.80
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	1-24	eh90	19108	4825	1.70	18.10	-2.28
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	25-99	kmer	10136	5725	3.01	21.75	-5.83
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	25-99	kcovq80	10136	5725	-0.93	17.26	-5.54
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	25-99	kcovq85	10136	5725	-0.49	18.49	-6.22
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	25-99	kcovq90	10136	5725	1.19	20.13	-6.85
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	25-99	kcovq95	10136	5725	4.12	22.62	-6.59
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	25-99	kcov85	10136	5725	0.30	19.06	-5.58
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	25-99	kcov90	10136	5725	1.13	20.69	-6.09
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	25-99	eh95	10136	5725	14.67	30.91	7.46
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	25-99	eh90	10136	5725	18.07	29.48	-0.94
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	100-299	kmer	5857	5235	4.18	22.40	19.92
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	100-299	kcovq80	5857	5235	0.04	17.21	14.68
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	100-299	kcovq85	5857	5235	0.78	18.05	15.47
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	100-299	kcovq90	5857	5235	2.08	19.93	17.34
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	100-299	kcovq95	5857	5235	4.76	22.26	18.96
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	100-299	kcov85	5857	5235	1.46	18.69	16.14
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	100-299	kcov90	5857	5235	2.80	20.30	18.08
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	100-299	eh95	5857	5235	14.79	29.27	47.12
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	100-299	eh90	5857	5235	15.12	27.03	37.12
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	300-999	kmer	4197	4027	4.42	24.27	0.25
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	300-999	kcovq80	4197	4027	-1.49	17.68	-3.77
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	300-999	kcovq85	4197	4027	-0.50	18.06	-3.48
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	300-999	kcovq90	4197	4027	1.01	19.62	-2.77
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	300-999	kcovq95	4197	4027	2.82	22.68	-1.18
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	300-999	kcov85	4197	4027	0.69	19.11	-2.81
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	300-999	kcov90	4197	4027	1.82	20.79	-2.08
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	300-999	eh95	4197	4027	13.57	30.25	0.75
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	300-999	eh90	4197	4027	13.77	27.41	2.85
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	>=1000	kmer	2021	2007	18.00	27.26	91.45
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	>=1000	kcovq80	2021	2007	5.08	15.73	73.04
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	>=1000	kcovq85	2021	2007	5.91	16.64	74.81
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	>=1000	kcovq90	2021	2007	7.98	17.76	77.08
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	>=1000	kcovq95	2021	2007	13.12	22.33	83.24
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	>=1000	kcov85	2021	2007	8.43	17.84	76.98
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	>=1000	kcov90	2021	2007	10.73	20.92	80.66
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	>=1000	eh95	2021	2007	37.60	42.20	157.73
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	>=1000	eh90	2021	2007	29.23	34.95	142.39
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	all	kmer	60244	29289	3.62	20.99	27.76
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	all	kcovq80	60244	29289	-0.16	15.99	19.55
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	all	kcovq85	60244	29289	0.53	16.95	20.55
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	all	kcovq90	60244	29289	1.72	18.22	22.25
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	all	kcovq95	60244	29289	3.98	20.69	25.46
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	all	kcov85	60244	29289	1.14	17.44	21.54
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	all	kcov90	60244	29289	2.09	18.85	23.45
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	all	eh95	60244	29289	12.77	27.91	68.86
+C3 HiSeq X PCR-plus vs C0	C3	C0	platform	held	all	eh90	60244	29289	13.68	26.05	59.50
+D Ultima vs A0	D	A0	platform	held	0	kmer	18869	7426	-74.58	74.84	-63.95
+D Ultima vs A0	D	A0	platform	held	0	kcovq80	18869	7426	-49.64	50.05	-49.52
+D Ultima vs A0	D	A0	platform	held	0	kcovq85	18869	7426	-56.10	56.47	-52.42
+D Ultima vs A0	D	A0	platform	held	0	kcovq90	18869	7426	-63.67	64.14	-56.32
+D Ultima vs A0	D	A0	platform	held	0	kcovq95	18869	7426	-71.71	72.18	-61.45
+D Ultima vs A0	D	A0	platform	held	0	kcov85	18869	7426	-56.88	57.42	-52.37
+D Ultima vs A0	D	A0	platform	held	0	kcov90	18869	7426	-64.92	65.37	-56.28
+D Ultima vs A0	D	A0	platform	held	0	eh95	18869	7426	-89.51	89.65	-88.95
+D Ultima vs A0	D	A0	platform	held	0	eh90	18869	7426	-89.39	89.47	-88.11
+D Ultima vs A0	D	A0	platform	held	1-24	kmer	19087	4822	-58.66	59.09	-42.59
+D Ultima vs A0	D	A0	platform	held	1-24	kcovq80	19087	4822	-48.50	48.84	-36.30
+D Ultima vs A0	D	A0	platform	held	1-24	kcovq85	19087	4822	-50.96	51.46	-36.92
+D Ultima vs A0	D	A0	platform	held	1-24	kcovq90	19087	4822	-53.33	53.82	-38.16
+D Ultima vs A0	D	A0	platform	held	1-24	kcovq95	19087	4822	-55.38	55.86	-39.20
+D Ultima vs A0	D	A0	platform	held	1-24	kcov85	19087	4822	-50.54	50.99	-36.42
+D Ultima vs A0	D	A0	platform	held	1-24	kcov90	19087	4822	-53.03	53.59	-37.85
+D Ultima vs A0	D	A0	platform	held	1-24	eh95	19087	4822	-87.22	87.36	-83.17
+D Ultima vs A0	D	A0	platform	held	1-24	eh90	19087	4822	-84.35	84.47	-80.25
+D Ultima vs A0	D	A0	platform	held	25-99	kmer	10111	5655	-78.31	78.70	-58.12
+D Ultima vs A0	D	A0	platform	held	25-99	kcovq80	10111	5655	-60.67	61.07	-50.02
+D Ultima vs A0	D	A0	platform	held	25-99	kcovq85	10111	5655	-67.01	67.31	-52.65
+D Ultima vs A0	D	A0	platform	held	25-99	kcovq90	10111	5655	-73.06	73.35	-56.55
+D Ultima vs A0	D	A0	platform	held	25-99	kcovq95	10111	5655	-77.24	77.58	-57.81
+D Ultima vs A0	D	A0	platform	held	25-99	kcov85	10111	5655	-67.42	67.77	-52.83
+D Ultima vs A0	D	A0	platform	held	25-99	kcov90	10111	5655	-73.74	74.17	-56.55
+D Ultima vs A0	D	A0	platform	held	25-99	eh95	10111	5655	-90.84	91.24	-92.17
+D Ultima vs A0	D	A0	platform	held	25-99	eh90	10111	5655	-91.07	91.32	-91.26
+D Ultima vs A0	D	A0	platform	held	100-299	kmer	5860	5238	-77.72	78.08	-51.28
+D Ultima vs A0	D	A0	platform	held	100-299	kcovq80	5860	5238	-59.29	59.74	-46.55
+D Ultima vs A0	D	A0	platform	held	100-299	kcovq85	5860	5238	-64.81	65.30	-48.05
+D Ultima vs A0	D	A0	platform	held	100-299	kcovq90	5860	5238	-70.75	71.12	-48.99
+D Ultima vs A0	D	A0	platform	held	100-299	kcovq95	5860	5238	-75.99	76.36	-50.29
+D Ultima vs A0	D	A0	platform	held	100-299	kcov85	5860	5238	-65.08	65.78	-46.35
+D Ultima vs A0	D	A0	platform	held	100-299	kcov90	5860	5238	-71.37	71.75	-47.09
+D Ultima vs A0	D	A0	platform	held	100-299	eh95	5860	5238	-91.83	91.98	-81.56
+D Ultima vs A0	D	A0	platform	held	100-299	eh90	5860	5238	-91.47	91.60	-83.33
+D Ultima vs A0	D	A0	platform	held	300-999	kmer	4191	4039	-69.78	70.07	-55.08
+D Ultima vs A0	D	A0	platform	held	300-999	kcovq80	4191	4039	-59.11	59.59	-53.77
+D Ultima vs A0	D	A0	platform	held	300-999	kcovq85	4191	4039	-62.17	62.63	-54.52
+D Ultima vs A0	D	A0	platform	held	300-999	kcovq90	4191	4039	-66.19	66.72	-55.41
+D Ultima vs A0	D	A0	platform	held	300-999	kcovq95	4191	4039	-68.80	69.26	-55.71
+D Ultima vs A0	D	A0	platform	held	300-999	kcov85	4191	4039	-62.12	62.57	-53.82
+D Ultima vs A0	D	A0	platform	held	300-999	kcov90	4191	4039	-64.97	65.40	-54.29
+D Ultima vs A0	D	A0	platform	held	300-999	eh95	4191	4039	-89.72	89.97	-88.59
+D Ultima vs A0	D	A0	platform	held	300-999	eh90	4191	4039	-88.99	89.25	-87.43
+D Ultima vs A0	D	A0	platform	held	>=1000	kmer	2022	2002	-69.36	71.08	-21.15
+D Ultima vs A0	D	A0	platform	held	>=1000	kcovq80	2022	2002	-67.08	68.69	-25.22
+D Ultima vs A0	D	A0	platform	held	>=1000	kcovq85	2022	2002	-69.14	70.35	-25.03
+D Ultima vs A0	D	A0	platform	held	>=1000	kcovq90	2022	2002	-70.87	72.51	-25.46
+D Ultima vs A0	D	A0	platform	held	>=1000	kcovq95	2022	2002	-71.34	73.22	-26.58
+D Ultima vs A0	D	A0	platform	held	>=1000	kcov85	2022	2002	-67.90	69.37	-23.07
+D Ultima vs A0	D	A0	platform	held	>=1000	kcov90	2022	2002	-68.97	70.75	-22.46
+D Ultima vs A0	D	A0	platform	held	>=1000	eh95	2022	2002	-89.89	90.29	-69.92
+D Ultima vs A0	D	A0	platform	held	>=1000	eh90	2022	2002	-90.78	91.01	-72.27
+D Ultima vs A0	D	A0	platform	held	all	kmer	60170	29206	-72.02	72.54	-45.46
+D Ultima vs A0	D	A0	platform	held	all	kcovq80	60170	29206	-55.21	55.82	-42.08
+D Ultima vs A0	D	A0	platform	held	all	kcovq85	60170	29206	-60.32	60.93	-43.32
+D Ultima vs A0	D	A0	platform	held	all	kcovq90	60170	29206	-66.29	67.03	-44.71
+D Ultima vs A0	D	A0	platform	held	all	kcovq95	60170	29206	-71.08	71.65	-45.68
+D Ultima vs A0	D	A0	platform	held	all	kcov85	60170	29206	-60.74	61.41	-42.40
+D Ultima vs A0	D	A0	platform	held	all	kcov90	60170	29206	-66.37	67.04	-43.42
+D Ultima vs A0	D	A0	platform	held	all	eh95	60170	29206	-89.74	89.95	-79.09
+D Ultima vs A0	D	A0	platform	held	all	eh90	60170	29206	-89.55	89.73	-80.04
+E Element vs C0	E	C0	platform	held	0	kmer	18890	7449	-4.78	23.90	6.25
+E Element vs C0	E	C0	platform	held	0	kcovq80	18890	7449	-8.66	20.35	-2.43
+E Element vs C0	E	C0	platform	held	0	kcovq85	18890	7449	-8.35	20.98	-2.80
+E Element vs C0	E	C0	platform	held	0	kcovq90	18890	7449	-8.43	22.87	-3.24
+E Element vs C0	E	C0	platform	held	0	kcovq95	18890	7449	-8.10	24.73	0.10
+E Element vs C0	E	C0	platform	held	0	kcov85	18890	7449	-7.22	21.06	-1.49
+E Element vs C0	E	C0	platform	held	0	kcov90	18890	7449	-7.09	22.95	-1.97
+E Element vs C0	E	C0	platform	held	0	eh95	18890	7449	0.51	26.89	4.01
+E Element vs C0	E	C0	platform	held	0	eh90	18890	7449	-2.91	25.44	-0.01
+E Element vs C0	E	C0	platform	held	1-24	kmer	19110	4825	-7.43	22.40	-7.90
+E Element vs C0	E	C0	platform	held	1-24	kcovq80	19110	4825	-12.04	20.63	-14.30
+E Element vs C0	E	C0	platform	held	1-24	kcovq85	19110	4825	-12.25	20.98	-14.06
+E Element vs C0	E	C0	platform	held	1-24	kcovq90	19110	4825	-11.60	22.16	-13.02
+E Element vs C0	E	C0	platform	held	1-24	kcovq95	19110	4825	-11.08	22.58	-11.68
+E Element vs C0	E	C0	platform	held	1-24	kcov85	19110	4825	-10.92	21.03	-12.26
+E Element vs C0	E	C0	platform	held	1-24	kcov90	19110	4825	-10.36	21.81	-11.51
+E Element vs C0	E	C0	platform	held	1-24	eh95	19110	4825	-2.14	21.27	-3.80
+E Element vs C0	E	C0	platform	held	1-24	eh90	19110	4825	-7.20	21.02	-8.06
+E Element vs C0	E	C0	platform	held	25-99	kmer	10130	5724	-11.13	28.87	-14.44
+E Element vs C0	E	C0	platform	held	25-99	kcovq80	10130	5724	-16.53	26.56	-18.79
+E Element vs C0	E	C0	platform	held	25-99	kcovq85	10130	5724	-16.83	28.11	-18.63
+E Element vs C0	E	C0	platform	held	25-99	kcovq90	10130	5724	-16.12	29.29	-19.06
+E Element vs C0	E	C0	platform	held	25-99	kcovq95	10130	5724	-14.96	31.46	-16.94
+E Element vs C0	E	C0	platform	held	25-99	kcov85	10130	5724	-14.55	27.76	-16.04
+E Element vs C0	E	C0	platform	held	25-99	kcov90	10130	5724	-14.31	29.35	-16.89
+E Element vs C0	E	C0	platform	held	25-99	eh95	10130	5724	-3.23	33.56	-12.41
+E Element vs C0	E	C0	platform	held	25-99	eh90	10130	5724	-9.24	32.34	-22.69
+E Element vs C0	E	C0	platform	held	100-299	kmer	5857	5235	-8.36	28.55	-5.39
+E Element vs C0	E	C0	platform	held	100-299	kcovq80	5857	5235	-14.67	25.61	-14.63
+E Element vs C0	E	C0	platform	held	100-299	kcovq85	5857	5235	-15.13	26.47	-15.08
+E Element vs C0	E	C0	platform	held	100-299	kcovq90	5857	5235	-14.20	27.45	-13.84
+E Element vs C0	E	C0	platform	held	100-299	kcovq95	5857	5235	-11.74	29.48	-11.27
+E Element vs C0	E	C0	platform	held	100-299	kcov85	5857	5235	-12.76	26.40	-13.16
+E Element vs C0	E	C0	platform	held	100-299	kcov90	5857	5235	-11.91	27.37	-11.35
+E Element vs C0	E	C0	platform	held	100-299	eh95	5857	5235	-2.88	30.20	8.77
+E Element vs C0	E	C0	platform	held	100-299	eh90	5857	5235	-8.90	29.30	-3.00
+E Element vs C0	E	C0	platform	held	300-999	kmer	4198	4028	-8.53	28.94	2.64
+E Element vs C0	E	C0	platform	held	300-999	kcovq80	4198	4028	-18.30	26.57	-9.14
+E Element vs C0	E	C0	platform	held	300-999	kcovq85	4198	4028	-18.43	26.90	-8.62
+E Element vs C0	E	C0	platform	held	300-999	kcovq90	4198	4028	-17.25	27.20	-7.20
+E Element vs C0	E	C0	platform	held	300-999	kcovq95	4198	4028	-14.34	28.35	-3.47
+E Element vs C0	E	C0	platform	held	300-999	kcov85	4198	4028	-16.41	26.57	-6.97
+E Element vs C0	E	C0	platform	held	300-999	kcov90	4198	4028	-14.22	27.23	-4.90
+E Element vs C0	E	C0	platform	held	300-999	eh95	4198	4028	-3.92	29.00	-5.11
+E Element vs C0	E	C0	platform	held	300-999	eh90	4198	4028	-10.60	28.07	-12.66
+E Element vs C0	E	C0	platform	held	>=1000	kmer	2020	2006	-8.41	32.56	13.19
+E Element vs C0	E	C0	platform	held	>=1000	kcovq80	2020	2006	-21.90	28.66	-14.63
+E Element vs C0	E	C0	platform	held	>=1000	kcovq85	2020	2006	-21.19	28.58	-13.22
+E Element vs C0	E	C0	platform	held	>=1000	kcovq90	2020	2006	-19.82	28.78	-10.59
+E Element vs C0	E	C0	platform	held	>=1000	kcovq95	2020	2006	-15.42	29.91	-2.52
+E Element vs C0	E	C0	platform	held	>=1000	kcov85	2020	2006	-18.64	28.29	-10.00
+E Element vs C0	E	C0	platform	held	>=1000	kcov90	2020	2006	-16.24	29.10	-5.23
+E Element vs C0	E	C0	platform	held	>=1000	eh95	2020	2006	1.73	35.30	34.14
+E Element vs C0	E	C0	platform	held	>=1000	eh90	2020	2006	-10.57	30.41	7.67
+E Element vs C0	E	C0	platform	held	all	kmer	60236	29290	-7.75	26.46	1.52
+E Element vs C0	E	C0	platform	held	all	kcovq80	60236	29290	-13.69	23.63	-11.96
+E Element vs C0	E	C0	platform	held	all	kcovq85	60236	29290	-13.75	24.57	-11.55
+E Element vs C0	E	C0	platform	held	all	kcovq90	60236	29290	-13.15	25.62	-10.42
+E Element vs C0	E	C0	platform	held	all	kcovq95	60236	29290	-11.58	27.05	-6.10
+E Element vs C0	E	C0	platform	held	all	kcov85	60236	29290	-11.97	24.45	-9.32
+E Element vs C0	E	C0	platform	held	all	kcov90	60236	29290	-11.18	25.49	-7.51
+E Element vs C0	E	C0	platform	held	all	eh95	60236	29290	-1.84	28.39	13.82
+E Element vs C0	E	C0	platform	held	all	eh90	60236	29290	-7.66	27.51	-2.44
+F MGI vs A0	F	A0	platform	held	0	kmer	18135	7051	-11.10	24.39	118.82
+F MGI vs A0	F	A0	platform	held	0	kcovq80	18135	7051	-10.00	20.79	171.80
+F MGI vs A0	F	A0	platform	held	0	kcovq85	18135	7051	-9.58	22.07	137.27
+F MGI vs A0	F	A0	platform	held	0	kcovq90	18135	7051	-9.49	23.10	115.93
+F MGI vs A0	F	A0	platform	held	0	kcovq95	18135	7051	-8.78	24.65	55.06
+F MGI vs A0	F	A0	platform	held	0	kcov85	18135	7051	-10.50	22.11	122.99
+F MGI vs A0	F	A0	platform	held	0	kcov90	18135	7051	-10.28	22.92	118.52
+F MGI vs A0	F	A0	platform	held	0	eh95	18135	7051	-1.52	27.12	22.41
+F MGI vs A0	F	A0	platform	held	0	eh90	18135	7051	-2.96	25.45	99.47
+F MGI vs A0	F	A0	platform	held	1-24	kmer	18486	4610	-20.19	27.83	87.40
+F MGI vs A0	F	A0	platform	held	1-24	kcovq80	18486	4610	-21.36	26.41	63.12
+F MGI vs A0	F	A0	platform	held	1-24	kcovq85	18486	4610	-21.44	26.82	67.80
+F MGI vs A0	F	A0	platform	held	1-24	kcovq90	18486	4610	-21.18	27.18	72.38
+F MGI vs A0	F	A0	platform	held	1-24	kcovq95	18486	4610	-20.21	27.76	81.59
+F MGI vs A0	F	A0	platform	held	1-24	kcov85	18486	4610	-21.34	26.63	70.99
+F MGI vs A0	F	A0	platform	held	1-24	kcov90	18486	4610	-20.89	27.18	75.70
+F MGI vs A0	F	A0	platform	held	1-24	eh95	18486	4610	-9.58	22.82	99.31
+F MGI vs A0	F	A0	platform	held	1-24	eh90	18486	4610	-12.06	24.36	107.77
+F MGI vs A0	F	A0	platform	held	25-99	kmer	9638	5347	-24.49	33.54	11.77
+F MGI vs A0	F	A0	platform	held	25-99	kcovq80	9638	5347	-24.56	31.14	10.33
+F MGI vs A0	F	A0	platform	held	25-99	kcovq85	9638	5347	-24.75	31.96	8.59
+F MGI vs A0	F	A0	platform	held	25-99	kcovq90	9638	5347	-25.02	33.86	6.48
+F MGI vs A0	F	A0	platform	held	25-99	kcovq95	9638	5347	-25.23	36.15	6.37
+F MGI vs A0	F	A0	platform	held	25-99	kcov85	9638	5347	-24.85	32.01	9.66
+F MGI vs A0	F	A0	platform	held	25-99	kcov90	9638	5347	-24.76	33.79	8.24
+F MGI vs A0	F	A0	platform	held	25-99	eh95	9638	5347	-9.45	34.93	14.61
+F MGI vs A0	F	A0	platform	held	25-99	eh90	9638	5347	-14.26	32.97	-6.98
+F MGI vs A0	F	A0	platform	held	100-299	kmer	5502	4904	-19.45	32.32	58.25
+F MGI vs A0	F	A0	platform	held	100-299	kcovq80	5502	4904	-22.07	30.35	47.92
+F MGI vs A0	F	A0	platform	held	100-299	kcovq85	5502	4904	-22.48	31.05	43.75
+F MGI vs A0	F	A0	platform	held	100-299	kcovq90	5502	4904	-22.61	32.28	44.73
+F MGI vs A0	F	A0	platform	held	100-299	kcovq95	5502	4904	-21.04	33.71	50.08
+F MGI vs A0	F	A0	platform	held	100-299	kcov85	5502	4904	-21.87	30.81	46.59
+F MGI vs A0	F	A0	platform	held	100-299	kcov90	5502	4904	-21.37	31.90	48.67
+F MGI vs A0	F	A0	platform	held	100-299	eh95	5502	4904	-7.33	32.55	180.00
+F MGI vs A0	F	A0	platform	held	100-299	eh90	5502	4904	-13.36	30.71	136.61
+F MGI vs A0	F	A0	platform	held	300-999	kmer	3899	3753	-23.29	35.11	4475.97
+F MGI vs A0	F	A0	platform	held	300-999	kcovq80	3899	3753	-29.48	34.81	3665.82
+F MGI vs A0	F	A0	platform	held	300-999	kcovq85	3899	3753	-28.85	35.22	3747.17
+F MGI vs A0	F	A0	platform	held	300-999	kcovq90	3899	3753	-28.74	35.50	3878.06
+F MGI vs A0	F	A0	platform	held	300-999	kcovq95	3899	3753	-26.10	36.21	4178.45
+F MGI vs A0	F	A0	platform	held	300-999	kcov85	3899	3753	-27.66	34.58	3819.16
+F MGI vs A0	F	A0	platform	held	300-999	kcov90	3899	3753	-26.94	35.20	3984.23
+F MGI vs A0	F	A0	platform	held	300-999	eh95	3899	3753	-11.32	32.77	147.26
+F MGI vs A0	F	A0	platform	held	300-999	eh90	3899	3753	-18.19	32.64	509.53
+F MGI vs A0	F	A0	platform	held	>=1000	kmer	1824	1806	-23.20	40.88	155.15
+F MGI vs A0	F	A0	platform	held	>=1000	kcovq80	1824	1806	-35.16	42.35	106.64
+F MGI vs A0	F	A0	platform	held	>=1000	kcovq85	1824	1806	-34.71	42.14	110.92
+F MGI vs A0	F	A0	platform	held	>=1000	kcovq90	1824	1806	-33.71	42.36	115.05
+F MGI vs A0	F	A0	platform	held	>=1000	kcovq95	1824	1806	-30.05	42.10	129.83
+F MGI vs A0	F	A0	platform	held	>=1000	kcov85	1824	1806	-32.76	41.56	117.20
+F MGI vs A0	F	A0	platform	held	>=1000	kcov90	1824	1806	-30.71	41.85	124.58
+F MGI vs A0	F	A0	platform	held	>=1000	eh95	1824	1806	-9.60	35.82	164.03
+F MGI vs A0	F	A0	platform	held	>=1000	eh90	1824	1806	-21.75	37.41	131.80
+F MGI vs A0	F	A0	platform	held	all	kmer	57512	27493	-18.63	30.01	1223.00
+F MGI vs A0	F	A0	platform	held	all	kcovq80	57512	27493	-20.11	27.71	884.12
+F MGI vs A0	F	A0	platform	held	all	kcovq85	57512	27493	-20.40	28.61	927.72
+F MGI vs A0	F	A0	platform	held	all	kcovq90	57512	27493	-20.28	29.61	993.98
+F MGI vs A0	F	A0	platform	held	all	kcovq95	57512	27493	-19.13	31.23	1122.25
+F MGI vs A0	F	A0	platform	held	all	kcov85	57512	27493	-20.14	28.49	952.27
+F MGI vs A0	F	A0	platform	held	all	kcov90	57512	27493	-19.47	29.58	1029.68
+F MGI vs A0	F	A0	platform	held	all	eh95	57512	27493	-7.36	30.17	126.55
+F MGI vs A0	F	A0	platform	held	all	eh90	57512	27493	-11.22	29.39	202.15

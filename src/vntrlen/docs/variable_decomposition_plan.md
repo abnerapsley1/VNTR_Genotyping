@@ -2014,6 +2014,59 @@ Error copies (HG005, same reads, errors added; total change %, old / kcov 0.85):
 **Decision: go to step 3** (the rule is clearly more stable against errors and on the HiSeq X design data, and
 costs nothing in telling lengths apart).
 
+**Cut-off chosen (10:55, on design data only, before the held-back pairs were scored): kcov 0.85 with the
+quality weight.**  G vs the same person's 1000 Genomes file (middle change, old / kcov 0.80 / 0.85 / 0.90):
+0 bp 13 / 8 / 11 / 16%, 1-24 9 / 6 / 8 / 11, 25-99 14 / 9 / 13 / 18, 100-299 18 / 10 / 13 / 17, 300-999 29 / 15 / 18 / 21,
+>=1000 **63 / 30 / 32 / 37**.  Within each repeat, across the training people with local CRAMs (23 of 35 counted
+so far), correlation of the count with the long-read length, old / 0.80 / 0.85 / 0.90: 0 bp 0.26 / 0.21 / 0.23 / 0.24,
+1-24 0.11 / 0.09 / 0.10 / 0.11, 25-99 0.30 / 0.27 / 0.30 / 0.31, 100-299 0.44 / 0.44 / 0.45 / 0.47, 300-999
+0.49 / 0.52 / 0.53 / 0.53, >=1000 0.64 / 0.70 / 0.70 / 0.70, all 0.37 / 0.36 / 0.38 / 0.39.  0.80 moves least but
+tells people apart worse at stable repeats; 0.90 keeps less of the stability gain (at 0 bp it moves as much as the
+old rule or more); 0.85 is the balance.  (The HG005 error copies and HG005 length correlation were looked at early,
+while the design data were still counting; they played no part in choosing the cut-off.)
+
+**Step 2 full results (2027-01-02 11:20; all pairs; tables `src/VNTR_Benchmark/figures/irr_rule_stability.tsv`,
+`irr_rule_separation.tsv`)**
+
+Bird's eye: **mixed.**  The kcov rule (0.85) moves much less than the old rule with added errors, HiSeq X and
+HiSeq 2500 data, PCR-plus and Ultima, and tells lengths apart as well or better.  But it moves **more** on Element
+and MGI data at long repeats.  The reason (checked on the reads, below) is that it rescues NovaSeq reads with poor
+low-quality tails, which Element and MGI do not have.
+
+Middle per-repeat change of reads inside, %, old rule -> kcov 0.85 (held-back pairs, scored after the choice):
+
+| Pair | 0 bp | 1-24 | 25-99 | 100-299 | 300-999 | >=1000 | all |
+|---|---|---|---|---|---|---|---|
+| noise floor: another random half (HG002 / HG005) | -0.3 -> 0.2 / -0.8 -> -0.4 | ~0 | ~0 | ~0 | ~0 | ~0 | ~0 |
+| 1% wrong bases (HG002) | -6.2 -> 0.0 | -3.3 -> 0.0 | -5.6 -> -0.1 | -5.2 -> -0.1 | -3.7 -> 0.0 | -3.7 -> 0.0 | -4.7 -> 0.0 |
+| 1% wrong bases (HG005) | -5.8 -> 0.0 | -3.1 -> 0.0 | -5.4 -> 0.0 | -5.0 -> 0.0 | -3.5 -> 0.0 | -3.7 -> 0.0 | -4.6 -> 0.0 |
+| realistic errors (0.25%, rising, one-letter runs) | 0 -> 0 | 0 -> 0 | 0 -> 0 | 0 -> 0 | -0.6..0.1 -> 0 | -0.6..0.1 -> 0 | 0 -> 0 |
+| PCR-plus vs PCR-free, HG002 (P2/N2) | -5.2 -> -3.7 | -6.2 -> -5.2 | -6.4 -> -5.8 | -6.7 -> -5.4 | -5.8 -> -5.8 | -4.8 -> -7.3 | -5.9 -> -5.2 |
+| PCR-plus vs PCR-free, HG005 (P5/N5) | -5.4 -> -3.1 | -6.3 -> -4.2 | -8.4 -> -6.2 | -7.5 -> -5.2 | -6.4 -> -6.0 | -6.5 -> -7.5 | -6.7 -> -5.0 |
+| C1 PCR-plus vs C0 | -5.1 -> -3.4 | -6.8 -> -4.8 | -8.0 -> -5.6 | -7.9 -> -5.9 | -6.2 -> -5.4 | -6.3 -> -6.8 | -6.7 -> -5.1 |
+| C2 HiSeq X vs C0 | 2.7 -> 2.0 | 1.2 -> -0.1 | 5.8 -> 3.7 | 6.8 -> 4.2 | 8.7 -> 4.4 | **14.8 -> 6.5** | 5.4 -> 3.1 |
+| C3 HiSeq X PCR-plus vs C0 | 3.5 -> 2.2 | -1.5 -> -3.1 | 3.0 -> -0.5 | 4.2 -> 0.8 | 4.4 -> -0.5 | **18.0 -> 5.9** | 3.6 -> 0.5 |
+| D Ultima vs A0 | -74.6 -> -56.1 | -58.7 -> -51.0 | -78.3 -> -67.0 | -77.7 -> -64.8 | -69.8 -> -62.2 | -69.4 -> -69.1 | -72.0 -> -60.3 |
+| Element vs NovaSeq, HG002 (ES2/N2) | -3.7 -> -8.2 | -7.4 -> -12.5 | -10.4 -> -17.0 | -7.8 -> -14.8 | -10.5 -> -19.1 | **-10.0 -> -24.2** | -7.5 -> -14.1 |
+| Element vs NovaSeq, HG005 (ES5/N5) | -5.9 -> -8.9 | -8.1 -> -13.0 | -12.3 -> -17.6 | -9.2 -> -15.6 | -10.9 -> -19.5 | **-9.9 -> -24.0** | -8.9 -> -14.7 |
+| E Element vs C0 | -4.8 -> -8.3 | -7.4 -> -12.2 | -11.1 -> -16.8 | -8.4 -> -15.1 | -8.5 -> -18.4 | **-8.4 -> -21.2** | -7.8 -> -13.8 |
+| Element long vs standard insert (HG002 / HG005) | -3.9 -> -0.2 / -0.8 -> 2.6 | -2.3 -> 1.4 / 3.1 -> 4.9 | -0.2 -> 4.7 / 4.2 -> 8.5 | 1.9 -> 5.8 / 6.4 -> 9.0 | 2.4 -> 4.8 / 9.5 -> 10.6 | 4.5 -> 5.8 / 7.7 -> 8.1 | -0.6 -> 3.0 / 3.9 -> 6.3 |
+| F MGI vs A0 | -11.1 -> -9.6 | -20.2 -> -21.4 | -24.5 -> -24.8 | -19.4 -> -22.5 | -23.3 -> -28.9 | **-23.2 -> -34.7** | -18.6 -> -20.4 |
+
+- Per-repeat "typical change" is mostly sampling noise: two random halves of one library already differ by 12-13%
+  (old) and 10-11% (kcov: it counts more reads, so less noise).
+- Telling lengths apart, across repeats (mean of the 14 read sets with truth, Spearman): old / kcov 0.85 = 0.88 /
+  0.89 (0 bp), 0.76 / 0.76, 0.93 / 0.92, 0.88 / 0.87, 0.79 / 0.80, 0.68 / 0.72 (>=1000 bp), all 0.91 / 0.91.
+- **Why Element and MGI move more** (checked read by read on 40 of the worst and 40 random >=1000 bp repeats, HG002):
+  the reads kcov adds but the old rule rejects are, in the NovaSeq file, mostly reads with a long soft-clipped
+  low-quality tail (middle: 70 clipped bases, 5-9 uncovered bases at quality <= 20) lying wholly inside the repeat;
+  there are 0.3-1.8 of them per old-rule read.  In the Element file they are rare (0.06-0.12 per read) and are simply
+  reads reaching a little into the flank.  So the old rule was losing many NovaSeq reads inside long repeats to poor
+  read tails; kcov gets them back, and the Element/MGI gap that was partly hidden becomes visible.  The training
+  data are NovaSeq too, so a retrain learns kcov counts at NovaSeq's scale; whether the other signals make up for it
+  on Element/MGI is what step 3 shows.
+
+
 **Step 3 cost estimate (written 06:50, before starting):**
 
 - Only the in-repeat columns change (irr_count, irr_frac, irr_count_norm, partial_repeat_*, anchored_irr_*, mc_*:
