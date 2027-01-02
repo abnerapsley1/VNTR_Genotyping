@@ -1919,3 +1919,10 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
   Most likely to matter, from the phase 3 results: the **fragment length** (shorter middle and a much wider spread;
   section 5 showed any move away from the trained fragment length hurts) and the extra +1 base read length is
   negligible.  The higher error rate is being tested now (section 8 step 2).
+- 2027-01-02 (fragment fix, section 10a): **Your decisions:** (1) results are reported per spread group from now on
+  (pooled "all" only as an extra; the 10a fix test by group: the long-insert damage and the fix both sit mainly in
+  the 25-999 bp groups, the Google gain in the 0-299 bp groups, >=1000 bp barely changes); (2) go ahead: save each
+  sample's fragment-length histogram in vntrlen's sample check, and retrain (experimental, new model folder, not
+  shipped) with the fragment-adjusted crossing-pair count for training people too; (3) review the major
+  short-read repeat genotypers for normalisations/methods like this one that vntrlen should adopt (new document
+  `docs/tool_methods_review.md`).  Both run as background agents; their progress is logged in section 10a and here.
