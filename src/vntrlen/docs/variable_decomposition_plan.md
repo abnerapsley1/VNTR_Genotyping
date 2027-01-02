@@ -1490,7 +1490,7 @@ read-length and error copies improve and the 52 test people do not get worse.  E
 | 1r | Crossing-pair count: expected count from the person's own first-pass length (not the panel average) | pending |
 | 2 | Crossing-pair lengths measured against the sample's own fragment spread | pending |
 | 3 | Per-sample read-loss factor from stable repeats, incl. reads inside (differs from the 2026-12-23 self-calibration, which corrected depth only, only beyond a tolerance, no retraining) | pending |
-| 4 | Error-tolerant "read inside the repeat" test (ExpansionHunter-style weighted match) | rule built (option only); measuring on real reads |
+| 4 | Error-tolerant "read inside the repeat" test (ExpansionHunter-style weighted match) | kcov rule 2-3x more stable to errors and on HiSeq X; ExpansionHunter's rule unsuitable; step 3 (re-count + retrain) running |
 | 5 | Read length built into the reads-inside count | pending |
 
 Details and results of each fix go under its own heading below.
@@ -1595,7 +1595,7 @@ every rule on the same reads in one pass, `compare.py` scores):
     MGI F vs A0; G (HiSeq 2500) vs the same person's 1000 Genomes file (HG00514).
 - Per pair and per spread group (0, 1-24, 25-99, 100-299, 300-999, >=1000 bp; "all" extra): in-repeat reads per
   unit of flank depth (the model's `irr_count_norm`):
-  - **shift**: total change of the count between the two libraries (%);
+  - **shift**: middle (median) per-repeat change of the count between the two libraries (%; see the change below);
   - **typical change**: middle per-repeat change (%), on repeats with >= 5 old-rule reads in the twin.
 - Does the rule still tell lengths apart: correlation of the count with the long-read length (across repeats, per
   copy; and within each repeat across the 35 training people with local CRAMs).
@@ -1605,6 +1605,57 @@ every rule on the same reads in one pass, `compare.py` scores):
   while telling lengths apart at least as well.  Then step 3 (re-count for all training people and retrain).
 
 (results below as they come)
+
+**Change to the measure (06:45, before any held-back pair was looked at):** "shift" is now the middle (median)
+per-repeat change, not the change of the total: the total was dominated by a handful of very deep repeats (e.g.
++1,600% in A3's 0 bp group from a few piled-up repeats).  The total is still in the table (`pooled_pct`).
+
+**Step 2 interim results (2027-01-02 06:50; design pairs A1-A3 vs A0 and the N5 error copies)**
+
+Bird's eye: **ExpansionHunter's rule does not suit our repeats** (it keeps only ~20% of the reads the old rule
+keeps, because VNTR units vary, and its counts track length much worse: correlation with long-read length 0.59 vs
+0.91 on HG005).  **kcov works**: it counts ~30% more reads, tells lengths apart as well as the old rule, and moves
+2-3x less with added errors and with real HiSeq X data at long repeats.  It does not fix PCR read loss (that is not
+an error problem).
+
+Middle per-repeat change of reads inside, % (old rule / kcov 0.85 with quality weight / kcov 0.85 without / EH 0.90):
+
+| Pair | 0 bp | 1-24 | 25-99 | 100-299 | 300-999 | >=1000 | all |
+|---|---|---|---|---|---|---|---|
+| A1 PCR-plus vs A0 | -4.6 / -3.1 / -3.8 / -3.5 | -5.6 / -4.9 / -5.2 / -6.2 | -6.1 / -5.1 / -5.3 / -3.5 | -5.7 / -4.4 / -4.7 / -4.6 | -5.7 / -5.4 / -5.6 / -5.5 | -3.8 / -6.4 / -6.0 / -3.7 | -5.3 / -4.7 / -4.9 / -4.4 |
+| A2 HiSeq X vs A0 | 1.5 / 2.4 / 1.7 / 6.4 | 2.2 / 2.0 / 1.7 / 1.9 | 6.1 / 6.1 / 5.3 / 19.8 | 6.3 / 5.8 / 5.7 / 17.0 | 9.4 / 6.1 / 6.7 / 17.9 | **18.7 / 8.8** / 10.8 / 36.4 | 5.5 / 4.6 / 4.5 / 14.3 |
+| A3 HiSeq X PCR-plus vs A0 | 2.3 / 2.3 / 1.8 / 9.0 | -1.3 / -2.1 / -1.9 / 0.2 | 2.6 / 0.1 / 0.8 / 18.2 | 2.0 / -0.5 / -0.1 / 14.4 | 3.4 / -1.7 / -0.6 / 12.9 | **16.3 / 5.2** / 7.4 / 33.7 | 2.7 / 0.4 / 0.7 / 12.7 |
+
+Error copies (HG005, same reads, errors added; total change %, old / kcov 0.85):
+
+| Errors added | 0 bp | 1-24 | 25-99 | 100-299 | 300-999 | >=1000 |
+|---|---|---|---|---|---|---|
+| 0.25% wrong bases | -1.9 / -0.5 | -1.7 / -1.3 | -1.6 / -1.5 | -2.0 / -0.9 | -2.7 / -1.8 | -1.3 / -0.5 |
+| 1% wrong bases | -5.7 / -2.1 | -5.2 / -2.1 | -3.8 / -1.9 | -4.4 / -1.5 | -5.4 / -2.8 | -5.8 / -3.1 |
+
+- The quality weight helps on real data (A2/A3 >=1000 bp: 8.8 and 5.2 with it, 10.8 and 7.4 without).
+- Cut-off: 0.80 and 0.85 move least; 0.90-0.95 drift back toward the old rule.  Final choice after G and the 35
+  training people (length correlation within each repeat).
+- The rest (noise floor, PCR, Element, C0-C3, D, E, F, all error copies) is still counting.
+
+**Decision: go to step 3** (the rule is clearly more stable against errors and on the HiSeq X design data, and
+costs nothing in telling lengths apart).
+
+**Step 3 cost estimate (written 06:50, before starting):**
+
+- Only the in-repeat columns change (irr_count, irr_frac, irr_count_norm, partial_repeat_*, anchored_irr_*, mc_*:
+  14 of the 144 model inputs).  So only the reads overlapping each repeat are read, no flanks (the flank depth used
+  for `_norm` is taken from each person's saved signals): `count_multi.py`, one pass per person, full depth and the
+  thinned 20/15/10/5x copies at once.  Check: with the old rule it reproduces vntrlen's saved columns exactly.
+- Time per 30x person: ~3.5-4 min on 8 cores (CRAM decoding + Python per read).
+- 177 training people without a local CRAM: download each public 1000 Genomes CRAM (~15 GB, AWS mirror, ~5-10 min),
+  count, delete (no cutting step).  Counting is the bottleneck: ~177 x 4 min = ~12 h on 8 cores; ~2.7 TB downloaded
+  in total, at most 3 files (~45 GB) on disk at once.
+- Local: 35 training people (~2.3 h), 26 interval-group people x 5 depths (~1.5 h), 52 test people x 5 depths
+  (~3.5-4 h): ~7.5 h on 8 cores, run next to the downloads.
+- Retrain: ~40 min on the GPU after the fragment retrain (10a) has finished; scoring ~1-2 h.
+- Total: ~13-15 h of wall time, mostly counting.  Control: robust_retrain's R0 (every signal, retrained by the
+  same code on the same people, old rule).
 
 ## 11. Order, effort and output (real-read phase; superseded for now by section 0)
 
