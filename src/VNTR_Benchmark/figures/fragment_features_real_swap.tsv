@@ -1,0 +1,197 @@
+comparison	test	spread	improvement	mean_abs_err	mean_est	changed	base_score	recovered
+HG002 real PCR-plus vs PCR-free	nothing	0	-1.4419	0.1011	23.5315	-1.4419	-0.5073	0.0000
+HG002 real PCR-plus vs PCR-free	nothing	1-24	-0.2712	0.2534	23.5315	-0.2712	0.0822	0.0000
+HG002 real PCR-plus vs PCR-free	nothing	25-99	-0.0050	0.6482	23.5315	-0.0050	0.0131	0.0000
+HG002 real PCR-plus vs PCR-free	nothing	100-299	0.0440	1.4822	23.5315	0.0440	-0.0159	-0.0000
+HG002 real PCR-plus vs PCR-free	nothing	300-999	0.1293	4.2042	23.5315	0.1293	0.2485	0.0000
+HG002 real PCR-plus vs PCR-free	nothing	>=1000	0.3920	16.8369	23.5315	0.3920	0.5249	0.0000
+HG002 real PCR-plus vs PCR-free	nothing	all	0.2358	1.2217	23.5315	0.2358	0.3550	0.0000
+HG002 real PCR-plus vs PCR-free	everything	0	-0.5073	0.0624	23.7194	-1.4419	-0.5073	1.0000
+HG002 real PCR-plus vs PCR-free	everything	1-24	0.0822	0.1830	23.7194	-0.2712	0.0822	1.0000
+HG002 real PCR-plus vs PCR-free	everything	25-99	0.0131	0.6365	23.7194	-0.0050	0.0131	1.0000
+HG002 real PCR-plus vs PCR-free	everything	100-299	-0.0159	1.5750	23.7194	0.0440	-0.0159	1.0000
+HG002 real PCR-plus vs PCR-free	everything	300-999	0.2485	3.6290	23.7194	0.1293	0.2485	1.0000
+HG002 real PCR-plus vs PCR-free	everything	>=1000	0.5249	13.1564	23.7194	0.3920	0.5249	1.0000
+HG002 real PCR-plus vs PCR-free	everything	all	0.3550	1.0311	23.7194	0.2358	0.3550	1.0000
+HG002 real PCR-plus vs PCR-free	pairs crossing only	0	-0.9065	0.0789	23.2607	-1.4419	-0.5073	0.5729
+HG002 real PCR-plus vs PCR-free	pairs crossing only	1-24	-0.0901	0.2173	23.2607	-0.2712	0.0822	0.5124
+HG002 real PCR-plus vs PCR-free	pairs crossing only	25-99	-0.1422	0.7367	23.2607	-0.0050	0.0131	-7.6018
+HG002 real PCR-plus vs PCR-free	pairs crossing only	100-299	-0.1494	1.7819	23.2607	0.0440	-0.0159	3.2294
+HG002 real PCR-plus vs PCR-free	pairs crossing only	300-999	0.0763	4.4604	23.2607	0.1293	0.2485	-0.4453
+HG002 real PCR-plus vs PCR-free	pairs crossing only	>=1000	0.3894	16.9068	23.2607	0.3920	0.5249	-0.0190
+HG002 real PCR-plus vs PCR-free	pairs crossing only	all	0.2071	1.2676	23.2607	0.2358	0.3550	-0.2408
+HG002 real PCR-plus vs PCR-free	all except pairs crossing	0	-1.2724	0.0941	23.9883	-1.4419	-0.5073	0.1814
+HG002 real PCR-plus vs PCR-free	all except pairs crossing	1-24	-0.1858	0.2364	23.9883	-0.2712	0.0822	0.2419
+HG002 real PCR-plus vs PCR-free	all except pairs crossing	25-99	0.0382	0.6203	23.9883	-0.0050	0.0131	2.3894
+HG002 real PCR-plus vs PCR-free	all except pairs crossing	100-299	0.0955	1.4023	23.9883	0.0440	-0.0159	-0.8604
+HG002 real PCR-plus vs PCR-free	all except pairs crossing	300-999	0.2404	3.6679	23.9883	0.1293	0.2485	0.9323
+HG002 real PCR-plus vs PCR-free	all except pairs crossing	>=1000	0.5118	13.5189	23.9883	0.3920	0.5249	0.9015
+HG002 real PCR-plus vs PCR-free	all except pairs crossing	all	0.3412	1.0533	23.9883	0.2358	0.3550	0.8838
+HG002 real PCR-plus vs PCR-free	reads inside + depth	0	-1.3004	0.0952	23.7977	-1.4419	-0.5073	0.1514
+HG002 real PCR-plus vs PCR-free	reads inside + depth	1-24	-0.2195	0.2431	23.7977	-0.2712	0.0822	0.1465
+HG002 real PCR-plus vs PCR-free	reads inside + depth	25-99	0.0008	0.6444	23.7977	-0.0050	0.0131	0.3186
+HG002 real PCR-plus vs PCR-free	reads inside + depth	100-299	0.0693	1.4429	23.7977	0.0440	-0.0159	-0.4226
+HG002 real PCR-plus vs PCR-free	reads inside + depth	300-999	0.2256	3.7393	23.7977	0.1293	0.2485	0.8082
+HG002 real PCR-plus vs PCR-free	reads inside + depth	>=1000	0.5012	13.8110	23.7977	0.3920	0.5249	0.8221
+HG002 real PCR-plus vs PCR-free	reads inside + depth	all	0.3254	1.0785	23.7977	0.2358	0.3550	0.7513
+HG002 real PCR-plus vs PCR-free	n_spanning_norm only	0	-1.6101	0.1081	23.3471	-1.4419	-0.5073	-0.1800
+HG002 real PCR-plus vs PCR-free	n_spanning_norm only	1-24	-0.2778	0.2548	23.3471	-0.2712	0.0822	-0.0186
+HG002 real PCR-plus vs PCR-free	n_spanning_norm only	25-99	-0.1151	0.7192	23.3471	-0.0050	0.0131	-6.0973
+HG002 real PCR-plus vs PCR-free	n_spanning_norm only	100-299	-0.0892	1.6886	23.3471	0.0440	-0.0159	2.2237
+HG002 real PCR-plus vs PCR-free	n_spanning_norm only	300-999	0.0972	4.3593	23.3471	0.1293	0.2485	-0.2695
+HG002 real PCR-plus vs PCR-free	n_spanning_norm only	>=1000	0.4005	16.6002	23.3471	0.3920	0.5249	0.0643
+HG002 real PCR-plus vs PCR-free	n_spanning_norm only	all	0.2123	1.2593	23.3471	0.2358	0.3550	-0.1971
+HG002 real PCR-plus vs PCR-free	sample-level only	0	-1.4166	0.1000	23.7228	-1.4419	-0.5073	0.0271
+HG002 real PCR-plus vs PCR-free	sample-level only	1-24	-0.2540	0.2500	23.7228	-0.2712	0.0822	0.0488
+HG002 real PCR-plus vs PCR-free	sample-level only	25-99	0.0323	0.6241	23.7228	-0.0050	0.0131	2.0619
+HG002 real PCR-plus vs PCR-free	sample-level only	100-299	0.0778	1.4296	23.7228	0.0440	-0.0159	-0.5660
+HG002 real PCR-plus vs PCR-free	sample-level only	300-999	0.1499	4.1051	23.7228	0.1293	0.2485	0.1723
+HG002 real PCR-plus vs PCR-free	sample-level only	>=1000	0.4247	15.9301	23.7228	0.3920	0.5249	0.2464
+HG002 real PCR-plus vs PCR-free	sample-level only	all	0.2657	1.1739	23.7228	0.2358	0.3550	0.2510
+HG002 chosen-pairs copy of PCR-plus fragments	nothing	0	-0.1001	0.0455	24.2027	-0.1001	-0.0040	0.0000
+HG002 chosen-pairs copy of PCR-plus fragments	nothing	1-24	0.0633	0.1867	24.2027	0.0633	0.2047	0.0000
+HG002 chosen-pairs copy of PCR-plus fragments	nothing	25-99	-0.0046	0.6479	24.2027	-0.0046	-0.0037	0.0000
+HG002 chosen-pairs copy of PCR-plus fragments	nothing	100-299	-0.0014	1.5524	24.2027	-0.0014	-0.0088	-0.0000
+HG002 chosen-pairs copy of PCR-plus fragments	nothing	300-999	0.1254	4.2230	24.2027	0.1254	0.2407	0.0000
+HG002 chosen-pairs copy of PCR-plus fragments	nothing	>=1000	0.2754	20.0647	24.2027	0.2754	0.5132	0.0000
+HG002 chosen-pairs copy of PCR-plus fragments	nothing	all	0.1873	1.2993	24.2027	0.1873	0.3551	0.0000
+HG002 chosen-pairs copy of PCR-plus fragments	everything	0	-0.0040	0.0416	23.7000	-0.1001	-0.0040	1.0000
+HG002 chosen-pairs copy of PCR-plus fragments	everything	1-24	0.2047	0.1586	23.7000	0.0633	0.2047	1.0000
+HG002 chosen-pairs copy of PCR-plus fragments	everything	25-99	-0.0037	0.6473	23.7000	-0.0046	-0.0037	1.0000
+HG002 chosen-pairs copy of PCR-plus fragments	everything	100-299	-0.0088	1.5640	23.7000	-0.0014	-0.0088	1.0000
+HG002 chosen-pairs copy of PCR-plus fragments	everything	300-999	0.2407	3.6664	23.7000	0.1254	0.2407	1.0000
+HG002 chosen-pairs copy of PCR-plus fragments	everything	>=1000	0.5132	13.4795	23.7000	0.2754	0.5132	1.0000
+HG002 chosen-pairs copy of PCR-plus fragments	everything	all	0.3551	1.0310	23.7000	0.1873	0.3551	1.0000
+HG002 chosen-pairs copy of PCR-plus fragments	pairs crossing only	0	-0.0307	0.0427	23.9698	-0.1001	-0.0040	0.7222
+HG002 chosen-pairs copy of PCR-plus fragments	pairs crossing only	1-24	0.1496	0.1695	23.9698	0.0633	0.2047	0.6105
+HG002 chosen-pairs copy of PCR-plus fragments	pairs crossing only	25-99	-0.0943	0.7058	23.9698	-0.0046	-0.0037	-93.5000
+HG002 chosen-pairs copy of PCR-plus fragments	pairs crossing only	100-299	-0.1011	1.7070	23.9698	-0.0014	-0.0088	13.4000
+HG002 chosen-pairs copy of PCR-plus fragments	pairs crossing only	300-999	0.1273	4.2142	23.9698	0.1254	0.2407	0.0157
+HG002 chosen-pairs copy of PCR-plus fragments	pairs crossing only	>=1000	0.2917	19.6147	23.9698	0.2754	0.5132	0.0683
+HG002 chosen-pairs copy of PCR-plus fragments	pairs crossing only	all	0.1855	1.3021	23.9698	0.1873	0.3551	-0.0104
+HG002 chosen-pairs copy of PCR-plus fragments	all except pairs crossing	0	-0.0454	0.0433	23.9310	-0.1001	-0.0040	0.5694
+HG002 chosen-pairs copy of PCR-plus fragments	all except pairs crossing	1-24	0.0918	0.1811	23.9310	0.0633	0.2047	0.2016
+HG002 chosen-pairs copy of PCR-plus fragments	all except pairs crossing	25-99	0.0471	0.6146	23.9310	-0.0046	-0.0037	54.0000
+HG002 chosen-pairs copy of PCR-plus fragments	all except pairs crossing	100-299	0.0745	1.4348	23.9310	-0.0014	-0.0088	-10.2000
+HG002 chosen-pairs copy of PCR-plus fragments	all except pairs crossing	300-999	0.2378	3.6806	23.9310	0.1254	0.2407	0.9744
+HG002 chosen-pairs copy of PCR-plus fragments	all except pairs crossing	>=1000	0.5098	13.5733	23.9310	0.2754	0.5132	0.9858
+HG002 chosen-pairs copy of PCR-plus fragments	all except pairs crossing	all	0.3591	1.0247	23.9310	0.1873	0.3551	1.0236
+HG002 chosen-pairs copy of PCR-plus fragments	reads inside + depth	0	-0.0507	0.0435	23.7384	-0.1001	-0.0040	0.5139
+HG002 chosen-pairs copy of PCR-plus fragments	reads inside + depth	1-24	0.0641	0.1866	23.7384	0.0633	0.2047	0.0058
+HG002 chosen-pairs copy of PCR-plus fragments	reads inside + depth	25-99	0.0021	0.6436	23.7384	-0.0046	-0.0037	7.0000
+HG002 chosen-pairs copy of PCR-plus fragments	reads inside + depth	100-299	0.0388	1.4902	23.7384	-0.0014	-0.0088	-5.4000
+HG002 chosen-pairs copy of PCR-plus fragments	reads inside + depth	300-999	0.2247	3.7436	23.7384	0.1254	0.2407	0.8614
+HG002 chosen-pairs copy of PCR-plus fragments	reads inside + depth	>=1000	0.4845	14.2734	23.7384	0.2754	0.5132	0.8794
+HG002 chosen-pairs copy of PCR-plus fragments	reads inside + depth	all	0.3341	1.0646	23.7384	0.1873	0.3551	0.8748
+HG002 chosen-pairs copy of PCR-plus fragments	n_spanning_norm only	0	-0.1055	0.0458	24.0173	-0.1001	-0.0040	-0.0556
+HG002 chosen-pairs copy of PCR-plus fragments	n_spanning_norm only	1-24	0.1022	0.1790	24.0173	0.0633	0.2047	0.2752
+HG002 chosen-pairs copy of PCR-plus fragments	n_spanning_norm only	25-99	-0.0725	0.6917	24.0173	-0.0046	-0.0037	-70.8333
+HG002 chosen-pairs copy of PCR-plus fragments	n_spanning_norm only	100-299	-0.0869	1.6850	24.0173	-0.0014	-0.0088	11.4923
+HG002 chosen-pairs copy of PCR-plus fragments	n_spanning_norm only	300-999	0.1366	4.1690	24.0173	0.1254	0.2407	0.0969
+HG002 chosen-pairs copy of PCR-plus fragments	n_spanning_norm only	>=1000	0.2907	19.6422	24.0173	0.2754	0.5132	0.0642
+HG002 chosen-pairs copy of PCR-plus fragments	n_spanning_norm only	all	0.1872	1.2993	24.0173	0.1873	0.3551	-0.0001
+HG002 chosen-pairs copy of PCR-plus fragments	sample-level only	0	-0.1041	0.0457	24.4082	-0.1001	-0.0040	-0.0417
+HG002 chosen-pairs copy of PCR-plus fragments	sample-level only	1-24	0.0805	0.1833	24.4082	0.0633	0.2047	0.1221
+HG002 chosen-pairs copy of PCR-plus fragments	sample-level only	25-99	0.0331	0.6236	24.4082	-0.0046	-0.0037	39.3333
+HG002 chosen-pairs copy of PCR-plus fragments	sample-level only	100-299	0.0054	1.5420	24.4082	-0.0014	-0.0088	-0.9077
+HG002 chosen-pairs copy of PCR-plus fragments	sample-level only	300-999	0.1128	4.2839	24.4082	0.1254	0.2407	-0.1095
+HG002 chosen-pairs copy of PCR-plus fragments	sample-level only	>=1000	0.2591	20.5173	24.4082	0.2754	0.5132	-0.0687
+HG002 chosen-pairs copy of PCR-plus fragments	sample-level only	all	0.1790	1.3125	24.4082	0.1873	0.3551	-0.0493
+HG005 real PCR-plus vs PCR-free	nothing	0	-0.4034	0.0317	23.4652	-0.4034	-0.3130	0.0000
+HG005 real PCR-plus vs PCR-free	nothing	1-24	-0.0099	0.1787	23.4652	-0.0099	0.1021	0.0000
+HG005 real PCR-plus vs PCR-free	nothing	25-99	-0.0939	0.7297	23.4652	-0.0939	-0.0175	0.0000
+HG005 real PCR-plus vs PCR-free	nothing	100-299	-0.0306	1.5419	23.4652	-0.0306	0.0065	0.0000
+HG005 real PCR-plus vs PCR-free	nothing	300-999	0.0665	4.3149	23.4652	0.0665	0.1895	0.0000
+HG005 real PCR-plus vs PCR-free	nothing	>=1000	0.3206	18.6449	23.4652	0.3206	0.4506	0.0000
+HG005 real PCR-plus vs PCR-free	nothing	all	0.1900	1.2599	23.4652	0.1900	0.3052	0.0000
+HG005 real PCR-plus vs PCR-free	everything	0	-0.3130	0.0297	23.7336	-0.4034	-0.3130	1.0000
+HG005 real PCR-plus vs PCR-free	everything	1-24	0.1021	0.1589	23.7336	-0.0099	0.1021	1.0000
+HG005 real PCR-plus vs PCR-free	everything	25-99	-0.0175	0.6787	23.7336	-0.0939	-0.0175	1.0000
+HG005 real PCR-plus vs PCR-free	everything	100-299	0.0065	1.4863	23.7336	-0.0306	0.0065	1.0000
+HG005 real PCR-plus vs PCR-free	everything	300-999	0.1895	3.7462	23.7336	0.0665	0.1895	1.0000
+HG005 real PCR-plus vs PCR-free	everything	>=1000	0.4506	15.0751	23.7336	0.3206	0.4506	1.0000
+HG005 real PCR-plus vs PCR-free	everything	all	0.3052	1.0807	23.7336	0.1900	0.3052	1.0000
+HG005 real PCR-plus vs PCR-free	pairs crossing only	0	-0.2200	0.0276	23.3155	-0.4034	-0.3130	2.0270
+HG005 real PCR-plus vs PCR-free	pairs crossing only	1-24	-0.0275	0.1818	23.3155	-0.0099	0.1021	-0.1570
+HG005 real PCR-plus vs PCR-free	pairs crossing only	25-99	-0.1572	0.7719	23.3155	-0.0939	-0.0175	-0.8283
+HG005 real PCR-plus vs PCR-free	pairs crossing only	100-299	-0.1559	1.7294	23.3155	-0.0306	0.0065	-3.3738
+HG005 real PCR-plus vs PCR-free	pairs crossing only	300-999	0.0315	4.4764	23.3155	0.0665	0.1895	-0.2839
+HG005 real PCR-plus vs PCR-free	pairs crossing only	>=1000	0.2744	19.9108	23.3155	0.3206	0.4506	-0.3546
+HG005 real PCR-plus vs PCR-free	pairs crossing only	all	0.1395	1.3383	23.3155	0.1900	0.3052	-0.4377
+HG005 real PCR-plus vs PCR-free	all except pairs crossing	0	-0.2103	0.0274	23.8850	-0.4034	-0.3130	2.1351
+HG005 real PCR-plus vs PCR-free	all except pairs crossing	1-24	0.0700	0.1645	23.8850	-0.0099	0.1021	0.7135
+HG005 real PCR-plus vs PCR-free	all except pairs crossing	25-99	0.0120	0.6590	23.8850	-0.0939	-0.0175	1.3859
+HG005 real PCR-plus vs PCR-free	all except pairs crossing	100-299	0.0475	1.4251	23.8850	-0.0306	0.0065	2.1022
+HG005 real PCR-plus vs PCR-free	all except pairs crossing	300-999	0.1639	3.8647	23.8850	0.0665	0.1895	0.7916
+HG005 real PCR-plus vs PCR-free	all except pairs crossing	>=1000	0.4850	14.1319	23.8850	0.3206	0.4506	1.2642
+HG005 real PCR-plus vs PCR-free	all except pairs crossing	all	0.3253	1.0494	23.8850	0.1900	0.3052	1.1750
+HG005 real PCR-plus vs PCR-free	reads inside + depth	0	-0.1809	0.0267	23.7322	-0.4034	-0.3130	2.4595
+HG005 real PCR-plus vs PCR-free	reads inside + depth	1-24	0.0395	0.1699	23.7322	-0.0099	0.1021	0.4408
+HG005 real PCR-plus vs PCR-free	reads inside + depth	25-99	-0.0340	0.6897	23.7322	-0.0939	-0.0175	0.7838
+HG005 real PCR-plus vs PCR-free	reads inside + depth	100-299	0.0133	1.4762	23.7322	-0.0306	0.0065	1.1821
+HG005 real PCR-plus vs PCR-free	reads inside + depth	300-999	0.1511	3.9239	23.7322	0.0665	0.1895	0.6876
+HG005 real PCR-plus vs PCR-free	reads inside + depth	>=1000	0.4713	14.5094	23.7322	0.3206	0.4506	1.1585
+HG005 real PCR-plus vs PCR-free	reads inside + depth	all	0.3071	1.0777	23.7322	0.1900	0.3052	1.0168
+HG005 real PCR-plus vs PCR-free	n_spanning_norm only	0	-0.4083	0.0318	23.3161	-0.4034	-0.3130	-0.0541
+HG005 real PCR-plus vs PCR-free	n_spanning_norm only	1-24	-0.0750	0.1902	23.3161	-0.0099	0.1021	-0.5813
+HG005 real PCR-plus vs PCR-free	n_spanning_norm only	25-99	-0.1770	0.7851	23.3161	-0.0939	-0.0175	-1.0869
+HG005 real PCR-plus vs PCR-free	n_spanning_norm only	100-299	-0.1260	1.6847	23.3161	-0.0306	0.0065	-2.5687
+HG005 real PCR-plus vs PCR-free	n_spanning_norm only	300-999	0.0392	4.4410	23.3161	0.0665	0.1895	-0.2216
+HG005 real PCR-plus vs PCR-free	n_spanning_norm only	>=1000	0.3179	18.7169	23.3161	0.3206	0.4506	-0.0202
+HG005 real PCR-plus vs PCR-free	n_spanning_norm only	all	0.1655	1.2980	23.3161	0.1900	0.3052	-0.2127
+HG005 real PCR-plus vs PCR-free	sample-level only	0	-0.3888	0.0314	23.6017	-0.4034	-0.3130	0.1622
+HG005 real PCR-plus vs PCR-free	sample-level only	1-24	0.0238	0.1727	23.6017	-0.0099	0.1021	0.3003
+HG005 real PCR-plus vs PCR-free	sample-level only	25-99	-0.0324	0.6887	23.6017	-0.0939	-0.0175	0.8040
+HG005 real PCR-plus vs PCR-free	sample-level only	100-299	0.0172	1.4703	23.6017	-0.0306	0.0065	1.2875
+HG005 real PCR-plus vs PCR-free	sample-level only	300-999	0.0921	4.1964	23.6017	0.0665	0.1895	0.2084
+HG005 real PCR-plus vs PCR-free	sample-level only	>=1000	0.3388	18.1449	23.6017	0.3206	0.4506	0.1401
+HG005 real PCR-plus vs PCR-free	sample-level only	all	0.2162	1.2192	23.6017	0.1900	0.3052	0.2274
+HG005 chosen-pairs copy of PCR-plus fragments	nothing	0	-0.0342	0.0234	24.0572	-0.0342	-0.2298	-0.0000
+HG005 chosen-pairs copy of PCR-plus fragments	nothing	1-24	0.0250	0.1725	24.0572	0.0250	0.1021	0.0000
+HG005 chosen-pairs copy of PCR-plus fragments	nothing	25-99	-0.0343	0.6899	24.0572	-0.0343	-0.0233	0.0000
+HG005 chosen-pairs copy of PCR-plus fragments	nothing	100-299	0.0218	1.4634	24.0572	0.0218	0.0154	-0.0000
+HG005 chosen-pairs copy of PCR-plus fragments	nothing	300-999	0.1423	3.9646	24.0572	0.1423	0.1969	0.0000
+HG005 chosen-pairs copy of PCR-plus fragments	nothing	>=1000	0.3079	18.9911	24.0572	0.3079	0.4613	0.0000
+HG005 chosen-pairs copy of PCR-plus fragments	nothing	all	0.2104	1.2282	24.0572	0.2104	0.3137	0.0000
+HG005 chosen-pairs copy of PCR-plus fragments	everything	0	-0.2298	0.0278	23.7473	-0.0342	-0.2298	1.0000
+HG005 chosen-pairs copy of PCR-plus fragments	everything	1-24	0.1021	0.1589	23.7473	0.0250	0.1021	1.0000
+HG005 chosen-pairs copy of PCR-plus fragments	everything	25-99	-0.0233	0.6826	23.7473	-0.0343	-0.0233	1.0000
+HG005 chosen-pairs copy of PCR-plus fragments	everything	100-299	0.0154	1.4730	23.7473	0.0218	0.0154	1.0000
+HG005 chosen-pairs copy of PCR-plus fragments	everything	300-999	0.1969	3.7120	23.7473	0.1423	0.1969	1.0000
+HG005 chosen-pairs copy of PCR-plus fragments	everything	>=1000	0.4613	14.7815	23.7473	0.3079	0.4613	1.0000
+HG005 chosen-pairs copy of PCR-plus fragments	everything	all	0.3137	1.0674	23.7473	0.2104	0.3137	1.0000
+HG005 chosen-pairs copy of PCR-plus fragments	pairs crossing only	0	-0.2396	0.0280	23.8870	-0.0342	-0.2298	1.0500
+HG005 chosen-pairs copy of PCR-plus fragments	pairs crossing only	1-24	0.0672	0.1650	23.8870	0.0250	0.1021	0.5480
+HG005 chosen-pairs copy of PCR-plus fragments	pairs crossing only	25-99	-0.0865	0.7247	23.8870	-0.0343	-0.0233	-4.7606
+HG005 chosen-pairs copy of PCR-plus fragments	pairs crossing only	100-299	-0.0489	1.5692	23.8870	0.0218	0.0154	11.0370
+HG005 chosen-pairs copy of PCR-plus fragments	pairs crossing only	300-999	0.1433	3.9598	23.8870	0.1423	0.1969	0.0188
+HG005 chosen-pairs copy of PCR-plus fragments	pairs crossing only	>=1000	0.3197	18.6684	23.8870	0.3079	0.4613	0.0767
+HG005 chosen-pairs copy of PCR-plus fragments	pairs crossing only	all	0.2077	1.2324	23.8870	0.2104	0.3137	-0.0262
+HG005 chosen-pairs copy of PCR-plus fragments	all except pairs crossing	0	-0.2103	0.0274	23.9206	-0.0342	-0.2298	0.9000
+HG005 chosen-pairs copy of PCR-plus fragments	all except pairs crossing	1-24	0.0771	0.1633	23.9206	0.0250	0.1021	0.6760
+HG005 chosen-pairs copy of PCR-plus fragments	all except pairs crossing	25-99	0.0124	0.6588	23.9206	-0.0343	-0.0233	4.2535
+HG005 chosen-pairs copy of PCR-plus fragments	all except pairs crossing	100-299	0.0627	1.4023	23.9206	0.0218	0.0154	-6.3704
+HG005 chosen-pairs copy of PCR-plus fragments	all except pairs crossing	300-999	0.1970	3.7118	23.9206	0.1423	0.1969	1.0010
+HG005 chosen-pairs copy of PCR-plus fragments	all except pairs crossing	>=1000	0.4429	15.2873	23.9206	0.3079	0.4613	0.8799
+HG005 chosen-pairs copy of PCR-plus fragments	all except pairs crossing	all	0.3091	1.0745	23.9206	0.2104	0.3137	0.9555
+HG005 chosen-pairs copy of PCR-plus fragments	reads inside + depth	0	-0.1785	0.0267	23.7446	-0.0342	-0.2298	0.7375
+HG005 chosen-pairs copy of PCR-plus fragments	reads inside + depth	1-24	0.0364	0.1705	23.7446	0.0250	0.1021	0.1480
+HG005 chosen-pairs copy of PCR-plus fragments	reads inside + depth	25-99	-0.0303	0.6872	23.7446	-0.0343	-0.0233	0.3662
+HG005 chosen-pairs copy of PCR-plus fragments	reads inside + depth	100-299	0.0212	1.4643	23.7446	0.0218	0.0154	0.0926
+HG005 chosen-pairs copy of PCR-plus fragments	reads inside + depth	300-999	0.1734	3.8206	23.7446	0.1423	0.1969	0.5702
+HG005 chosen-pairs copy of PCR-plus fragments	reads inside + depth	>=1000	0.4196	15.9265	23.7446	0.3079	0.4613	0.7280
+HG005 chosen-pairs copy of PCR-plus fragments	reads inside + depth	all	0.2823	1.1163	23.7446	0.2104	0.3137	0.6960
+HG005 chosen-pairs copy of PCR-plus fragments	n_spanning_norm only	0	-0.1638	0.0263	23.9220	-0.0342	-0.2298	0.6625
+HG005 chosen-pairs copy of PCR-plus fragments	n_spanning_norm only	1-24	0.0052	0.1760	23.9220	0.0250	0.1021	-0.2560
+HG005 chosen-pairs copy of PCR-plus fragments	n_spanning_norm only	25-99	-0.0973	0.7319	23.9220	-0.0343	-0.0233	-5.7465
+HG005 chosen-pairs copy of PCR-plus fragments	n_spanning_norm only	100-299	-0.0434	1.5611	23.9220	0.0218	0.0154	10.1852
+HG005 chosen-pairs copy of PCR-plus fragments	n_spanning_norm only	300-999	0.1375	3.9865	23.9220	0.1423	0.1969	-0.0870
+HG005 chosen-pairs copy of PCR-plus fragments	n_spanning_norm only	>=1000	0.3211	18.6314	23.9220	0.3079	0.4613	0.0855
+HG005 chosen-pairs copy of PCR-plus fragments	n_spanning_norm only	all	0.2051	1.2364	23.9220	0.2104	0.3137	-0.0510
+HG005 chosen-pairs copy of PCR-plus fragments	sample-level only	0	-0.0269	0.0232	24.2453	-0.0342	-0.2298	-0.0375
+HG005 chosen-pairs copy of PCR-plus fragments	sample-level only	1-24	0.0441	0.1691	24.2453	0.0250	0.1021	0.2480
+HG005 chosen-pairs copy of PCR-plus fragments	sample-level only	25-99	0.0074	0.6621	24.2453	-0.0343	-0.0233	3.8028
+HG005 chosen-pairs copy of PCR-plus fragments	sample-level only	100-299	0.0459	1.4274	24.2453	0.0218	0.0154	-3.7593
+HG005 chosen-pairs copy of PCR-plus fragments	sample-level only	300-999	0.1461	3.9468	24.2453	0.1423	0.1969	0.0702
+HG005 chosen-pairs copy of PCR-plus fragments	sample-level only	>=1000	0.3059	19.0464	24.2453	0.3079	0.4613	-0.0131
+HG005 chosen-pairs copy of PCR-plus fragments	sample-level only	all	0.2160	1.2194	24.2453	0.2104	0.3137	0.0542

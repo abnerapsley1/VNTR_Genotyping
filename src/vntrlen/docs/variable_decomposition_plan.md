@@ -1342,6 +1342,33 @@ pairs.**  Two different mechanisms, so two different fixes.
   also changes PCR) before building a fix for (2).
 - Script `validation/fragment_features/complement.py` (everything-but-one and pairs of groups).
 
+**Step 1b, the real-library check (2027-01-02; `validation/fragment_features/realcheck.py`,
+`fragment_features_real_{signals,swap}.tsv`).**  Real Google PCR-plus (middle fragment ~303 bp) vs PCR-free
+(380 / 366 bp), same person, lab and depth (~25x), side by side with section 6's chosen-pairs copy of the PCR-plus
+fragment spread.
+
+| Signal (median changed / base) | HG002 real | HG002 chosen pairs | HG005 real | HG005 chosen pairs | chance |
+|---|---|---|---|---|---|
+| pairs crossing (`n_spanning_norm`) | 0.64 | 0.68 | 0.70 | 0.75 | 1.00 |
+| reads inside (`irr_count_norm`) | **0.94** | **1.02** | **0.93** | **1.02** | 1.00 |
+| depth in the repeat (`array_depth_d20_norm`) | **0.96** | **1.01** | **0.96** | **1.01** | 1.00 |
+| anchored reads inside | 0.60 | 1.00 | 0.54 | 1.00 | 0.95-0.96 |
+| MAPQ-0 share at the repeat | 0.81 | 1.00 | 0.81 | 1.00 | 0.97 |
+
+- **Crossing pairs: the chosen-pairs method copies the real library well** (x0.64-0.70 real vs x0.68-0.75).
+- **Reads inside and depth in the repeat: opposite directions.**  The real shorter library has *fewer* reads in
+  repeats (-4 to -6%; section 6's "PCR-plus loses ~7% of reads inside repeats"); the chosen-pairs copies have
+  *more* (+1 to +2%, +8.5% in repeats >= 1,000 bp).  So the short-fragment "reads inside / depth go up" of step 1
+  is mostly **a side effect of how the copies were made**, not of shorter fragments.  The real drop is PCR-related
+  (section 6/7 territory), not fragment length.
+- **What carries the damage in the real library:** reads inside + depth (75-100% recovered when put back), not
+  crossing pairs (putting the real crossing-pair values back *lowers* the score by 0.03-0.05: the model seems to
+  partly balance the two errors).
+- **Consequence for the fix:** fragment length hurts mainly **through the crossing-pair count when fragments are
+  longer** (Element long insert: 84-91% of the damage).  The fix below targets that.  For shorter real libraries
+  the crossing-pair count also falls (x0.64-0.70), and a fragment-proof count should remove that part too; the
+  remaining read-loss in repeats belongs to the PCR/GC fix.
+
 ---
 
 ## 11. Order, effort and output (real-read phase; superseded for now by section 0)
