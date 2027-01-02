@@ -98,10 +98,17 @@ def has_pairs(feat: pl.DataFrame) -> bool:
         float(feat["n_spanning"].fill_null(0).sum()) > 0
 
 
-def count_fix(feat: pl.DataFrame, geo: Geometry, L: np.ndarray, shift: bool = True) -> pl.DataFrame:
-    """fix 1 / 1r: crossing-pair count (and middle-length shift) on the reference fragment scale at lengths L"""
+COUNT_CAP = 2.0   # upper limit on the count factor (chosen on the design set, 2027-01-02: narrow HiSeq X
+#                   libraries have almost no fragments long enough to cross a 300-500 bp repeat, so G_ref/G_s
+#                   explodes, up to 10^7 at 500 bp for A2; capping at 2 fixed A2/A3 and changed nothing else)
+
+
+def count_fix(feat: pl.DataFrame, geo: Geometry, L: np.ndarray, shift: bool = True,
+              cap: float | None = None) -> pl.DataFrame:
+    """fix 1 / 1r: crossing-pair count (and middle-length shift) on the reference fragment scale at lengths L.
+    cap: upper limit on the count factor (None = uncapped, as section 10a)."""
     Lc = np.minimum(np.maximum(L, 0.0), L_CAP)
-    fac = np.interp(Lc, GRID, geo.count)
+    fac = np.interp(Lc, GRID, geo.count if cap is None else np.minimum(geo.count, cap))
     out = feat.with_columns(n_spanning_norm=pl.col("n_spanning_norm") * pl.Series(fac),
                             n_spanning=pl.col("n_spanning") * pl.Series(fac))
     if shift:
@@ -110,7 +117,7 @@ def count_fix(feat: pl.DataFrame, geo: Geometry, L: np.ndarray, shift: bool = Tr
     return out
 
 
-def map_lengths(feat: pl.DataFrame, geo: Geometry, L: np.ndarray) -> pl.DataFrame:
+def map_lengths(feat: pl.DataFrame, geo: Geometry, L: np.ndarray, span: np.ndarray | None = None) -> pl.DataFrame:
     """fix 2: the crossing pairs' length statistics as if the library had the reference fragment spread.
 
     Only per-repeat summaries are stored, not the pairs, so one monotone map per repeat is used:
@@ -133,7 +140,8 @@ def map_lengths(feat: pl.DataFrame, geo: Geometry, L: np.ndarray) -> pl.DataFram
             ("spanning_tlen_median", "spanning_tlen_p10", "spanning_tlen_p90", "spanning_tlen_mad",
              "spanning_tlen_shift", "spanning_len_gap", "pa_bp_shift_a1", "pa_bp_shift_a2", "pa_units_a1",
              "pa_units_a2") if c in feat.columns}
-    span = (feat["array_end0"] - feat["array_start0"]).cast(pl.Float64).to_numpy()
+    if span is None:
+        span = (feat["array_end0"] - feat["array_start0"]).cast(pl.Float64).to_numpy()
     per = feat["period"].cast(pl.Float64).to_numpy()
     ok = np.isfinite(med)
     for i in np.unique(gi[ok]):
@@ -168,7 +176,7 @@ def map_lengths(feat: pl.DataFrame, geo: Geometry, L: np.ndarray) -> pl.DataFram
 
 # ------------------------------------------------------------------------------------------------ fix 1r (loop)
 def iterate_own_length(feat: pl.DataFrame, geo: Geometry, loci: pl.DataFrame, predict, n_iter: int = 3,
-                       lengths: bool = False, first: np.ndarray | None = None):
+                       lengths: bool = False, first: np.ndarray | None = None, cap: float | None = None):
     """fix 1r.  predict(feat) -> est_units per row (NaN where no call).  Starts from the model's call on the
     table as given (the unadjusted first pass, or `first` if supplied), then: L* = est x bp_per_unit / 2 (panel
     L* where there is no call), adjust the original table with it, re-run, repeat.  lengths=True also applies
@@ -180,7 +188,7 @@ def iterate_own_length(feat: pl.DataFrame, geo: Geometry, loci: pl.DataFrame, pr
     out = []
     for k in range(1, n_iter + 1):
         L = np.where(np.isfinite(est), est * bpu / 2, Lp)
-        t = count_fix(feat, geo, L, shift=not lengths)
+        t = count_fix(feat, geo, L, shift=not lengths, cap=cap)
         if lengths:
             t = map_lengths(t, geo, L)
         est = predict(t)
@@ -341,6 +349,23 @@ def ruler_fix(feat: pl.DataFrame, ref: pl.DataFrame, use_len: bool = True,
         new[s] = x / fac
         info[s] = float(np.median(fac))
     return feat.with_columns([pl.Series(s, v).cast(feat.schema[s]) for s, v in new.items()]), info
+
+
+def lengths_table(tbl: pl.DataFrame, hist_for, ref_hist, loci: pl.DataFrame, rl: float = R0,
+                  count: bool = True) -> pl.DataFrame:
+    """fix 2 (with fix 1's count when count=True) for a training table (many people, all 150-base reads):
+    each person's rows with that person's own fragment histogram hist_for(sample_id); panel L*."""
+    info = loci.select("locus_id", _Lp=pl.col("cov_mean_combined_units") * pl.col("bp_per_unit") / 2,
+                       _span=(pl.col("end") - pl.col("start")).cast(pl.Float64))
+    parts = []
+    for (sid,), g in tbl.group_by("sample_id", maintain_order=True):
+        j = g.select("locus_id").join(info, on="locus_id", how="left", maintain_order="left")
+        L = np.nan_to_num(j["_Lp"].to_numpy().astype(float), nan=0.0)
+        geo = Geometry(hist_for(sid), ref_hist, rl)
+        if count:
+            g = count_fix(g, geo, L, shift=False)
+        parts.append(map_lengths(g, geo, L, span=j["_span"].to_numpy().astype(float)))
+    return pl.concat(parts)
 
 
 def ruler_fix_table(tbl: pl.DataFrame, ref: pl.DataFrame, use_len: bool = True) -> pl.DataFrame:

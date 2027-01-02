@@ -11,7 +11,10 @@ Variants per sample (fixes.py has the formulas):
   fix3_gp         read-loss factor at the rulers, bins GC x motif length
   fix3_gpl        ... x repeat length
   fix5            reads-inside signals converted to 150-base reads
-  combined        5 -> 3 (design choice) -> own-length loop (count + fix2 lengths), 3 iterations
+  round 3 (after the design check found the count factor exploding for narrow libraries, upper cap 2):
+  fix1_cap2, fix1+2_cap2, fix1r_cap2 (2 iterations), combined_cap2 (5 -> own-length loop with capped count + fix2)
+  combined_gp/_gpl  5 -> 3 (gp or gpl bins) -> own-length loop (count + fix2 lengths), 3 iterations; which of the
+                  two is reported is chosen on the design set; combined_5+3_* = the first pass of that loop
 
 Fairness: design choices (fix 3 bins, number of iterations) are made on the design set only (26 interval-group
 people, Google HG002 A0-A3, HiSeq 2500 G); everything else is held back and scored with the same settings.
@@ -207,8 +210,8 @@ def run_sample(job) -> tuple[list[dict], dict]:
         seen.append(c)
         return e
 
-    est0 = rec("shipped", feat)
-    pairs = fx.has_pairs(feat) and smp["hist"] is not None
+    est0 = rec("shipped", feat) if "shipped" in variants else predict(feat)[0]
+    pairs = fx.has_pairs(feat) and smp["hist"] is not None and float(np.sum(smp["hist"][1])) > 0
     Lp = fx.lstar_panel(feat, loci)
     geo = fx.Geometry(smp["hist"], _W["H"]["REF"], fx.read_length(feat)) if pairs else None
     if "fix1" in variants and pairs:
@@ -235,39 +238,83 @@ def run_sample(job) -> tuple[list[dict], dict]:
     if "fix5" in variants:
         rec("fix5", fx.readlen_fix(feat, loci))
     if "combined" in variants:
+        for v in ("gp", "gpl"):
+            t = fx.readlen_fix(feat, loci)
+            t = fx.ruler_fix(t, ref, use_len=(v == "gpl"))[0]
+            if pairs:
+                e1 = rec(f"combined_5+3_{v}", t)
+                seen.clear()
+                res = fx.iterate_own_length(t, geo, loci, predfn, n_iter=iters, lengths=True, first=e1)
+                rec(f"combined_{v}", est_calls=(res[-1][2], seen[-1]))
+            else:
+                rec(f"combined_{v}", t)
+    # second round (after the design check: the sparse anchored count made fix 3's factors unstable)
+    noanc = [x for x in fx.RULER_SIGNALS if x != "anchored_irr_count_norm"]
+    if "fix3_noanc_gp" in variants:
+        t, inf = fx.ruler_fix(feat, ref, use_len=False, signals=noanc)
+        info["fix3_noanc_gp_factors"] = {k: round(x, 4) for k, x in inf.items()}
+        rec("fix3_noanc_gp", t)
+    for v in ("combined_no3", "combined_noanc_gp"):
+        if v not in variants:
+            continue
         t = fx.readlen_fix(feat, loci)
-        t = fx.ruler_fix(t, ref, use_len=(fix3 == "gpl"))[0]
+        if v == "combined_noanc_gp":
+            t = fx.ruler_fix(t, ref, use_len=False, signals=noanc)[0]
         if pairs:
-            e1 = rec("combined_5+3", t)
+            e1 = rec(f"{v}_first_pass", t)
             seen.clear()
             res = fx.iterate_own_length(t, geo, loci, predfn, n_iter=iters, lengths=True, first=e1)
-            rec("combined", est_calls=(res[-1][2], seen[-1]))
+            rec(v, est_calls=(res[-1][2], seen[-1]))
         else:
-            rec("combined", t)
+            rec(v, t)
+    # third round (after the design check: the count factor explodes for narrow libraries; upper cap 2)
+    cap = fx.COUNT_CAP
+    if pairs and "fix1_cap2" in variants:
+        rec("fix1_cap2", fx.count_fix(feat, geo, Lp, cap=cap))
+    if pairs and "fix1+2_cap2" in variants:
+        rec("fix1+2_cap2", fx.map_lengths(fx.count_fix(feat, geo, Lp, shift=False, cap=cap), geo, Lp))
+    if pairs and "fix1r_cap2" in variants:
+        seen.clear()
+        res = fx.iterate_own_length(feat, geo, loci, predfn, n_iter=iters, first=est0, cap=cap)
+        rec("fix1r_cap2", est_calls=(res[-1][2], seen[-1]))
+    if "combined_cap2" in variants:
+        t = fx.readlen_fix(feat, loci)
+        if pairs:
+            e1 = rec("combined_cap2_first_pass", t)
+            seen.clear()
+            res = fx.iterate_own_length(t, geo, loci, predfn, n_iter=iters, lengths=True, first=e1, cap=cap)
+            rec("combined_cap2", est_calls=(res[-1][2], seen[-1]))
+        else:
+            rec("combined_cap2", t)
     info["seconds"] = round(time.time() - t0)
     print(smp["label"], info["seconds"], "s", [(r["variant"], round(r["improvement"], 3)) for r in rows
                                                 if r["spread"] == "all"], flush=True)
     return rows, info
 
 
-VARIANTS = ["fix1", "fix1r", "fix2", "fix1+2", "fix3_gp", "fix3_gpl", "fix5", "combined"]
+VARIANTS = ["shipped", "fix1", "fix1r", "fix2", "fix1+2", "fix3_gp", "fix3_gpl", "fix5", "combined"]
+VARIANTS_V2 = ["fix3_noanc_gp", "combined_no3", "combined_noanc_gp"]
+VARIANTS_V3 = ["fix1_cap2", "fix1+2_cap2", "fix1r_cap2", "combined_cap2"]
 
 
-def run(group: str, fix3: str, iters: int, procs: int, only: str | None = None):
+def run(group: str, fix3: str, iters: int, procs: int, only: str | None = None, kinds: str | None = None,
+        variants: list[str] = VARIANTS, tag: str = ""):
     S = [s for s in samples() if s["group"] == group]
     if only:
         S = [s for s in S if only in s["label"]]
+    if kinds:
+        S = [s for s in S if s["kind"] in kinds.split(",")]
     print(len(S), "samples in", group, flush=True)
-    out = fx.SFW / f"stage_a_{group}.parquet"
+    out = fx.SFW / f"stage_a_{group}{tag}.parquet"
     done_rows, done_info = [], []
     if out.exists():                                       # resumable
         old = pl.read_parquet(out)
         done = set(old["sample"].unique())
         done_rows = old.to_dicts()
         S = [s for s in S if s["label"] not in done]
-        inf = fx.SFW / f"stage_a_{group}_info.jsonl"
+        inf = fx.SFW / f"stage_a_{group}{tag}_info.jsonl"
         done_info = [json.loads(x) for x in open(inf)] if inf.exists() else []
-    jobs = [(s, VARIANTS, fix3, iters) for s in S]
+    jobs = [(s, variants, fix3, iters) for s in S]
     rows, infos = list(done_rows), list(done_info)
     with mp.get_context("spawn").Pool(procs, initializer=_init) as pool:
         for i, (r, inf) in enumerate(pool.imap_unordered(run_sample, jobs)):
@@ -275,11 +322,11 @@ def run(group: str, fix3: str, iters: int, procs: int, only: str | None = None):
             infos.append(inf)
             if i % 5 == 4 or i == len(jobs) - 1:
                 pl.DataFrame(rows).write_parquet(out)
-                with open(fx.SFW / f"stage_a_{group}_info.jsonl", "w") as fh:
+                with open(fx.SFW / f"stage_a_{group}{tag}_info.jsonl", "w") as fh:
                     fh.writelines(json.dumps(x) + "\n" for x in infos)
     if rows:
         pl.DataFrame(rows).write_parquet(out)
-        with open(fx.SFW / f"stage_a_{group}_info.jsonl", "w") as fh:
+        with open(fx.SFW / f"stage_a_{group}{tag}_info.jsonl", "w") as fh:
             fh.writelines(json.dumps(x) + "\n" for x in infos)
 
 
@@ -302,9 +349,9 @@ def setname(label: str) -> str:
 
 
 def table():
-    parts = [pl.read_parquet(f) for f in (fx.SFW / "stage_a_design.parquet", fx.SFW / "stage_a_held.parquet")
-             if f.exists()]
-    d = pl.concat(parts, how="diagonal_relaxed")
+    parts = [pl.read_parquet(fx.SFW / f"stage_a_{g}{t}.parquet") for g in ("design", "held") for t in ("", "_v2", "_v3")
+             if (fx.SFW / f"stage_a_{g}{t}.parquet").exists()]
+    d = pl.concat(parts, how="diagonal_relaxed").unique(["sample", "variant", "spread"], keep="first")
     d.write_csv(FIG / "signal_fixes_stage_a.tsv", separator="\t", float_precision=4)
     base = d.filter(pl.col("variant") == "shipped").select("sample", "spread", shipped=pl.col("improvement"))
     d = d.join(base, on=["sample", "spread"]).with_columns(change=pl.col("improvement") - pl.col("shipped"),
@@ -324,6 +371,9 @@ def main():
     ap.add_argument("--iters", type=int, default=3)
     ap.add_argument("--procs", type=int, default=5)
     ap.add_argument("--only")
+    ap.add_argument("--round", choices=["1", "2", "3", "both"], default="1",
+                    help="1: first variant list; 2: second-round variants only (own file, _v2); both: all, main file")
+    ap.add_argument("--kinds", help="comma-separated sample kinds to run now (the rest later; resumable)")
     x = ap.parse_args()
     if x.what == "table":
         table()
@@ -332,7 +382,8 @@ def main():
         for s in samples():
             print(s["group"], s["kind"], s["label"], s["hist_src"])
         return
-    run(x.what, x.fix3, x.iters, x.procs, x.only)
+    v = {"1": VARIANTS, "2": VARIANTS_V2, "3": VARIANTS_V3, "both": VARIANTS + VARIANTS_V2}[x.round]
+    run(x.what, x.fix3, x.iters, x.procs, x.only, x.kinds, v, {"2": "_v2", "3": "_v3"}.get(x.round, ""))
 
 
 if __name__ == "__main__":

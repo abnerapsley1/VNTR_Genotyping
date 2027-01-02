@@ -1541,11 +1541,11 @@ read-length and error copies improve and the 52 test people do not get worse.  E
 
 | # | Fix | Status |
 |---|---|---|
-| 1r | Crossing-pair count: expected count from the person's own first-pass length (not the panel average) | pending |
-| 2 | Crossing-pair lengths measured against the sample's own fragment spread | pending |
-| 3 | Per-sample read-loss factor from stable repeats, incl. reads inside (differs from the 2026-12-23 self-calibration, which corrected depth only, only beyond a tolerance, no retraining) | pending |
+| 1r | Crossing-pair count: expected count from the person's own first-pass length (not the panel average) | stage (a) done: no gain over 10a's panel-length fix (+-0.01); not retrained.  Found on the way: the count factor must be capped (2) for narrow libraries |
+| 2 | Crossing-pair lengths measured against the sample's own fragment spread | stage (a) done: helps other labs' 0-24 bp groups (+0.4 to +3 at 0 bp), test people unchanged; retrain (stage b) queued behind the fragment retrain |
+| 3 | Per-sample read-loss factor from stable repeats, incl. reads inside (differs from the 2026-12-23 self-calibration, which corrected depth only, only beyond a tolerance, no retraining) | stage (a) done: worse on every other-lab dataset (-0.02 to -0.09) though it halves the average under-call; dropped, not retrained |
 | 4 | Error-tolerant "read inside the repeat" test (ExpansionHunter-style weighted match) | kcov rule 2-3x more stable to errors and on HiSeq X; ExpansionHunter's rule unsuitable; step 3 (re-count + retrain) running |
-| 5 | Read length built into the reads-inside count | pending |
+| 5 | Read length built into the reads-inside count | stage (a) done: big win for shorter reads (100 bases -0.59 -> +0.05; HiSeq 2500 2x126 +0.23); hurts reads longer than 150; no retrain needed (training is all 150) |
 
 Details and results of each fix go under its own heading below.
 
@@ -1607,6 +1607,177 @@ left after the conversion (1.00 = fixed), by the person's true repeat length (HG
   reads: reads partly in a repeat-like flank pass the rule); and for 250-base reads, repeats shorter than ~200 bp
   (nothing is inside a 250-base read there, so there is nothing to convert).  `anchored_irr_count_norm` follows
   the count only roughly (x0.65-1.4 left).
+
+**Stage (a) results (2027-01-02; shipped models, no retraining; `stage_a.py`, `signal_fixes_stage_a.tsv` and
+`_summary.tsv`).**  All numbers: change in improvement over guessing vs the shipped models (+ = better), per spread
+group; "all" also shows the shipped level in brackets.  Samples of the two people are averaged.  (In the 0 bp group
+guessing is almost perfect, so small changes in calls give large swings there.)
+
+*In one line:* **read length (fix 5) is the big win: reads cut to 100 bases go from -0.59 to +0.05, HiSeq 2500
+2x126 from -0.75 to -0.52; crossing-pair lengths (fix 2) mostly help the 0-24 bp groups of other labs; own
+length (fix 1r) adds nothing over 10a's fix; the ruler read-loss factor (fix 3) makes things worse, like the
+December self-calibration.  Combined: better or equal on every dataset except the 323-base single-end one, the
+52 test people unchanged.**
+
+*Design choices made on the design set only (interval group, A0-A3, G) before the rest was read:*
+- **Count factor cap 2** (new; not in the test list).  For the narrow HiSeq X libraries (A2: 10th-90th percentile
+  fragment 238-388 bp) almost no fragment can cross a 300-500 bp repeat, so the factor G_ref/G_sample explodes
+  (15 at 300 bp, 10^7 at 500 bp) and A2 fell from 0.05 to -0.36.  Upper cap 2 / 3 / 5 on design data: mean 0.052 /
+  0.048 / 0.040 (uncapped -0.004); cap 2 chosen.  It changes nothing for A0, A1, G.  (The fragment-fix agent found
+  the same and chose the same limit for fragADJ2, with a slightly different form: it stops L* where the factor
+  reaches 2.)  All "fix 1" numbers below use the cap.
+- **Own-length loop: 2 rounds.**  The calls settle fast: after round 1 the median repeat moves 0.14 units, after
+  round 2 0.011, after round 3 0.007 (Element long insert: 1.48 -> 0.14 -> 0.04).  Round 2 scored best on design.
+- **Fix 3 without `anchored_irr_count_norm`, bins GC x motif length.**  The first try (all signals) lost 0.02-0.19
+  even on interval-group people: the sparse anchored count gave unstable factors (x0.13 to x1.3 for one person).
+  Without it, GC x motif length and GC x motif x length were equal; the simpler one was kept.  It still lost on
+  every design platform (below), so **fix 3 is left out of the combination.**
+
+**Fix 1 (10a's count + shift, panel length, capped), for reference:**
+
+| Samples | 0 | 1-24 | 25-99 | 100-299 | 300-999 | >=1000 | all |
+|---|---|---|---|---|---|---|---|
+| 26 interval-group people (design) | 0 | 0 | 0 | 0 | 0 | 0 | 0 (0.53) |
+| A0 Google NovaSeq PCR-free (design) | +0.36 | +0.06 | +0.16 | +0.12 | +0.01 | -0.03 | +0.01 (0.40) |
+| A2 Google HiSeq X PCR-free (design) | +0.20 | +0.10 | +0.18 | +0.13 | +0.05 | +0.02 | +0.05 (0.05) |
+| G HiSeq 2500 2x126 (design) | +1.06 | +0.21 | +0.11 | +0.47 | +0.11 | -0.01 | +0.08 (-0.75) |
+| 52 test people (held) | 0 | 0 | 0 | 0 | 0 | 0 | 0 (0.53) |
+| C0-C3 HG005 Google (held, mean) | +0.40 | +0.04 | +0.10 | +0.10 | +0.03 | 0 | +0.03 (0.19) |
+| Element long insert | +2.05 | +0.65 | +1.05 | +2.25 | +0.86 | +0.08 | +0.55 (-1.16) |
+| Google PCR-free 25x | +0.37 | +0.04 | +0.13 | +0.11 | +0.01 | 0 | +0.03 (0.33) |
+| chosen pairs 450/520 bp | +0.26 | +0.06 | +0.24 | +0.33 | +0.10 | +0.01 | +0.08 (0.07) |
+| reads cut to 75 | +0.36 | +0.03 | -0.02 | 0 | 0 | +0.02 | +0.01 (-1.49) |
+
+**Fix 1r (own first-pass length instead of the panel average), change vs fix 1:**
+
+| Samples | 0 | 1-24 | 25-99 | 100-299 | 300-999 | >=1000 | all |
+|---|---|---|---|---|---|---|---|
+| 26 interval-group people (design) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| A0 Google NovaSeq PCR-free (design) | 0 | 0 | 0 | -0.01 | 0 | +0.02 | +0.01 |
+| A3 Google HiSeq X PCR-plus (design) | +0.01 | 0 | +0.01 | +0.02 | +0.01 | 0 | +0.01 |
+| G HiSeq 2500 2x126 (design) | -0.04 | 0 | +0.02 | -0.04 | -0.01 | +0.02 | +0.01 |
+| 52 test people (held) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| C0-C3 HG005 Google (held, mean) | 0 | 0 | 0 | -0.01 | 0 | 0 | 0 |
+| Element long insert | -0.10 | 0 | -0.01 | -0.07 | -0.02 | +0.01 | -0.01 |
+| Google PCR-free 25x | -0.01 | 0 | -0.01 | -0.01 | 0 | +0.02 | +0.01 |
+| chosen pairs 450/520 bp | +0.01 | 0 | -0.01 | -0.02 | 0 | +0.01 | 0 |
+| reads cut to 75 | 0 | -0.01 | -0.03 | -0.09 | -0.05 | -0.01 | -0.03 |
+
+- No gain: +-0.01 overall everywhere; slightly better for >= 1000 bp, slightly worse for 100-999 bp with short reads
+  and for the long insert's 0 bp group.  Only the worst test person (NA19776, fragments 404 bp) loses half as much
+  (-0.011 vs -0.022).  **Not worth a retrain** (it would also need a first-pass call for every training person).
+
+**Fix 2 (crossing pairs' lengths quantile-mapped to the training fragment spread; count untouched):**
+
+| Samples | 0 | 1-24 | 25-99 | 100-299 | 300-999 | >=1000 | all |
+|---|---|---|---|---|---|---|---|
+| 26 interval-group people (design) | 0 | 0 | 0 | 0 | 0 | 0 | 0 (0.53) |
+| A0 Google NovaSeq PCR-free (design) | +0.44 | +0.05 | +0.15 | +0.09 | +0.02 | 0 | +0.03 (0.40) |
+| A1 Google NovaSeq PCR-plus (design) | +1.73 | +0.39 | +0.04 | -0.04 | 0 | -0.01 | +0.02 (0.27) |
+| A2 Google HiSeq X PCR-free (design) | +3.07 | +0.73 | +0.22 | +0.05 | +0.01 | 0 | +0.08 (0.05) |
+| 52 test people (held) | -0.01 | 0 | 0 | 0 | 0 | 0 | 0 (0.53) |
+| C0-C3 HG005 Google (held, mean) | +2.35 | +0.33 | +0.10 | +0.03 | 0 | 0 | +0.03 (0.19) |
+| F MGI (held) | +1.25 | +0.26 | +0.08 | +0.03 | +0.01 | 0 | +0.03 (-0.81) |
+| Element long insert | -0.14 | +0.28 | +0.18 | +0.10 | 0 | 0 | +0.03 (-1.16) |
+| Google PCR-plus 25x | +0.81 | +0.21 | +0.05 | -0.03 | -0.01 | 0 | +0.01 (0.21) |
+| chosen pairs 450/520 bp | +0.19 | +0.03 | +0.18 | +0.16 | +0.03 | +0.02 | +0.05 (0.07) |
+
+- Helps mainly the 0-24 bp groups of other-lab data, a lot where the spread is very different from training
+  (PCR-plus, HiSeq X, MGI: +0.4 to +3 in the 0 bp group); little above 100 bp.  Nothing changes for the 52 test
+  people (-0.001 on average, worst -0.003).  With fix 1 it adds up (see combined).  **Worth a retrain.**
+
+**Fix 3 (ruler read-loss factor), first try with all signals:**
+
+| Samples | 0 | 1-24 | 25-99 | 100-299 | 300-999 | >=1000 | all |
+|---|---|---|---|---|---|---|---|
+| 26 interval-group people (design) | -0.01 | -0.01 | -0.01 | -0.03 | -0.04 | -0.10 | -0.07 (0.53) |
+| A0 Google NovaSeq PCR-free (design) | -0.04 | -0.01 | -0.04 | -0.07 | -0.11 | -0.26 | -0.18 (0.40) |
+| A1 Google NovaSeq PCR-plus (design) | -0.06 | -0.05 | -0.05 | -0.06 | -0.10 | -0.02 | -0.04 (0.27) |
+| 52 test people (held) | -0.02 | -0.01 | -0.02 | -0.03 | -0.04 | -0.13 | -0.09 (0.53) |
+| Google PCR-plus 25x | +0.07 | -0.01 | -0.05 | -0.11 | -0.11 | -0.12 | -0.11 (0.21) |
+| reads cut to 100 | +0.12 | +0.01 | +0.35 | +0.71 | +0.72 | +0.49 | +0.53 (-0.59) |
+| error copies (all) | -0.11 | 0 | -0.05 | -0.14 | -0.18 | -0.23 | -0.19 (0.35) |
+
+**Fix 3 without the anchored count (the version kept):**
+
+| Samples | 0 | 1-24 | 25-99 | 100-299 | 300-999 | >=1000 | all |
+|---|---|---|---|---|---|---|---|
+| 26 interval-group people (design) | 0 | -0.01 | -0.01 | -0.01 | -0.01 | 0 | 0 (0.53) |
+| A0 Google NovaSeq PCR-free (design) | -0.01 | -0.02 | -0.02 | -0.04 | -0.07 | -0.03 | -0.04 (0.40) |
+| A1 Google NovaSeq PCR-plus (design) | -0.06 | -0.05 | -0.05 | -0.04 | -0.08 | 0 | -0.03 (0.27) |
+| G HiSeq 2500 2x126 (design) | +0.77 | +0.05 | +0.12 | +0.15 | 0 | -0.20 | -0.09 (-0.75) |
+| 52 test people (held) | -0.01 | -0.01 | -0.01 | -0.01 | -0.01 | 0 | -0.01 (0.53) |
+| C0-C3 HG005 Google (held, mean) | -0.13 | -0.04 | -0.04 | -0.07 | -0.07 | -0.01 | -0.03 (0.19) |
+| D single-end (held) | -0.69 | -0.15 | -1.34 | -2.90 | -2.38 | -0.68 | -1.27 (-1.48) |
+| Google PCR-plus 25x | +0.05 | -0.01 | -0.04 | -0.08 | -0.09 | -0.01 | -0.04 (0.21) |
+| reads cut to 100 | +0.09 | +0.01 | +0.35 | +0.72 | +0.73 | +0.56 | +0.57 (-0.59) |
+| W2 250-base reads | -0.85 | -0.12 | -0.29 | -0.58 | -0.35 | -0.01 | -0.17 (-0.81) |
+| error copies (all) | -0.11 | 0 | -0.05 | -0.10 | -0.14 | -0.05 | -0.07 (0.35) |
+
+- The rulers do see the read loss: reads inside x0.92 for PCR-plus, x0.95 for Google PCR-free, x0.88 for the
+  heaviest error copy; depth x0.96-0.98.  And dividing by it does remove about half of the average under-call
+  (A1 300-999 bp: -0.80 -> -0.35 units; >= 1000 bp: -8.7 -> -5.9).  But the score gets worse: the loss is not the
+  same at every repeat, so raising all of them adds more scatter than it removes bias.
+- It helps only the read-length copies (shorter reads give more reads inside at every repeat, a uniform change
+  the rulers measure well), and fix 5 does that job better and without rulers.
+- **What is different from the 2026-12-23 self-calibration, and why both fail:** that one corrected depth and the
+  fragment shift beyond a tolerance; this one the full gap, reads inside too, GC x motif bins.  Both assume one
+  factor per bin fits every repeat; at the repeats that matter it does not.  **Not worth a retrain.**
+
+**Fix 5 (reads-inside counts converted to 150-base reads):**
+
+| Samples | 0 | 1-24 | 25-99 | 100-299 | 300-999 | >=1000 | all |
+|---|---|---|---|---|---|---|---|
+| 26 interval-group people (design) | 0 | 0 | 0 | 0 | 0 | 0 | 0 (0.53) |
+| G HiSeq 2500 2x126 (design) | +0.35 | +0.01 | +0.10 | +0.21 | +0.34 | +0.22 | +0.23 (-0.75) |
+| 52 test people (held) | 0 | 0 | 0 | 0 | 0 | 0 | 0 (0.53) |
+| D single-end (held) | +0.10 | -0.10 | -0.28 | -0.31 | -0.32 | -0.12 | -0.19 (-1.48) |
+| reads cut to 126 (same depth) | +0.24 | -0.01 | +0.13 | +0.29 | +0.33 | +0.15 | +0.20 (0.04) |
+| reads cut to 100 | -0.01 | -0.02 | +0.41 | +0.83 | +0.93 | +0.59 | +0.64 (-0.59) |
+| reads cut to 75 | -0.45 | -0.07 | +0.84 | +1.62 | +1.60 | +1.24 | +1.27 (-1.49) |
+| W2 250-base reads | -0.16 | -0.05 | +0.06 | +0.25 | +0.19 | -0.07 | +0.02 (-0.81) |
+
+- Big gains for shorter reads, largest in 25-999 bp (100 bases: +0.41 to +0.93; 75: +0.84 to +1.62); HiSeq 2500
+  2x126 (G) +0.23.  No change for 150/151-base data.
+- **Longer reads do not convert well:** W2 (250 bases) +0.25 at 100-299 bp but -0.16 at 0 bp; D (single-end, 323
+  bases) -0.19 to -0.32 in most groups.  As the check above showed, a read longer than the repeat cannot be
+  "inside", so nothing is there to convert.  Section 4's advice stands for long reads: cut them to 150 first.
+- Training people all have 150-base reads, so fix 5 changes nothing in training: **no retrain needed; apply it
+  at calling time, for reads shorter than 150.**
+
+**Combined (fix 5, then the own-length loop with the capped count and fix 2's lengths; no fix 3):**
+
+| Samples | 0 | 1-24 | 25-99 | 100-299 | 300-999 | >=1000 | all |
+|---|---|---|---|---|---|---|---|
+| 26 interval-group people (design) | -0.01 | 0 | 0 | 0 | 0 | 0 | 0 (0.53) |
+| A0 Google NovaSeq PCR-free (design) | +0.45 | +0.09 | +0.17 | +0.12 | +0.01 | 0 | +0.03 (0.40) |
+| A1 Google NovaSeq PCR-plus (design) | +1.80 | +0.41 | +0.12 | +0.04 | +0.02 | +0.01 | +0.05 (0.27) |
+| A2 Google HiSeq X PCR-free (design) | +3.20 | +0.82 | +0.34 | +0.16 | +0.06 | +0.02 | +0.12 (0.05) |
+| A3 Google HiSeq X PCR-plus (design) | 0 | -0.06 | +0.03 | +0.03 | +0.02 | -0.01 | 0 (0.13) |
+| G HiSeq 2500 2x126 (design) | +1.64 | +0.29 | +0.40 | +0.80 | +0.47 | +0.24 | +0.36 (-0.75) |
+| 52 test people (held) | -0.01 | 0 | 0 | 0 | 0 | 0 | 0 (0.53) |
+| C0-C3 HG005 Google (held, mean) | +2.46 | +0.35 | +0.16 | +0.11 | +0.03 | 0 | +0.05 (0.19) |
+| D single-end (held) | +0.10 | -0.10 | -0.28 | -0.31 | -0.32 | -0.12 | -0.19 (-1.48) |
+| E Element (held) | +0.37 | +0.09 | +0.03 | +0.02 | +0.02 | -0.01 | 0 (-0.36) |
+| F MGI (held) | +1.39 | +0.27 | +0.14 | +0.08 | +0.03 | 0 | +0.04 (-0.81) |
+| Element long insert | +2.02 | +0.79 | +1.13 | +2.25 | +0.85 | +0.10 | +0.57 (-1.16) |
+| Element standard | +0.09 | -0.01 | 0 | +0.02 | +0.01 | -0.01 | 0 (-0.34) |
+| Google PCR-free 25x | +0.44 | +0.07 | +0.14 | +0.10 | +0.01 | +0.02 | +0.04 (0.33) |
+| Google PCR-plus 25x | +0.87 | +0.20 | +0.09 | +0.03 | +0.02 | 0 | +0.03 (0.21) |
+| chosen pairs 450/520 bp | +0.27 | +0.09 | +0.27 | +0.32 | +0.10 | +0.03 | +0.09 (0.07) |
+| reads cut to 126 (same depth) | +0.68 | +0.07 | +0.32 | +0.43 | +0.34 | +0.18 | +0.24 (0.04) |
+| reads cut to 100 | +0.52 | +0.11 | +0.60 | +1.00 | +0.92 | +0.62 | +0.70 (-0.59) |
+| reads cut to 75 | +0.32 | +0.09 | +1.02 | +1.76 | +1.58 | +1.26 | +1.31 (-1.49) |
+| W2 250-base reads | -0.16 | -0.03 | +0.08 | +0.25 | +0.18 | -0.07 | +0.02 (-0.81) |
+| error copies (all) | +0.31 | +0.08 | +0.15 | +0.10 | +0.02 | +0.02 | +0.04 (0.35) |
+
+- Better or equal on every dataset but D (the 323-base single-end one, from fix 5).  The 52 test people: -0.001
+  on average, worst NA19776 -0.010 (fix 1 alone -0.022).
+- What stays bad: Element standard (-0.34) and long insert (-0.59 after the fix), MGI (-0.77), HiSeq 2500 (-0.39)
+  and the >= 1000 bp groups, which no fix here reaches.
+
+**Verdicts for stage (b):** fix 2 -> retrain (on top of the fragment agent's fragADJ2); fix 5 -> no retrain
+needed, applied at calling time; fix 1r and fix 3 -> no retrain.
 
 #### 10b-4 (error-tolerant in-repeat reads; `validation/irr_rule/`)
 
