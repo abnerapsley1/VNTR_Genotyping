@@ -2055,7 +2055,7 @@ Middle per-repeat change of reads inside, %, old rule -> kcov 0.85 (held-back pa
 
 - Per-repeat "typical change" is mostly sampling noise: two random halves of one library already differ by 12-13%
   (old) and 10-11% (kcov: it counts more reads, so less noise).
-- Telling lengths apart, across repeats (mean of the 14 read sets with truth, Spearman): old / kcov 0.85 = 0.88 /
+- Telling lengths apart, across repeats (mean over every counted read set with long-read truth, Spearman): old / kcov 0.85 = 0.88 /
   0.89 (0 bp), 0.76 / 0.76, 0.93 / 0.92, 0.88 / 0.87, 0.79 / 0.80, 0.68 / 0.72 (>=1000 bp), all 0.91 / 0.91.
 - **Why Element and MGI move more** (checked read by read on 40 of the worst and 40 random >=1000 bp repeats, HG002):
   the reads kcov adds but the old rule rejects are, in the NovaSeq file, mostly reads with a long soft-clipped
