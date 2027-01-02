@@ -1605,10 +1605,10 @@ read-length and error copies improve and the 52 test people do not get worse.  E
 | # | Fix | Status |
 |---|---|---|
 | 1r | Crossing-pair count: expected count from the person's own first-pass length (not the panel average) | stage (a) done: no gain over 10a's panel-length fix (+-0.01); not retrained.  Found on the way: the count factor must be capped (2) for narrow libraries |
-| 2 | Crossing-pair lengths measured against the sample's own fragment spread | stage (a) done: helps other labs' 0-24 bp groups (+0.4 to +3 at 0 bp), test people unchanged; retrain (stage b) queued behind the fragment retrain |
+| 2 | Crossing-pair lengths measured against the sample's own fragment spread | stage (a) done: helps other labs' 0-24 bp groups; stage (b) retrain `sfLEN` (= fragADJ2 + fix 2): +0.01 overall over fragADJ2, +0.1-0.4 in 0-24 bp for Google data, test people unchanged; keep (not shipped) |
 | 3 | Per-sample read-loss factor from stable repeats, incl. reads inside (differs from the 2026-12-23 self-calibration, which corrected depth only, only beyond a tolerance, no retraining) | stage (a) done: worse on every other-lab dataset (-0.02 to -0.09) though it halves the average under-call; dropped, not retrained |
 | 4 | Error-tolerant "read inside the repeat" test (ExpansionHunter-style weighted match) | kcov rule 2-3x more stable to errors and on HiSeq X; ExpansionHunter's rule unsuitable; step 3 (re-count + retrain) running |
-| 5 | Read length built into the reads-inside count | stage (a) done: big win for shorter reads (100 bases -0.59 -> +0.05; HiSeq 2500 2x126 +0.23); hurts reads longer than 150; no retrain needed (training is all 150) |
+| 5 | Read length built into the reads-inside count | stage (a) done: big win for shorter reads (100 bases -0.59 -> +0.05; HiSeq 2500 2x126 +0.23); hurts reads longer than 150; no retrain needed (training is all 150); with sfLEN the best arm on nearly every dataset; keep for reads < 150 |
 
 Details and results of each fix go under its own heading below.
 
@@ -1852,6 +1852,80 @@ needed, applied at calling time; fix 1r and fix 3 -> no retrain.
   shipped; `fragR0` (retrain, no adjustment); `fragADJ2` (the fragment agent's main arm); `sfLEN`; each also with
   fix 5 at calling time (`+5`), and fragADJ2 / sfLEN also with the own-length loop (`+5+1r`).
 - Success: sfLEN at least as good as fragADJ2 on the 52 test people, and better on the other-lab data.
+
+**Stage (b) results (2027-01-02; `stage_b.py`, `signal_fixes_stage_b.tsv` and `_summary.tsv`).**  Retrain
+`sfLEN` built in 19 min.  Check first: `fragR0` (retrain, no adjustment) gives exactly the shipped scores on
+every sample, so differences below come from the fixes, not from retraining.
+
+*In one line:* **retraining with fix 2 adds a little over fragADJ2 (+0.01 overall; +0.1 to +0.4 in the 0 and 1-24 bp
+groups of Google and other-lab data); with fix 5 at calling time it is the best arm on nearly every dataset; the
+52 test people stay unchanged (mean -0.001, worst -0.008).**
+
+sfLEN minus fragADJ2 (what fix 2 adds after retraining):
+
+| Samples | 0 | 1-24 | 25-99 | 100-299 | 300-999 | >=1000 | all |
+|---|---|---|---|---|---|---|---|
+| 26 interval-group people (design) | -0.01 | 0 | 0 | 0 | 0 | 0 | 0 |
+| A0 Google NovaSeq PCR-free (design) | +0.41 | +0.11 | +0.04 | +0.02 | 0 | 0 | +0.01 |
+| A1 Google NovaSeq PCR-plus (design) | +0.26 | +0.07 | +0.05 | +0.02 | +0.01 | 0 | +0.01 |
+| A2 Google HiSeq X PCR-free (design) | +0.10 | +0.03 | 0 | -0.01 | 0 | 0 | 0 |
+| A3 Google HiSeq X PCR-plus (design) | -0.01 | 0 | 0 | 0 | +0.01 | 0 | 0 |
+| G HiSeq 2500 2x126 (design) | -0.12 | -0.02 | +0.03 | +0.02 | +0.06 | +0.03 | +0.03 |
+| 52 test people (held) | -0.01 | 0 | 0 | 0 | 0 | 0 | 0 |
+| C0-C3 HG005 Google (held, mean) | +0.28 | +0.08 | +0.03 | +0.02 | 0 | 0 | +0.01 |
+| D single-end (held) | -0.89 | -0.01 | +0.22 | -0.10 | -0.27 | -0.11 | -0.12 |
+| E Element (held) | -0.01 | 0 | -0.01 | +0.01 | +0.01 | -0.01 | 0 |
+| F MGI (held) | +0.09 | +0.12 | -0.02 | +0.06 | -0.03 | -0.02 | -0.01 |
+| Element long insert | -0.38 | +0.19 | -0.01 | +0.02 | +0.03 | 0 | +0.01 |
+| Element standard | 0 | -0.01 | -0.01 | +0.01 | +0.01 | 0 | 0 |
+| Google PCR-free 25x | +0.29 | +0.08 | +0.03 | +0.02 | 0 | -0.01 | 0 |
+| Google PCR-plus 25x | +0.14 | +0.05 | +0.03 | +0.01 | +0.01 | -0.01 | 0 |
+| chosen pairs 450/520 bp | -0.03 | +0.04 | +0.03 | +0.01 | 0 | 0 | +0.01 |
+| reads cut to 126 (same depth) | +0.29 | +0.08 | +0.04 | +0.02 | +0.02 | -0.02 | +0.01 |
+| reads cut to 100 | +0.30 | +0.06 | +0.01 | 0 | +0.02 | 0 | +0.01 |
+| reads cut to 75 | +0.32 | +0.08 | -0.01 | -0.01 | +0.02 | 0 | +0.01 |
+| W2 250-base reads | -0.03 | 0 | -0.09 | +0.01 | 0 | -0.01 | -0.01 |
+| error copies (all) | +0.29 | +0.08 | +0.05 | +0.02 | +0.01 | -0.01 | +0.01 |
+
+- Gains are in 0-24 bp for Google (A0, C0-C3, 25x copies, error copies, cut-read copies).  Losses: the long insert's
+  0 bp group (-0.38, but +0.19 at 1-24) and D (single-end; no crossing pairs, so the difference is the retrained
+  single-end models themselves: -0.12).
+- Compared with applying fix 1+2 to the shipped models (stage a), the retrain gives about the same: on the design
+  data A0 0.417 vs 0.418, A1 0.327 vs 0.314, A2 0.143 vs 0.169, G -0.66 vs -0.66.
+
+**sfLEN + fix 5 at calling time, change vs shipped (the best arm):**
+
+| Samples | 0 | 1-24 | 25-99 | 100-299 | 300-999 | >=1000 | all |
+|---|---|---|---|---|---|---|---|
+| 26 interval-group people (design) | 0 | 0 | 0 | 0 | 0 | 0 | 0 (0.53) |
+| A0 Google NovaSeq PCR-free (design) | +0.48 | +0.07 | +0.17 | +0.13 | 0 | -0.03 | +0.01 (0.40) |
+| A1 Google NovaSeq PCR-plus (design) | +1.76 | +0.41 | +0.13 | +0.05 | +0.04 | +0.02 | +0.06 (0.27) |
+| A2 Google HiSeq X PCR-free (design) | +3.16 | +0.78 | +0.29 | +0.11 | +0.03 | 0 | +0.09 (0.05) |
+| A3 Google HiSeq X PCR-plus (design) | -0.01 | -0.04 | +0.04 | +0.04 | +0.03 | -0.01 | 0 (0.13) |
+| G HiSeq 2500 2x126 (design) | +1.49 | +0.14 | +0.42 | +0.86 | +0.50 | +0.24 | +0.37 (-0.75) |
+| 52 test people (held) | +0.01 | 0 | 0 | 0 | 0 | 0 | 0 (0.53) |
+| C0-C3 HG005 Google (held, mean) | +2.47 | +0.37 | +0.17 | +0.11 | +0.03 | +0.01 | +0.06 (0.19) |
+| D single-end (held) | +2.85 | -0.31 | -0.33 | -0.45 | -0.45 | -0.17 | -0.25 (-1.48) |
+| E Element (held) | +0.51 | +0.15 | +0.07 | +0.06 | +0.07 | +0.01 | +0.04 (-0.36) |
+| F MGI (held) | +1.35 | +0.31 | +0.17 | +0.16 | +0.09 | +0.05 | +0.10 (-0.81) |
+| Element long insert | +1.05 | +0.39 | +1.04 | +2.24 | +0.86 | +0.11 | +0.55 (-1.16) |
+| Element standard | +0.27 | +0.02 | +0.04 | +0.07 | +0.07 | +0.03 | +0.05 (-0.34) |
+| Google PCR-free 25x | +0.38 | +0.07 | +0.13 | +0.11 | +0.01 | -0.01 | +0.02 (0.33) |
+| Google PCR-plus 25x | +0.87 | +0.23 | +0.12 | +0.06 | +0.05 | +0.04 | +0.06 (0.21) |
+| chosen pairs 450/520 bp | +0.22 | +0.09 | +0.26 | +0.34 | +0.11 | +0.01 | +0.08 (0.07) |
+| reads cut to 126 (same depth) | +0.64 | +0.05 | +0.33 | +0.46 | +0.35 | +0.16 | +0.24 (0.04) |
+| reads cut to 100 | +0.57 | +0.09 | +0.62 | +1.05 | +0.95 | +0.60 | +0.70 (-0.59) |
+| reads cut to 75 | +0.40 | +0.07 | +1.03 | +1.85 | +1.63 | +1.26 | +1.33 (-1.49) |
+| W2 250-base reads | -0.20 | -0.05 | +0.03 | +0.29 | +0.25 | -0.03 | +0.06 (-0.81) |
+| error copies (all) | +0.28 | +0.07 | +0.16 | +0.11 | +0.02 | -0.01 | +0.02 (0.35) |
+
+- Better than shipped everywhere except D (single-end 323-base reads: fix 5 should not be applied to reads longer
+  than 150) and the 0-24 bp groups of W2 (250 bases) and A3 (-0.01 to -0.05).
+- Adding the own-length loop (`sfLEN+5+1r`) changes nothing (+-0.01; table in the TSV).
+- Still bad: Element long insert -0.61, MGI -0.71, HiSeq 2500 -0.38, Element standard -0.29, and the >= 1000 bp groups.
+
+**Verdicts:** fix 2 -> keep (in sfLEN; small, consistent gain, no cost to the test people); fix 5 -> keep, at calling
+time, for reads shorter than 150 only; fix 1r -> drop; fix 3 -> drop.  Nothing shipped.
 
 #### 10b-4 (error-tolerant in-repeat reads; `validation/irr_rule/`)
 
