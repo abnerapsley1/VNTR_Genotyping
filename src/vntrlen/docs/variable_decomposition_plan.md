@@ -1444,6 +1444,32 @@ calls unchanged.  New test `tests/test_insert_hist.py`.  Not released; the shipp
 
 ---
 
+### 10b. Signal fixes from the tool review (started 2027-01-02)
+
+**Your decision (2027-01-02):** go ahead with all five improvements (1 refinement, 2, 3, 4, 5 of
+`docs/tool_methods_review.md` as explained in chat), run every analysis without waiting to be asked, report
+progress on each.  Same testing route for each: (a) apply to the saved signals and re-score with the shipped models,
+per spread group; (b) if it helps, retrain (new model folder, not shipped) and check the Google, PCR-plus, Element,
+read-length and error copies improve and the 52 test people do not get worse.  Each fix alone first, then combined.
+
+| # | Fix | Status |
+|---|---|---|
+| 1r | Crossing-pair count: expected count from the person's own first-pass length (not the panel average) | pending |
+| 2 | Crossing-pair lengths measured against the sample's own fragment spread | pending |
+| 3 | Per-sample read-loss factor from stable repeats, incl. reads inside (differs from the 2026-12-23 self-calibration, which corrected depth only, only beyond a tolerance, no retraining) | pending |
+| 4 | Error-tolerant "read inside the repeat" test (ExpansionHunter-style weighted match) | pending |
+| 5 | Read length built into the reads-inside count | pending |
+
+Details and results of each fix go under its own heading below.
+
+#### 10b-1r / 2 / 3 / 5 (saved signals; `validation/signal_fixes/`)
+
+(pending)
+
+#### 10b-4 (error-tolerant in-repeat reads; `validation/irr_rule/`)
+
+(pending)
+
 ## 11. Order, effort and output (real-read phase; superseded for now by section 0)
 
 | Order | Section | Why this order | Effort |
