@@ -1,0 +1,246 @@
+pair	x	y	spread	gap_shipped	gap_fragR0	gap_irr_kmer	gap_irr_kcovq85	gap_shrink
+errors sub025, HG002	N2.err_sub025	N2.err_none	0	-0.016	-0.016	-0.011	0.0	0.011
+errors sub025, HG002	N2.err_sub025	N2.err_none	1-24	-0.027	-0.027	-0.021	-0.015	0.006
+errors sub025, HG002	N2.err_sub025	N2.err_none	25-99	-0.017	-0.017	-0.009	-0.006	0.003
+errors sub025, HG002	N2.err_sub025	N2.err_none	100-299	-0.002	-0.002	-0.005	-0.003	0.002
+errors sub025, HG002	N2.err_sub025	N2.err_none	300-999	-0.007	-0.007	-0.006	0.007	-0.001
+errors sub025, HG002	N2.err_sub025	N2.err_none	>=1000	-0.001	-0.001	-0.001	0.003	-0.002
+errors sub025, HG002	N2.err_sub025	N2.err_none	all	-0.005	-0.005	-0.004	0.002	0.002
+errors sub100, HG002	N2.err_sub100	N2.err_none	0	-0.081	-0.081	-0.082	-0.017	0.065
+errors sub100, HG002	N2.err_sub100	N2.err_none	1-24	-0.057	-0.057	-0.058	-0.004	0.054
+errors sub100, HG002	N2.err_sub100	N2.err_none	25-99	-0.045	-0.045	-0.033	-0.014	0.019
+errors sub100, HG002	N2.err_sub100	N2.err_none	100-299	-0.004	-0.004	-0.006	0.0	0.006
+errors sub100, HG002	N2.err_sub100	N2.err_none	300-999	-0.017	-0.017	-0.012	-0.009	0.003
+errors sub100, HG002	N2.err_sub100	N2.err_none	>=1000	-0.006	-0.006	-0.004	-0.008	-0.004
+errors sub100, HG002	N2.err_sub100	N2.err_none	all	-0.013	-0.013	-0.011	-0.008	0.003
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	0	-0.033	-0.033	-0.032	0.003	0.029
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	1-24	-0.011	-0.011	-0.006	-0.012	-0.006
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	25-99	-0.015	-0.015	-0.011	0.001	0.01
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	100-299	0.001	0.001	-0.001	0.009	-0.008
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	300-999	-0.0	-0.0	0.001	0.001	0.0
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	>=1000	-0.002	-0.002	0.001	0.006	-0.005
+errors ramp080, HG002	N2.err_ramp080	N2.err_none	all	-0.003	-0.003	-0.001	0.004	-0.003
+errors hp055, HG002	N2.err_hp055	N2.err_none	0	-0.003	-0.003	-0.008	-0.009	-0.001
+errors hp055, HG002	N2.err_hp055	N2.err_none	1-24	-0.001	-0.001	-0.001	-0.001	0.0
+errors hp055, HG002	N2.err_hp055	N2.err_none	25-99	-0.001	-0.001	0.001	-0.007	-0.006
+errors hp055, HG002	N2.err_hp055	N2.err_none	100-299	-0.005	-0.005	-0.007	0.002	0.005
+errors hp055, HG002	N2.err_hp055	N2.err_none	300-999	0.002	0.002	0.0	0.0	0.0
+errors hp055, HG002	N2.err_hp055	N2.err_none	>=1000	-0.001	-0.001	0.0	-0.002	-0.002
+errors hp055, HG002	N2.err_hp055	N2.err_none	all	-0.001	-0.001	-0.0	-0.001	-0.001
+errors hp110, HG002	N2.err_hp110	N2.err_none	0	-0.017	-0.017	-0.013	0.021	-0.008
+errors hp110, HG002	N2.err_hp110	N2.err_none	1-24	-0.007	-0.007	-0.001	-0.001	0.0
+errors hp110, HG002	N2.err_hp110	N2.err_none	25-99	0.002	0.002	-0.001	-0.006	-0.005
+errors hp110, HG002	N2.err_hp110	N2.err_none	100-299	-0.003	-0.003	-0.006	0.002	0.004
+errors hp110, HG002	N2.err_hp110	N2.err_none	300-999	-0.001	-0.001	0.0	-0.001	-0.001
+errors hp110, HG002	N2.err_hp110	N2.err_none	>=1000	0.001	0.001	0.003	0.0	0.003
+errors hp110, HG002	N2.err_hp110	N2.err_none	all	-0.001	-0.001	0.001	0.0	0.001
+errors sub025, HG005	N5.err_sub025	N5.err_none	0	-0.002	-0.002	0.002	-0.017	-0.015
+errors sub025, HG005	N5.err_sub025	N5.err_none	1-24	-0.013	-0.013	-0.005	-0.005	0.0
+errors sub025, HG005	N5.err_sub025	N5.err_none	25-99	-0.001	-0.001	-0.002	0.001	0.001
+errors sub025, HG005	N5.err_sub025	N5.err_none	100-299	-0.007	-0.007	-0.006	-0.0	0.006
+errors sub025, HG005	N5.err_sub025	N5.err_none	300-999	0.006	0.006	0.007	0.008	-0.001
+errors sub025, HG005	N5.err_sub025	N5.err_none	>=1000	-0.006	-0.006	0.001	0.001	0.0
+errors sub025, HG005	N5.err_sub025	N5.err_none	all	-0.003	-0.003	0.001	0.002	-0.001
+errors sub100, HG005	N5.err_sub100	N5.err_none	0	-0.088	-0.088	-0.044	-0.078	-0.034
+errors sub100, HG005	N5.err_sub100	N5.err_none	1-24	-0.045	-0.045	-0.037	-0.003	0.034
+errors sub100, HG005	N5.err_sub100	N5.err_none	25-99	-0.025	-0.025	-0.03	0.002	0.028
+errors sub100, HG005	N5.err_sub100	N5.err_none	100-299	-0.01	-0.01	-0.007	-0.013	-0.006
+errors sub100, HG005	N5.err_sub100	N5.err_none	300-999	0.005	0.005	0.003	0.0	0.003
+errors sub100, HG005	N5.err_sub100	N5.err_none	>=1000	-0.006	-0.006	-0.003	-0.007	-0.004
+errors sub100, HG005	N5.err_sub100	N5.err_none	all	-0.007	-0.007	-0.006	-0.006	0.0
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	0	-0.02	-0.02	-0.002	-0.071	-0.069
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	1-24	-0.006	-0.006	-0.0	0.001	-0.001
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	25-99	-0.001	-0.001	-0.006	-0.004	0.002
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	100-299	-0.005	-0.005	-0.006	0.004	0.002
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	300-999	0.011	0.011	0.01	-0.002	0.008
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	>=1000	-0.001	-0.001	-0.0	-0.008	-0.008
+errors ramp080, HG005	N5.err_ramp080	N5.err_none	all	0.001	0.001	0.001	-0.005	-0.004
+errors hp055, HG005	N5.err_hp055	N5.err_none	0	0.022	0.022	0.024	-0.002	0.022
+errors hp055, HG005	N5.err_hp055	N5.err_none	1-24	-0.002	-0.002	-0.002	-0.002	0.0
+errors hp055, HG005	N5.err_hp055	N5.err_none	25-99	0.002	0.002	0.005	0.004	0.001
+errors hp055, HG005	N5.err_hp055	N5.err_none	100-299	-0.004	-0.004	-0.002	0.002	0.0
+errors hp055, HG005	N5.err_hp055	N5.err_none	300-999	-0.001	-0.001	-0.004	0.005	-0.001
+errors hp055, HG005	N5.err_hp055	N5.err_none	>=1000	-0.0	-0.0	0.002	-0.002	0.0
+errors hp055, HG005	N5.err_hp055	N5.err_none	all	-0.0	-0.0	0.001	0.0	0.001
+errors hp110, HG005	N5.err_hp110	N5.err_none	0	0.022	0.022	0.056	-0.01	0.046
+errors hp110, HG005	N5.err_hp110	N5.err_none	1-24	-0.009	-0.009	-0.007	-0.006	0.001
+errors hp110, HG005	N5.err_hp110	N5.err_none	25-99	0.003	0.003	0.012	-0.001	0.011
+errors hp110, HG005	N5.err_hp110	N5.err_none	100-299	-0.004	-0.004	-0.006	0.001	0.005
+errors hp110, HG005	N5.err_hp110	N5.err_none	300-999	-0.001	-0.001	-0.002	-0.002	0.0
+errors hp110, HG005	N5.err_hp110	N5.err_none	>=1000	-0.001	-0.001	0.003	-0.001	0.002
+errors hp110, HG005	N5.err_hp110	N5.err_none	all	-0.001	-0.001	0.002	-0.001	0.001
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	0	-0.089	-0.089	-0.041	-0.078	-0.037
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	1-24	-0.059	-0.059	-0.047	-0.068	-0.021
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	25-99	0.016	0.016	0.016	-0.002	0.014
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	100-299	0.021	0.021	0.011	-0.008	0.003
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	300-999	0.009	0.009	0.007	-0.001	0.006
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	>=1000	-0.004	-0.004	-0.006	0.004	0.002
+noise floor: other half, HG002	N2.orig_f49_s2	N2.orig_f49	all	-0.0	-0.0	-0.002	-0.002	0.0
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	0	-0.039	-0.039	0.022	-0.13	-0.108
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	1-24	-0.019	-0.019	-0.004	-0.057	-0.053
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	25-99	-0.005	-0.005	-0.014	-0.014	0.0
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	100-299	-0.011	-0.011	-0.016	-0.014	0.002
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	300-999	0.01	0.01	0.013	0.013	0.0
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	>=1000	0.018	0.018	0.017	0.018	-0.001
+noise floor: other half, HG005	N5.orig_f49_s2	N5.orig_f49	all	0.01	0.01	0.01	0.008	0.002
+PCR-plus vs PCR-free, HG002	P2.orig_f49	N2.orig_f49	0	-0.918	-0.918	-0.377	-4.293	-3.916
+PCR-plus vs PCR-free, HG002	P2.orig_f49	N2.orig_f49	1-24	-0.353	-0.353	-0.292	-1.074	-0.782
+PCR-plus vs PCR-free, HG002	P2.orig_f49	N2.orig_f49	25-99	0.013	0.013	0.025	-0.153	-0.128
+PCR-plus vs PCR-free, HG002	P2.orig_f49	N2.orig_f49	100-299	0.09	0.09	0.079	0.029	0.05
+PCR-plus vs PCR-free, HG002	P2.orig_f49	N2.orig_f49	300-999	-0.087	-0.087	-0.09	-0.104	-0.014
+PCR-plus vs PCR-free, HG002	P2.orig_f49	N2.orig_f49	>=1000	-0.121	-0.121	-0.127	-0.115	0.012
+PCR-plus vs PCR-free, HG002	P2.orig_f49	N2.orig_f49	all	-0.1	-0.1	-0.098	-0.174	-0.076
+PCR-plus vs PCR-free, HG005	P5.orig_f49	N5.orig_f49	0	-2.281	-2.281	-1.328	-8.33	-7.002
+PCR-plus vs PCR-free, HG005	P5.orig_f49	N5.orig_f49	1-24	-0.407	-0.407	-0.361	-1.288	-0.927
+PCR-plus vs PCR-free, HG005	P5.orig_f49	N5.orig_f49	25-99	0.006	0.006	0.014	-0.142	-0.128
+PCR-plus vs PCR-free, HG005	P5.orig_f49	N5.orig_f49	100-299	0.032	0.032	0.032	0.006	0.026
+PCR-plus vs PCR-free, HG005	P5.orig_f49	N5.orig_f49	300-999	-0.057	-0.057	-0.065	-0.079	-0.014
+PCR-plus vs PCR-free, HG005	P5.orig_f49	N5.orig_f49	>=1000	-0.072	-0.072	-0.074	-0.085	-0.011
+PCR-plus vs PCR-free, HG005	P5.orig_f49	N5.orig_f49	all	-0.075	-0.075	-0.072	-0.161	-0.089
+Element vs NovaSeq, HG002	ES2.eq	N2.orig_f49	0	0.181	0.181	0.294	0.178	0.116
+Element vs NovaSeq, HG002	ES2.eq	N2.orig_f49	1-24	-0.037	-0.037	-0.041	-0.172	-0.131
+Element vs NovaSeq, HG002	ES2.eq	N2.orig_f49	25-99	-0.091	-0.091	-0.075	-0.132	-0.057
+Element vs NovaSeq, HG002	ES2.eq	N2.orig_f49	100-299	-0.172	-0.172	-0.178	-0.163	0.015
+Element vs NovaSeq, HG002	ES2.eq	N2.orig_f49	300-999	-0.528	-0.528	-0.513	-0.463	0.05
+Element vs NovaSeq, HG002	ES2.eq	N2.orig_f49	>=1000	-0.944	-0.944	-0.939	-0.904	0.035
+Element vs NovaSeq, HG002	ES2.eq	N2.orig_f49	all	-0.68	-0.68	-0.673	-0.651	0.022
+Element vs NovaSeq, HG005	ES5.eq	N5.orig_f49	0	-0.768	-0.768	-0.658	-1.144	-0.486
+Element vs NovaSeq, HG005	ES5.eq	N5.orig_f49	1-24	-0.22	-0.22	-0.212	-0.393	-0.181
+Element vs NovaSeq, HG005	ES5.eq	N5.orig_f49	25-99	-0.131	-0.131	-0.148	-0.183	-0.035
+Element vs NovaSeq, HG005	ES5.eq	N5.orig_f49	100-299	-0.227	-0.227	-0.219	-0.201	0.018
+Element vs NovaSeq, HG005	ES5.eq	N5.orig_f49	300-999	-0.552	-0.552	-0.539	-0.534	0.005
+Element vs NovaSeq, HG005	ES5.eq	N5.orig_f49	>=1000	-0.864	-0.864	-0.877	-0.842	0.035
+Element vs NovaSeq, HG005	ES5.eq	N5.orig_f49	all	-0.663	-0.663	-0.667	-0.655	0.012
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	0	-3.308	-3.308	-5.068	-3.976	1.092
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	1-24	-1.346	-1.346	-1.87	-1.494	0.376
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	25-99	-1.664	-1.664	-1.896	-1.569	0.327
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	100-299	-2.491	-2.491	-2.5	-2.43	0.07
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	300-999	-1.102	-1.102	-1.102	-1.124	-0.022
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	>=1000	-0.315	-0.315	-0.311	-0.288	0.023
+Element long vs standard insert, HG002	EL2.eq	ES2.eq	all	-0.843	-0.843	-0.892	-0.831	0.061
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	0	-4.946	-4.946	-8.144	-6.193	1.951
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	1-24	-1.33	-1.33	-1.907	-1.502	0.405
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	25-99	-1.344	-1.344	-1.518	-1.282	0.236
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	100-299	-2.592	-2.592	-2.577	-2.512	0.065
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	300-999	-1.023	-1.023	-1.038	-1.002	0.036
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	>=1000	-0.275	-0.275	-0.276	-0.279	-0.003
+Element long vs standard insert, HG005	EL5.eq	ES5.eq	all	-0.785	-0.785	-0.835	-0.782	0.053
+A1 PCR-plus vs A0	A1	A0	0	-1.394	-1.394	-0.629	-4.618	-3.989
+A1 PCR-plus vs A0	A1	A0	1-24	-0.426	-0.426	-0.293	-1.212	-0.919
+A1 PCR-plus vs A0	A1	A0	25-99	-0.01	-0.01	0.015	-0.188	-0.173
+A1 PCR-plus vs A0	A1	A0	100-299	-0.002	-0.002	0.007	-0.002	0.005
+A1 PCR-plus vs A0	A1	A0	300-999	-0.138	-0.138	-0.136	-0.141	-0.005
+A1 PCR-plus vs A0	A1	A0	>=1000	-0.137	-0.137	-0.131	-0.129	0.002
+A1 PCR-plus vs A0	A1	A0	all	-0.137	-0.137	-0.119	-0.203	-0.084
+A2 HiSeq X vs A0	A2	A0	0	-2.845	-2.845	-1.356	-1.85	-0.494
+A2 HiSeq X vs A0	A2	A0	1-24	-0.796	-0.796	-0.432	-0.485	-0.053
+A2 HiSeq X vs A0	A2	A0	25-99	-0.233	-0.233	-0.187	-0.395	-0.208
+A2 HiSeq X vs A0	A2	A0	100-299	-0.255	-0.255	-0.23	-0.314	-0.084
+A2 HiSeq X vs A0	A2	A0	300-999	-0.296	-0.296	-0.294	-0.291	0.003
+A2 HiSeq X vs A0	A2	A0	>=1000	-0.338	-0.338	-0.344	-0.311	0.033
+A2 HiSeq X vs A0	A2	A0	all	-0.353	-0.353	-0.324	-0.332	-0.008
+A3 HiSeq X PCR-plus vs A0	A3	A0	0	0.469	0.469	0.501	0.463	0.038
+A3 HiSeq X PCR-plus vs A0	A3	A0	1-24	0.063	0.063	0.065	0.038	0.027
+A3 HiSeq X PCR-plus vs A0	A3	A0	25-99	0.099	0.099	0.102	0.092	0.01
+A3 HiSeq X PCR-plus vs A0	A3	A0	100-299	-0.05	-0.05	-0.052	-0.029	0.023
+A3 HiSeq X PCR-plus vs A0	A3	A0	300-999	-0.375	-0.375	-0.37	-0.376	-0.006
+A3 HiSeq X PCR-plus vs A0	A3	A0	>=1000	-0.343	-0.343	-0.35	-0.302	0.048
+A3 HiSeq X PCR-plus vs A0	A3	A0	all	-0.269	-0.269	-0.272	-0.245	0.027
+C1 PCR-plus vs C0	C1	C0	0	-2.301	-2.301	-1.291	-8.323	-7.032
+C1 PCR-plus vs C0	C1	C0	1-24	-0.385	-0.385	-0.319	-1.14	-0.821
+C1 PCR-plus vs C0	C1	C0	25-99	-0.061	-0.061	-0.036	-0.209	-0.173
+C1 PCR-plus vs C0	C1	C0	100-299	-0.055	-0.055	-0.057	-0.088	-0.031
+C1 PCR-plus vs C0	C1	C0	300-999	-0.132	-0.132	-0.131	-0.149	-0.018
+C1 PCR-plus vs C0	C1	C0	>=1000	-0.132	-0.132	-0.118	-0.153	-0.035
+C1 PCR-plus vs C0	C1	C0	all	-0.139	-0.139	-0.122	-0.223	-0.101
+C2 HiSeq X vs C0	C2	C0	0	-4.631	-4.631	-1.888	-2.303	-0.415
+C2 HiSeq X vs C0	C2	C0	1-24	-0.746	-0.746	-0.261	-0.325	-0.064
+C2 HiSeq X vs C0	C2	C0	25-99	-0.193	-0.193	-0.139	-0.27	-0.131
+C2 HiSeq X vs C0	C2	C0	100-299	-0.255	-0.255	-0.233	-0.274	-0.041
+C2 HiSeq X vs C0	C2	C0	300-999	-0.203	-0.203	-0.202	-0.192	0.01
+C2 HiSeq X vs C0	C2	C0	>=1000	-0.166	-0.166	-0.178	-0.181	-0.003
+C2 HiSeq X vs C0	C2	C0	all	-0.225	-0.225	-0.196	-0.214	-0.018
+C3 HiSeq X PCR-plus vs C0	C3	C0	0	-0.538	-0.538	0.188	-0.076	0.112
+C3 HiSeq X PCR-plus vs C0	C3	C0	1-24	-0.153	-0.153	-0.054	-0.069	-0.015
+C3 HiSeq X PCR-plus vs C0	C3	C0	25-99	-0.05	-0.05	-0.015	-0.066	-0.051
+C3 HiSeq X PCR-plus vs C0	C3	C0	100-299	-0.26	-0.26	-0.25	-0.234	0.016
+C3 HiSeq X PCR-plus vs C0	C3	C0	300-999	-0.489	-0.489	-0.484	-0.466	0.018
+C3 HiSeq X PCR-plus vs C0	C3	C0	>=1000	-0.29	-0.29	-0.301	-0.302	-0.001
+C3 HiSeq X PCR-plus vs C0	C3	C0	all	-0.307	-0.307	-0.302	-0.303	-0.001
+D Ultima vs A0	D	A0	0	-18.382	-18.382	-20.744	-21.529	-0.785
+D Ultima vs A0	D	A0	1-24	-4.609	-4.609	-5.762	-5.877	-0.115
+D Ultima vs A0	D	A0	25-99	-2.241	-2.241	-2.82	-2.873	-0.053
+D Ultima vs A0	D	A0	100-299	-1.399	-1.399	-1.763	-1.313	0.45
+D Ultima vs A0	D	A0	300-999	-1.531	-1.531	-1.713	-1.415	0.298
+D Ultima vs A0	D	A0	>=1000	-1.62	-1.62	-1.71	-1.668	0.042
+D Ultima vs A0	D	A0	all	-1.878	-1.878	-2.106	-1.992	0.114
+E Element vs C0	E	C0	0	-0.518	-0.518	-0.245	-0.298	-0.053
+E Element vs C0	E	C0	1-24	-0.265	-0.265	-0.167	-0.333	-0.166
+E Element vs C0	E	C0	25-99	-0.208	-0.208	-0.205	-0.266	-0.061
+E Element vs C0	E	C0	100-299	-0.303	-0.303	-0.294	-0.292	0.002
+E Element vs C0	E	C0	300-999	-0.656	-0.656	-0.635	-0.562	0.073
+E Element vs C0	E	C0	>=1000	-0.902	-0.902	-0.909	-0.878	0.031
+E Element vs C0	E	C0	all	-0.72	-0.72	-0.714	-0.691	0.023
+F MGI vs A0	F	A0	0	-1.414	-1.414	-0.364	-1.054	-0.69
+F MGI vs A0	F	A0	1-24	-0.537	-0.537	-0.368	-0.571	-0.203
+F MGI vs A0	F	A0	25-99	-0.444	-0.444	-0.428	-0.48	-0.052
+F MGI vs A0	F	A0	100-299	-0.612	-0.612	-0.562	-0.614	-0.052
+F MGI vs A0	F	A0	300-999	-1.107	-1.107	-1.11	-1.138	-0.028
+F MGI vs A0	F	A0	>=1000	-1.474	-1.474	-1.497	-1.581	-0.084
+F MGI vs A0	F	A0	all	-1.208	-1.208	-1.201	-1.277	-0.076
+interval group 20x vs full	pi@20	pi@full	0	-0.055	-0.055	-0.05	-0.076	-0.026
+interval group 20x vs full	pi@20	pi@full	1-24	-0.069	-0.069	-0.069	-0.067	0.002
+interval group 20x vs full	pi@20	pi@full	25-99	-0.112	-0.112	-0.112	-0.115	-0.003
+interval group 20x vs full	pi@20	pi@full	100-299	-0.111	-0.111	-0.108	-0.104	0.004
+interval group 20x vs full	pi@20	pi@full	300-999	-0.09	-0.09	-0.087	-0.086	0.001
+interval group 20x vs full	pi@20	pi@full	>=1000	-0.07	-0.07	-0.063	-0.061	0.002
+interval group 20x vs full	pi@20	pi@full	all	-0.081	-0.081	-0.076	-0.075	0.001
+interval group 15x vs full	pi@15	pi@full	0	-0.055	-0.055	-0.051	-0.059	-0.008
+interval group 15x vs full	pi@15	pi@full	1-24	-0.112	-0.112	-0.114	-0.119	-0.005
+interval group 15x vs full	pi@15	pi@full	25-99	-0.179	-0.179	-0.181	-0.187	-0.006
+interval group 15x vs full	pi@15	pi@full	100-299	-0.166	-0.166	-0.168	-0.17	-0.002
+interval group 15x vs full	pi@15	pi@full	300-999	-0.128	-0.128	-0.13	-0.127	0.003
+interval group 15x vs full	pi@15	pi@full	>=1000	-0.104	-0.104	-0.098	-0.093	0.005
+interval group 15x vs full	pi@15	pi@full	all	-0.12	-0.12	-0.118	-0.115	0.003
+interval group 10x vs full	pi@10	pi@full	0	-0.075	-0.075	-0.074	-0.08	-0.006
+interval group 10x vs full	pi@10	pi@full	1-24	-0.179	-0.179	-0.18	-0.183	-0.003
+interval group 10x vs full	pi@10	pi@full	25-99	-0.263	-0.263	-0.255	-0.267	-0.012
+interval group 10x vs full	pi@10	pi@full	100-299	-0.24	-0.24	-0.24	-0.246	-0.006
+interval group 10x vs full	pi@10	pi@full	300-999	-0.193	-0.193	-0.194	-0.194	0.0
+interval group 10x vs full	pi@10	pi@full	>=1000	-0.16	-0.16	-0.164	-0.15	0.014
+interval group 10x vs full	pi@10	pi@full	all	-0.182	-0.182	-0.184	-0.178	0.006
+interval group 5x vs full	pi@5	pi@full	0	-0.123	-0.123	-0.118	-0.11	0.008
+interval group 5x vs full	pi@5	pi@full	1-24	-0.283	-0.283	-0.281	-0.296	-0.015
+interval group 5x vs full	pi@5	pi@full	25-99	-0.373	-0.373	-0.371	-0.378	-0.007
+interval group 5x vs full	pi@5	pi@full	100-299	-0.378	-0.378	-0.377	-0.383	-0.006
+interval group 5x vs full	pi@5	pi@full	300-999	-0.335	-0.335	-0.336	-0.332	0.004
+interval group 5x vs full	pi@5	pi@full	>=1000	-0.303	-0.303	-0.32	-0.285	0.035
+interval group 5x vs full	pi@5	pi@full	all	-0.32	-0.32	-0.33	-0.31	0.02
+test people 20x vs full	test@20	test@full	0	-0.06	-0.06	-0.046	-0.058	-0.012
+test people 20x vs full	test@20	test@full	1-24	-0.073	-0.073	-0.07	-0.071	-0.001
+test people 20x vs full	test@20	test@full	25-99	-0.122	-0.122	-0.123	-0.126	-0.003
+test people 20x vs full	test@20	test@full	100-299	-0.127	-0.127	-0.12	-0.115	0.005
+test people 20x vs full	test@20	test@full	300-999	-0.096	-0.096	-0.093	-0.088	0.005
+test people 20x vs full	test@20	test@full	>=1000	-0.073	-0.073	-0.064	-0.065	-0.001
+test people 20x vs full	test@20	test@full	all	-0.087	-0.087	-0.08	-0.079	0.001
+test people 15x vs full	test@15	test@full	0	-0.033	-0.033	-0.019	-0.026	-0.007
+test people 15x vs full	test@15	test@full	1-24	-0.118	-0.118	-0.117	-0.122	-0.005
+test people 15x vs full	test@15	test@full	25-99	-0.195	-0.195	-0.195	-0.199	-0.004
+test people 15x vs full	test@15	test@full	100-299	-0.186	-0.186	-0.185	-0.185	0.0
+test people 15x vs full	test@15	test@full	300-999	-0.139	-0.139	-0.141	-0.138	0.003
+test people 15x vs full	test@15	test@full	>=1000	-0.109	-0.109	-0.102	-0.101	0.001
+test people 15x vs full	test@15	test@full	all	-0.128	-0.128	-0.125	-0.124	0.001
+test people 10x vs full	test@10	test@full	0	-0.042	-0.042	-0.032	-0.046	-0.014
+test people 10x vs full	test@10	test@full	1-24	-0.196	-0.196	-0.193	-0.196	-0.003
+test people 10x vs full	test@10	test@full	25-99	-0.282	-0.282	-0.278	-0.287	-0.009
+test people 10x vs full	test@10	test@full	100-299	-0.262	-0.262	-0.26	-0.264	-0.004
+test people 10x vs full	test@10	test@full	300-999	-0.206	-0.206	-0.206	-0.207	-0.001
+test people 10x vs full	test@10	test@full	>=1000	-0.173	-0.173	-0.174	-0.163	0.011
+test people 10x vs full	test@10	test@full	all	-0.197	-0.197	-0.196	-0.191	0.005
+test people 5x vs full	test@5	test@full	0	-0.077	-0.077	-0.072	-0.08	-0.008
+test people 5x vs full	test@5	test@full	1-24	-0.313	-0.313	-0.31	-0.315	-0.005
+test people 5x vs full	test@5	test@full	25-99	-0.399	-0.399	-0.395	-0.406	-0.011
+test people 5x vs full	test@5	test@full	100-299	-0.408	-0.408	-0.405	-0.411	-0.006
+test people 5x vs full	test@5	test@full	300-999	-0.356	-0.356	-0.358	-0.354	0.004
+test people 5x vs full	test@5	test@full	>=1000	-0.315	-0.315	-0.333	-0.301	0.032
+test people 5x vs full	test@5	test@full	all	-0.337	-0.337	-0.347	-0.329	0.018

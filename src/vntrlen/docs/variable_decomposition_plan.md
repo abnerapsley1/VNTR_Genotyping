@@ -1607,7 +1607,7 @@ read-length and error copies improve and the 52 test people do not get worse.  E
 | 1r | Crossing-pair count: expected count from the person's own first-pass length (not the panel average) | stage (a) done: no gain over 10a's panel-length fix (+-0.01); not retrained.  Found on the way: the count factor must be capped (2) for narrow libraries |
 | 2 | Crossing-pair lengths measured against the sample's own fragment spread | stage (a) done: helps other labs' 0-24 bp groups; stage (b) retrain `sfLEN` (= fragADJ2 + fix 2): +0.01 overall over fragADJ2, +0.1-0.4 in 0-24 bp for Google data, test people unchanged; keep (not shipped) |
 | 3 | Per-sample read-loss factor from stable repeats, incl. reads inside (differs from the 2026-12-23 self-calibration, which corrected depth only, only beyond a tolerance, no retraining) | stage (a) done: worse on every other-lab dataset (-0.02 to -0.09) though it halves the average under-call; dropped, not retrained |
-| 4 | Error-tolerant "read inside the repeat" test (ExpansionHunter-style weighted match) | kcov rule 2-3x more stable to errors and on HiSeq X; ExpansionHunter's rule unsuitable; step 3 (re-count + retrain) running |
+| 4 | Error-tolerant "read inside the repeat" test (ExpansionHunter-style weighted match) | kcov rule 2-3x more stable to errors and on HiSeq X; ExpansionHunter's rule unsuitable; step 3 retrain (`irr_kcovq85`): small gains at >=1000 bp and on HiSeq 2500/Ultima 100-999 bp, but PCR-plus at 0-24 bp gets much worse (error 1.9 -> 4.8 bp), MGI worse; **not adopted** |
 | 5 | Read length built into the reads-inside count | stage (a) done: big win for shorter reads (100 bases -0.59 -> +0.05; HiSeq 2500 2x126 +0.23); hurts reads longer than 150; no retrain needed (training is all 150); with sfLEN the best arm on nearly every dataset; keep for reads < 150 |
 
 Details and results of each fix go under its own heading below.
@@ -2085,6 +2085,69 @@ Middle per-repeat change of reads inside, %, old rule -> kcov 0.85 (held-back pa
 - Retrain: ~40 min on the GPU after the fragment retrain (10a) has finished; scoring ~1-2 h.
 - Total: ~13-15 h of wall time, mostly counting.  Control: robust_retrain's R0 (every signal, retrained by the
   same code on the same people, old rule).
+- (Actual: counting 06:50-17:15, ~10.5 h; retrain 13 min; scoring 8 min.  Control changed twice, see below.)
+
+**Step 3 results (2027-01-02 18:30; not shipped; tables `src/VNTR_Benchmark/figures/irr_rule_retrain_scores.tsv`,
+`irr_rule_retrain_gaps.tsv`; model set `irr_kcovq85`)**
+
+What was done: the in-repeat columns were re-counted with kcov 0.85 for all 212 training people, the 26
+interval-group people and the 52 test people (each at full, 20, 15, 10 and 5x), and for every platform and copy
+read set.  Then vntrlen was retrained by robust_retrain's code in a new model folder and scored per spread group.
+
+Control: the old rule, retrained by the **same** code (`irr_kmer`).  This matters: the retrain code keeps the
+shipped first-stage curves when the signal list is unchanged, so 10a's `fragR0` and `fragADJ` sets still use the
+shipped curves (60,288 of 60,504 identical).  My retrain refits them, so a fair control must refit them too.  (The
+old R0 set of 2026-12-24 no longer works with the current package: -4.3 on the interval group.)
+
+Bird's eye: **do not adopt.**  The new rule gains a little at long repeats (>=1000 bp) and on HiSeq 2500/Ultima
+data at 100-999 bp.  But it **badly hurts PCR-plus libraries at stable repeats (0-24 bp)**: the average error there
+more than doubles (A1 0 bp 1.9 -> 4.8 bp; C1 1.5 -> 4.3 bp; P2 1.9 -> 4.6 bp), and the 90% intervals cover only 87%
+instead of 96%.  It is also worse on MGI at every size and a little worse for the test people at 1-99 bp.
+
+Improvement over guessing, old rule -> kcov 0.85, both retrained the same way (bold = changes by 0.05 or more):
+
+| Read set | 0 bp | 1-24 | 25-99 | 100-299 | 300-999 | >=1000 | all |
+|---|---|---|---|---|---|---|---|
+| 52 test people, full depth | 0.24 -> 0.26 | 0.27 -> 0.26 | 0.36 -> 0.35 | 0.40 -> 0.40 | 0.44 -> 0.44 | 0.63 -> 0.64 | 0.53 -> 0.54 |
+| 52 test people, 5x | 0.17 -> 0.18 | -0.04 -> -0.06 | -0.03 -> -0.05 | -0.00 -> -0.01 | 0.09 -> 0.09 | 0.30 -> 0.34 | 0.18 -> 0.20 |
+| 26 interval group, full (design) | 0.25 -> 0.26 | 0.28 -> 0.27 | 0.36 -> 0.35 | 0.39 -> 0.39 | 0.44 -> 0.44 | 0.62 -> 0.63 | 0.53 -> 0.53 |
+| 26 interval group, 5x (design) | 0.13 -> 0.15 | -0.00 -> -0.03 | -0.01 -> -0.03 | 0.02 -> 0.01 | 0.10 -> 0.10 | 0.30 -> 0.34 | 0.20 -> 0.22 |
+| A0 NovaSeq PCR-free (design) | -0.46 -> -0.42 | 0.10 -> 0.11 | 0.04 -> 0.04 | 0.06 -> 0.05 | 0.31 -> 0.31 | 0.57 -> 0.56 | 0.40 -> 0.40 |
+| A1 PCR-plus (design) | **-1.09 -> -5.04** | **-0.20 -> -1.11** | **0.06 -> -0.15** | 0.07 -> 0.05 | 0.17 -> 0.17 | 0.44 -> 0.43 | **0.28 -> 0.20** |
+| A2 HiSeq X (design) | **-1.82 -> -2.27** | -0.34 -> -0.38 | **-0.14 -> -0.35** | **-0.17 -> -0.26** | 0.01 -> 0.01 | 0.22 -> 0.25 | 0.08 -> 0.07 |
+| A3 HiSeq X PCR-plus (design) | 0.04 -> 0.04 | 0.16 -> 0.14 | 0.15 -> 0.13 | 0.01 -> 0.02 | -0.06 -> -0.07 | 0.22 -> 0.26 | 0.13 -> 0.15 |
+| G HiSeq 2500 (design) | **-3.04 -> -2.79** | **-0.80 -> -0.63** | -0.50 -> -0.49 | **-0.90 -> -0.69** | **-0.84 -> -0.64** | **-0.73 -> -0.79** | -0.77 -> -0.73 |
+| C0 NovaSeq PCR-free | **-0.64 -> -0.71** | 0.04 -> 0.04 | 0.07 -> 0.06 | 0.10 -> 0.11 | 0.28 -> 0.28 | 0.50 -> 0.51 | 0.36 -> 0.37 |
+| C1 PCR-plus | **-1.93 -> -9.04** | **-0.28 -> -1.10** | **0.03 -> -0.15** | 0.05 -> 0.02 | 0.14 -> 0.13 | 0.38 -> 0.36 | **0.24 -> 0.15** |
+| C2 HiSeq X | **-2.53 -> -3.02** | **-0.22 -> -0.29** | **-0.07 -> -0.21** | -0.13 -> -0.16 | 0.07 -> 0.08 | 0.32 -> 0.33 | 0.17 -> 0.16 |
+| C3 HiSeq X PCR-plus | **-0.46 -> -0.79** | -0.01 -> -0.03 | **0.05 -> -0.01** | -0.15 -> -0.12 | -0.21 -> -0.19 | 0.20 -> 0.21 | 0.06 -> 0.07 |
+| D Ultima | **-21.21 -> -21.95** | **-5.67 -> -5.77** | **-2.77 -> -2.83** | **-1.70 -> -1.26** | **-1.41 -> -1.11** | -1.14 -> -1.11 | **-1.71 -> -1.59** |
+| E Element | **-0.89 -> -1.01** | **-0.13 -> -0.29** | **-0.14 -> -0.21** | -0.19 -> -0.18 | **-0.36 -> -0.29** | -0.41 -> -0.36 | -0.35 -> -0.32 |
+| F MGI | **-0.83 -> -1.48** | **-0.27 -> -0.47** | **-0.38 -> -0.44** | **-0.50 -> -0.56** | -0.80 -> -0.83 | **-0.93 -> -1.02** | **-0.80 -> -0.88** |
+| PCR-plus copy HG002 (P2) | **-0.95 -> -4.79** | **-0.23 -> -1.00** | **0.03 -> -0.15** | 0.08 -> 0.04 | 0.17 -> 0.15 | 0.40 -> 0.41 | **0.26 -> 0.18** |
+| PCR-plus copy HG005 (P5) | **-1.62 -> -8.41** | **-0.26 -> -1.19** | **0.00 -> -0.17** | 0.04 -> 0.02 | 0.13 -> 0.13 | 0.39 -> 0.38 | **0.24 -> 0.16** |
+| Element standard HG002 | -0.28 -> -0.32 | **0.02 -> -0.09** | **-0.07 -> -0.13** | -0.18 -> -0.15 | -0.26 -> -0.21 | -0.41 -> -0.38 | -0.31 -> -0.29 |
+| Element long insert HG002 | **-5.35 -> -4.29** | **-1.85 -> -1.59** | **-1.96 -> -1.70** | **-2.68 -> -2.58** | -1.36 -> -1.33 | **-0.72 -> -0.67** | **-1.21 -> -1.12** |
+| HG002 error-free twin | -0.45 -> -0.46 | 0.08 -> 0.08 | 0.03 -> 0.04 | 0.04 -> 0.03 | 0.28 -> 0.27 | 0.56 -> 0.55 | 0.39 -> 0.38 |
+| HG002 1% wrong bases | **-0.53 -> -0.48** | **0.02 -> 0.08** | -0.00 -> 0.03 | 0.04 -> 0.03 | 0.26 -> 0.26 | 0.55 -> 0.54 | 0.38 -> 0.37 |
+
+(Big numbers at 0 bp look dramatic because guessing is already good there, about 1-2 bp off; the bp errors above
+are the plain view.)
+
+- **The PCR-plus damage is real and comes from the rule, not from the retrain**: it is on the design set (A1) and
+  repeats on every held-back PCR-plus set (C1, P2, P5).  It was not visible in step 2, because there the PCR-plus
+  counts moved *less* under kcov at 0-24 bp (e.g. P2 -5.2% -> -3.7% at 0 bp) and the composition signals moved less
+  too.  So the inputs are steadier, but the model trained on kcov counts leans on them in a way that PCR-plus data
+  break.  Not traced further.
+- Reading errors: the rule does what it was built for (1% wrong bases now costs nothing at 0-99 bp), but realistic
+  error levels already cost almost nothing with the old rule (section 8), so this buys little in practice.
+- Gains: test people and interval group at >=1000 bp (+0.01 at full depth, +0.04 at 5x), HiSeq X >=1000 bp (A2
+  +0.03, A3 +0.04), HiSeq 2500 G 100-999 bp (+0.2), Ultima 100-999 bp (+0.3-0.4), Element >= 300 bp (+0.05-0.07).
+- Side finding: refitting the curves with the old rule (`irr_kmer`) already beats shipped/`fragR0` on PCR-plus at
+  0 bp (A1 -1.82 -> -1.09, C1 -2.98 -> -1.93, P2 -1.42 -> -0.95), with the test people unchanged (0.532).  So 10a's
+  fragment retrain should also refit its curves (see the note above about `fragR0`/`fragADJ`).
+- Possible next step (not done): use kcov only for long repeats (e.g. motif x copies >= 300 bp reference), where it
+  helps, and keep the old rule for short ones.  Needs one more re-count-free retrain (the counts are saved).
 
 ## 11. Order, effort and output (real-read phase; superseded for now by section 0)
 
@@ -2611,3 +2674,10 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
   long-insert and 450/520 bp gains kept, large gains at stable repeats on other-lab data (all 7 held-back sets
   better, e.g. C2 0.135 -> 0.222, F -0.81 -> -0.70); cost -0.009 at 5x.  One design change made on design data: a
   limit on the adjustment factor (HiSeq X A2 has no fragments above 600 bp).  Details and tables in section 10a.
+- 2027-01-02 (10b-4 step 3): error-tolerant in-repeat rule (kcov 0.85) re-counted for all 212 training, 26
+  interval-group and 52 test people and every platform/copy set, retrained (`irr_kcovq85`, not shipped) and scored
+  against the old rule retrained the same way (`irr_kmer`).  **Not adopted:** small gains at >=1000 bp (test people
+  +0.01 full, +0.04 at 5x) and on HiSeq 2500/Ultima 100-999 bp, but PCR-plus libraries get much worse at stable
+  repeats (0-24 bp; error 1.5-1.9 -> 4.3-4.8 bp at 0 bp on A1, C1, P2, P5) and MGI is worse at every size.  Side
+  finding: refitting the first-stage curves (which 10a's retrains skip) already helps PCR-plus at 0 bp.  Section
+  10b-4; tables `irr_rule_retrain_*.tsv`.
