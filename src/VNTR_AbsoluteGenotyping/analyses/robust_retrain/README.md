@@ -439,3 +439,10 @@ read signals (`home/cache/copies`, `copies_set2`, 9 GB; ~11 h of extraction on 3
 as its signals were extracted), training caches (`cache/`, 4.4 GB), lock files, the parity-check tables, and the
 superseded arms (`r2_I4d_every`, `r2_A_every_set2`, `r2_A_every_g7`, the round-1 re-tuned-dials copy, the shipped
 dial-procedure check copy).  No processes left running.
+
+## Fragment fix (2027-01-02; plan doc `src/vntrlen/docs/variable_decomposition_plan.md` section 10a step 3)
+
+`fragadj.py` (fragment-adjusted crossing-pair count), `fragment_retrain.py` (arms fragR0, fragADJ, fragADJ2),
+`fragment_eval.py` (scores -> `<WORK>/scores_fragment/`), `fragment_summary.py` (tables
+`src/VNTR_Benchmark/figures/fragment_retrain_*.tsv`).  Histograms: `src/vntrlen/validation/fragment_features/
+fraghist_all.py`.  fragR0 reproduces the shipped models (estimates within 0.00003 units).  Results in the plan doc.
