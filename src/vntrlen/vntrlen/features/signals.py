@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from . import irr_rules
 from .schema import (FLANK_WINDOWS, MAPQ_TIERS, REF_FLANK_MAPQ, REF_FLANK_W,
                      empty_row)
 
@@ -77,7 +78,10 @@ def _best_motif(window: str, motifs: list[str]) -> tuple[int, int]:
 
 def extract_locus_signals(aln, locus: dict, sample_nuisance: dict,
                           fasta=None, irr_kmer: int = 5,
-                          irr_motif_frac: float = 0.80) -> dict:
+                          irr_motif_frac: float = 0.80, irr_rule: str = "kmer",
+                          irr_cuts: tuple[float, float] | None = None) -> dict:
+    """irr_rule / irr_cuts: experimental in-repeat read test (features/irr_rules.py; plan 10b-4).
+    The default "kmer" is the shipped rule and ignores irr_cuts."""
     sid = sample_nuisance.get("sample_id", "?")
     lid = locus["locus_id"]
     chrom = locus["chrom"]
@@ -123,6 +127,12 @@ def extract_locus_signals(aln, locus: dict, sample_nuisance: dict,
     mc_reads_used = 0
 
     kmers = build_motif_kmers(motifs or [consensus], irr_kmer) if (motifs or consensus) else frozenset()
+    irr_cut, part_cut = irr_motif_frac, 0.30
+    alt_score = None
+    if irr_rule != "kmer":
+        irr_cut, part_cut = irr_cuts or irr_rules.DEFAULT_CUTS[irr_rule]
+        alt_score = irr_rules.make_read_scorer(irr_rule, motifs or [consensus], kmers, irr_kmer,
+                                               irr_cut, part_cut)
 
     try:
         it = aln.fetch(chrom, fs, fe)
@@ -203,17 +213,17 @@ def extract_locus_signals(aln, locus: dict, sample_nuisance: dict,
         seq = r.query_sequence or ""
         # restrict to the portion of the read inside the array for motif work
         if kmers:
-            frac = _kmer_frac(seq, kmers, irr_kmer)
-            if frac >= irr_motif_frac:
+            frac = _kmer_frac(seq, kmers, irr_kmer) if alt_score is None else alt_score(r, seq)
+            if frac >= irr_cut:
                 irr_count += 1
                 if r.is_paired and (r.mate_is_unmapped or
                                     r.next_reference_id != r.reference_id):
                     anchored_irr += 1
-            elif frac >= 0.30:
+            elif frac >= part_cut:
                 partial_count += 1
 
             # ---- motif composition on repeat-rich reads ----
-            if frac >= 0.30 and period and len(seq) >= period and motifs:
+            if frac >= part_cut and period and len(seq) >= period and motifs:
                 mc_reads_used += 1
                 step = period
                 for i in range(0, len(seq) - period + 1, step):

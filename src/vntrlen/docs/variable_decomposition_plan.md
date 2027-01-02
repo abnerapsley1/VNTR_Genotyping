@@ -1457,7 +1457,7 @@ read-length and error copies improve and the 52 test people do not get worse.  E
 | 1r | Crossing-pair count: expected count from the person's own first-pass length (not the panel average) | pending |
 | 2 | Crossing-pair lengths measured against the sample's own fragment spread | pending |
 | 3 | Per-sample read-loss factor from stable repeats, incl. reads inside (differs from the 2026-12-23 self-calibration, which corrected depth only, only beyond a tolerance, no retraining) | pending |
-| 4 | Error-tolerant "read inside the repeat" test (ExpansionHunter-style weighted match) | pending |
+| 4 | Error-tolerant "read inside the repeat" test (ExpansionHunter-style weighted match) | rule built (option only); measuring on real reads |
 | 5 | Read length built into the reads-inside count | pending |
 
 Details and results of each fix go under its own heading below.
@@ -1468,7 +1468,55 @@ Details and results of each fix go under its own heading below.
 
 #### 10b-4 (error-tolerant in-repeat reads; `validation/irr_rule/`)
 
-(pending)
+**What ExpansionHunter actually does** (checked in its source, master `dc477e1`):
+`ehunter/core/WeightedPurityCalculator.cpp` lays the read against the motif repeated in step (every rotation of
+the motif and of its reverse complement; no gaps allowed) and adds per base: +1 for a match, +0.5 for a mismatch
+whose base quality is 20 or lower, -1 for any other mismatch.  The total divided by the read length is the
+"weighted purity".  `ehunter/locus/IrrPairFinder.hh` calls a read in-repeat at purity >= 0.90;
+`ehunter/core/HtsHelpers.cpp` marks bases with quality <= 20 as low quality.
+
+**Problem for vntrlen:** ExpansionHunter scores one short motif.  Our repeats have up to hundreds of motif
+variants of different lengths, and a unit of another length breaks the "in step" lay-out.  So two new rules were
+built, both options only (the shipped rule stays the default; `vntrlen/features/irr_rules.py`,
+`extract_locus_signals(..., irr_rule=...)`; tests `tests/test_irr_rules.py`; full test suite passes):
+
+- **eh**: ExpansionHunter's rule exactly, best score over the repeat's first 10 motifs.
+- **kcov** (our adaptation): keep today's motif 5-mers (they already hold every motif variant), but score
+  **bases, not 5-mers**: a base counts if at least one motif 5-mer that contains it is in the read.  One wrong base
+  then costs 1 base out of 150 instead of 5 of the 146 5-mers.  Bases that do not count are weighted as
+  ExpansionHunter does: quality <= 20 counts 3/4 (its +0.5 on a -1..+1 scale), otherwise 0.
+
+**Speed:** the new scores add about 20 microseconds per read (kcov) and about 100 (eh, only for reads that pass a
+cheap 5-mer pre-check).  Counting every rule on one 50x person's repeat reads takes ~5 min on 8 cores.
+Check: on the same reads, the counting script's old-rule numbers equal vntrlen's saved `irr_count`,
+`partial_repeat_count`, `anchored_irr_count` and motif features exactly (2,017 repeats, 0 differences).
+
+**Step 2 test list** (written 2027-01-02 before the runs; no retraining; `validation/irr_rule/count_irr.py` counts
+every rule on the same reads in one pass, `compare.py` scores):
+
+- Rules and cut-offs: old (>= 80% of 5-mers); kcov at 0.80 / 0.85 / 0.90 / 0.95 of bases, also without the
+  quality weight at 0.85 / 0.90; eh at ExpansionHunter's 0.90 (and 0.80).
+- Pairs of libraries of the same person (same reads where possible):
+  - error copies vs their error-free twin (section 8 step 2): `err_sub025`, `err_sub100`, `err_ramp080`,
+    `err_hp055`, `err_hp110` vs `err_none`, HG002 (N2) and HG005 (N5).  Note: these copies keep the original base
+    qualities, so they test error tolerance only, not the quality weight.
+  - noise floor: two different random halves of the same library (N2, N5: seed 1 vs seed 2).
+  - PCR-plus vs PCR-free: P2 vs N2, P5 vs N5 (same Google lab, same share of reads).
+  - Element vs NovaSeq: ES2 vs N2, ES5 vs N5 (depth-matched); Element long vs standard insert: EL2 vs ES2, EL5 vs ES5.
+  - Kept platform copies: A1, A2, A3 vs A0 (HG002); C1, C2, C3 vs C0 (HG005); Ultima D vs A0; Element E vs C0;
+    MGI F vs A0; G (HiSeq 2500) vs the same person's 1000 Genomes file (HG00514).
+- Per pair and per spread group (0, 1-24, 25-99, 100-299, 300-999, >=1000 bp; "all" extra): in-repeat reads per
+  unit of flank depth (the model's `irr_count_norm`):
+  - **shift**: total change of the count between the two libraries (%);
+  - **typical change**: middle per-repeat change (%), on repeats with >= 5 old-rule reads in the twin.
+- Does the rule still tell lengths apart: correlation of the count with the long-read length (across repeats, per
+  copy; and within each repeat across the 35 training people with local CRAMs).
+- **Fairness:** the rule and cut-off are chosen on A0-A3, G and the 35 training people only; the error copies,
+  C0-C3, D, E, F, PCR and Element pairs are reported after the choice.
+- Success: the chosen rule moves clearly less than the old rule between libraries (error copies, PCR, Element)
+  while telling lengths apart at least as well.  Then step 3 (re-count for all training people and retrain).
+
+(results below as they come)
 
 ## 11. Order, effort and output (real-read phase; superseded for now by section 0)
 
