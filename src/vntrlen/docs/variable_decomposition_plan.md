@@ -1765,3 +1765,30 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
 - 2027-01-01 07:45 (phase 3): **250 -> 150 arm of section 4 done** (W2, HG002 HiSeq 2500 2x250, same depth ~38x).
   250 bases -0.81 -> cut to 150 bases -0.61; gain is in repeats under 1,000 bp (100-299 bp: -0.61 -> -0.03); long
   repeats stay at -0.9.  Lab's own novoalign alignment -0.92.  Section 8 step 2 alignments started on the BWA lane.
+- 2027-01-02 03:30: **Training lab vs Google lab, every measured difference** (your question).  New script
+  `validation/variables/training_lab_errors.py` ran section 8 step 1's measures on 10 training people (one man and
+  one woman per continental group, read remotely over the same 800 windows); new tables
+  `work/variables/machine/phase3/errors_training_lab*.tsv`.  Depth, fragment and GC values are from vntrlen's own
+  sample check (78 NYGC test and interval-group people vs the Google 30x A0/C0 files).
+
+  | What | Training lab (NYGC, 1000 Genomes) | Google lab (A0 / C0, 30x) | Different? |
+  |---|---|---|---|
+  | Machine, library | NovaSeq 6000, PCR-free | NovaSeq 6000, PCR-free | same |
+  | Read length | 150 | 151 | +1 base |
+  | Fragment length, middle | 440 (all 212 training: 395-459) | 379 / 365 | **yes: below every training person** |
+  | Fragment spread (10th-90th pct) | 326-589 (MAD 68) | 222-667 / 220-635 (MAD 112 / 103) | **yes: 1.6x wider, many more short fragments** |
+  | Depth (vntrlen median) | 34 (training 30-56) | 31.7 / 31.6 | similar (phase 3 bases 25 / 21.5: below training) |
+  | GC-rich ratio (55-65% vs 30-40% GC) | 1.22 (training 1.05-1.34) | 1.25 / 1.24 | same; AT-rich end slightly lower in C0 |
+  | Wrong bases /1,000 | 1.6-2.3 (median 1.9) | 3.0 / 2.9 | **yes: ~1.5x** |
+  | Wrong bases, first / last 10 cycles | 0.6-0.9 / 2.6-3.7 | 1.3 / 5.1 and 1.2 / 4.9 | **yes: ~2x start, ~1.5x end** |
+  | Extra/missing bases in one-letter runs | 0.19-0.24 | 0.26 / 0.28 | slightly higher |
+  | Extra/missing bases elsewhere | 0.02-0.03 | 0.03 / 0.03 | same |
+  | Soft-clipped reads | 1.9-2.5% | 3.4% | **~1.5x** |
+  | MAPQ-0 reads | 2.0-2.4% | 2.3% / 2.4% | same |
+  | Duplicate flags | 7.5-11.9% | 9.4% / 10.9% | same |
+  | Aligner | BWA-MEM 0.7.15 `-Y`, ALT-aware, then GATK 3.5 base-quality recalibration | BWA-MEM 0.7.17 on hs38DH, Picard MarkDuplicates | versions and options differ; the section 8 aligner check (re-aligning N2/N5 with vntrlen's BWA) moved nothing |
+  | Sequencing runs per person | 2-3 flowcells, ~12 lanes | one read group | different |
+
+  Most likely to matter, from the phase 3 results: the **fragment length** (shorter middle and a much wider spread;
+  section 5 showed any move away from the trained fragment length hurts) and the extra +1 base read length is
+  negligible.  The higher error rate is being tested now (section 8 step 2).
