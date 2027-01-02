@@ -1284,6 +1284,64 @@ For each variable that clearly hurts, the options are, in order of effort:
 
 Which fix for which variable is decided after the measurements, variable by variable.
 
+### 10a. Fragment length fix (started 2027-01-02)
+
+**Your decision (2027-01-02):** tackle one variable at a time, starting with fragment length.  Order agreed:
+(1) find which features move with fragment length and cause the damage; (2) make those features fragment-proof
+by design (e.g. turn the crossing-pair count into "the repeat length that best explains it, given this sample's
+own fragment lengths"); (3) if still needed, train so that copies of the same person with different fragment
+lengths agree (starting from round 2's short-library copies); (4) other-lab people with long-read truth (GIAB
+etc.) stay the test set for now.  Success = the Google samples move toward the 1000 Genomes scores, the
+fragment-shifted copies of HG002/HG005 stop losing accuracy, and the 52 test people do not get worse.
+
+**Step 1 test list (written before it ran).**  Script `validation/fragment_features/analyze.py`; uses only the
+section 5 copies already on disk (no new reads, no model change).
+- Comparisons: N2 and N5 at middle fragment 280, 320, 340, 450, 520 bp, each vs its same-depth twin; Element long
+  vs standard insert for HG002 and HG005.
+- Part 1, which features move: for each model feature, how much it changes (changed copy minus twin, over all
+  autosomal repeats) compared with how much it changes from read sampling alone (the chance-control copy).  The
+  chance copies are the lowest-depth ones (about 8-11x; ~30x for Element), so the noise yardstick is on the
+  generous side for the higher-depth levels.
+- Part 2, which features cause the damage (swap-back): run vntrlen's model on the changed copy with one feature
+  group put back to the twin's values, and score as the paper.  Share of the lost score recovered.  Groups: pairs
+  crossing the repeat (`n_spanning*`, `spanning_*`, `pa_*`), reads inside/anchored, depth in and beside, clipped /
+  discordant, motif content, sample-level values (`nuis_*`), plus 16 single features.
+- Check done first: re-running the model on saved features reproduces the saved calls exactly (max difference
+  5e-5 units, the file rounding; same score 0.26 for N5 450 bp twin).
+- Output: `src/VNTR_Benchmark/figures/fragment_features_{moves,sample_values,swap}.tsv` (new).
+
+**Step 1 results (2027-01-02).**  *In one line:* **longer fragments hurt through the count of pairs crossing the
+repeat; shorter fragments hurt through small shifts in depth-in-repeat and reads-inside, not through crossing
+pairs.**  Two different mechanisms, so two different fixes.
+
+- *Which features move* (`fragment_features_moves.tsv`, median changed/twin ratio over all repeats): the crossing
+  pair count `n_spanning_norm` x0.55-0.59 at 280 bp, x0.74-0.79 at 320, x1.26-1.33 at 450, x1.50-1.58 at 520,
+  x4.7-5.1 Element long insert; the crossing pairs' own lengths (`spanning_tlen_*`, `pa_*`) shift with it.
+  Reads inside the repeat (`irr_count_norm`) +5-6% at 280 bp, -4% at 520; depth in vs beside the repeat +2% at
+  280, -1.5% at 520.  Clipped, discordant and motif features do not move.
+- *Which features cause the damage* (swap-back; share of the lost score recovered, `fragment_features_swap*.tsv`):
+
+  | Put back to the twin's values | 280 | 320 | 340 | 450 | 520 | Element long |
+  |---|---|---|---|---|---|---|
+  | crossing-pair features only | 0.02-0.04 | 0.05 | -0.01 to -0.07 | 0.37-0.46 | 0.32-0.34 | **0.84-0.91** |
+  | `n_spanning_norm` only | 0.03 | ~0 | ~0 | 0.49 | 0.34 | 0.62-0.72 |
+  | everything except crossing pairs | **0.97-0.99** | **0.90-1.00** | **0.90-1.13** | 0.53-0.58 | 0.67-0.69 | -0.08 to -0.16 |
+  | reads inside + depth only | 0.95 | 0.78-0.89 | 0.86-1.11 | 0.66-0.69 | 0.70-0.71 | 0.10-0.17 |
+  | sample-level fragment values (`nuis_insert_*`) | ~0 | ~0 | ~0 | -0.3 to 0 | ~0 | ~0 |
+
+  (pairs of numbers: HG005 and HG002; single groups of reads inside or depth alone recover little, together
+  they recover most: the model reads the two together.)
+- **Reading:** (1) long fragments: the crossing-pair count is the main cause, and for the real long-insert library
+  almost the only one; (2) short fragments: the crossing pairs hardly matter; a +2% depth-in-repeat and +5%
+  reads-inside shift is enough to cost 0.3-0.6 of score (fits phase 1b: vntrlen tolerates only ~5% signal error);
+  (3) the sample's own fragment-length values are not the problem.
+- **Caveat on (2):** the short-fragment copies were made by choosing read pairs, and section 6 found that the
+  real PCR-plus library (shorter fragments) moved calls *down* while the chosen-pairs rebuild moved them *up*.  So
+  part of the short-fragment effect may come from the pair-choosing method itself.  Next check: the same
+  feature comparison on a real shorter-fragment library of the same person (Google PCR-plus P2/P5 vs N2/N5, which
+  also changes PCR) before building a fix for (2).
+- Script `validation/fragment_features/complement.py` (everything-but-one and pairs of groups).
+
 ---
 
 ## 11. Order, effort and output (real-read phase; superseded for now by section 0)

@@ -1,0 +1,133 @@
+comparison	feature	twin	changed
+N5 middle 280 bp	nuis_depth_mean	14.9886	14.9162
+N5 middle 280 bp	nuis_depth_median	15.6148	15.5480
+N5 middle 280 bp	nuis_depth_sd	4.7777	4.7860
+N5 middle 280 bp	nuis_insert_mad	103.0000	63.0000
+N5 middle 280 bp	nuis_insert_median	365.0000	280.0000
+N5 middle 280 bp	nuis_insert_p10	220.0000	186.0000
+N5 middle 280 bp	nuis_insert_p90	636.0000	449.0000
+N5 middle 280 bp	nuis_mapq0_frac_global	0.0381	0.0414
+N5 middle 280 bp	nuis_n_reads_sampled	675931.0000	676672.0000
+N5 middle 280 bp	nuis_n_windows_used	3000.0000	3000.0000
+N5 middle 280 bp	nuis_read_length_mode	151.0000	151.0000
+N5 middle 320 bp	nuis_depth_mean	25.9204	25.9059
+N5 middle 320 bp	nuis_depth_median	26.9695	27.0055
+N5 middle 320 bp	nuis_depth_sd	8.0780	8.0420
+N5 middle 320 bp	nuis_insert_mad	103.0000	82.0000
+N5 middle 320 bp	nuis_insert_median	365.0000	320.0000
+N5 middle 320 bp	nuis_insert_p10	220.0000	203.0000
+N5 middle 320 bp	nuis_insert_p90	635.0000	541.0000
+N5 middle 320 bp	nuis_mapq0_frac_global	0.0379	0.0393
+N5 middle 320 bp	nuis_n_reads_sampled	1169013.0000	1170589.0000
+N5 middle 320 bp	nuis_n_windows_used	3000.0000	3000.0000
+N5 middle 320 bp	nuis_read_length_mode	151.0000	151.0000
+N5 middle 340 bp	nuis_depth_mean	32.6333	32.6250
+N5 middle 340 bp	nuis_depth_median	34.0067	34.0050
+N5 middle 340 bp	nuis_depth_sd	10.1291	10.0506
+N5 middle 340 bp	nuis_insert_mad	103.0000	91.0000
+N5 middle 340 bp	nuis_insert_median	365.0000	340.0000
+N5 middle 340 bp	nuis_insert_p10	220.0000	210.0000
+N5 middle 340 bp	nuis_insert_p90	635.0000	584.0000
+N5 middle 340 bp	nuis_mapq0_frac_global	0.0378	0.0385
+N5 middle 340 bp	nuis_n_reads_sampled	1471198.0000	1472237.0000
+N5 middle 340 bp	nuis_n_windows_used	3000.0000	3000.0000
+N5 middle 340 bp	nuis_read_length_mode	151.0000	151.0000
+N5 middle 450 bp	nuis_depth_mean	13.3746	13.3619
+N5 middle 450 bp	nuis_depth_median	13.9380	13.9195
+N5 middle 450 bp	nuis_depth_sd	4.2927	4.4142
+N5 middle 450 bp	nuis_insert_mad	103.0000	139.0000
+N5 middle 450 bp	nuis_insert_median	365.0000	449.0000
+N5 middle 450 bp	nuis_insert_p10	220.0000	249.0000
+N5 middle 450 bp	nuis_insert_p90	636.0000	769.0000
+N5 middle 450 bp	nuis_mapq0_frac_global	0.0380	0.0362
+N5 middle 450 bp	nuis_n_reads_sampled	603230.0000	601567.0000
+N5 middle 450 bp	nuis_n_windows_used	3000.0000	3000.0000
+N5 middle 450 bp	nuis_read_length_mode	151.0000	151.0000
+N5 middle 520 bp	nuis_depth_mean	7.4930	7.5105
+N5 middle 520 bp	nuis_depth_median	7.8202	7.7785
+N5 middle 520 bp	nuis_depth_sd	2.5081	2.6979
+N5 middle 520 bp	nuis_insert_mad	104.0000	159.0000
+N5 middle 520 bp	nuis_insert_median	366.0000	520.0000
+N5 middle 520 bp	nuis_insert_p10	220.0000	276.0000
+N5 middle 520 bp	nuis_insert_p90	637.0000	845.0000
+N5 middle 520 bp	nuis_mapq0_frac_global	0.0382	0.0345
+N5 middle 520 bp	nuis_n_reads_sampled	337964.0000	337847.0000
+N5 middle 520 bp	nuis_n_windows_used	3000.0000	3000.0000
+N5 middle 520 bp	nuis_read_length_mode	151.0000	151.0000
+N2 middle 280 bp	nuis_depth_mean	16.3221	16.2442
+N2 middle 280 bp	nuis_depth_median	16.9115	16.8672
+N2 middle 280 bp	nuis_depth_sd	5.2531	5.2831
+N2 middle 280 bp	nuis_insert_mad	113.0000	65.0000
+N2 middle 280 bp	nuis_insert_median	380.0000	280.0000
+N2 middle 280 bp	nuis_insert_p10	222.0000	185.0000
+N2 middle 280 bp	nuis_insert_p90	670.0000	457.0000
+N2 middle 280 bp	nuis_mapq0_frac_global	0.0351	0.0386
+N2 middle 280 bp	nuis_n_reads_sampled	733718.0000	734708.0000
+N2 middle 280 bp	nuis_n_windows_used	3000.0000	3000.0000
+N2 middle 280 bp	nuis_read_length_mode	151.0000	151.0000
+N2 middle 320 bp	nuis_depth_mean	27.4982	27.4519
+N2 middle 320 bp	nuis_depth_median	28.5830	28.5400
+N2 middle 320 bp	nuis_depth_sd	8.6771	8.6399
+N2 middle 320 bp	nuis_insert_mad	113.0000	84.0000
+N2 middle 320 bp	nuis_insert_median	380.0000	320.0000
+N2 middle 320 bp	nuis_insert_p10	222.0000	201.0000
+N2 middle 320 bp	nuis_insert_p90	670.0000	549.0000
+N2 middle 320 bp	nuis_mapq0_frac_global	0.0350	0.0366
+N2 middle 320 bp	nuis_n_reads_sampled	1236140.0000	1237051.0000
+N2 middle 320 bp	nuis_n_windows_used	3000.0000	3000.0000
+N2 middle 320 bp	nuis_read_length_mode	151.0000	151.0000
+N2 middle 340 bp	nuis_depth_mean	34.2255	34.2053
+N2 middle 340 bp	nuis_depth_median	35.6435	35.6140
+N2 middle 340 bp	nuis_depth_sd	10.7455	10.7049
+N2 middle 340 bp	nuis_insert_mad	113.0000	94.0000
+N2 middle 340 bp	nuis_insert_median	380.0000	340.0000
+N2 middle 340 bp	nuis_insert_p10	222.0000	208.0000
+N2 middle 340 bp	nuis_insert_p90	670.0000	592.0000
+N2 middle 340 bp	nuis_mapq0_frac_global	0.0349	0.0360
+N2 middle 340 bp	nuis_n_reads_sampled	1538461.0000	1539733.0000
+N2 middle 340 bp	nuis_n_windows_used	3000.0000	3000.0000
+N2 middle 340 bp	nuis_read_length_mode	151.0000	151.0000
+N2 middle 450 bp	nuis_depth_mean	19.9172	19.9301
+N2 middle 450 bp	nuis_depth_median	20.6750	20.6872
+N2 middle 450 bp	nuis_depth_sd	6.3511	6.4338
+N2 middle 450 bp	nuis_insert_mad	113.0000	142.0000
+N2 middle 450 bp	nuis_insert_median	379.0000	449.0000
+N2 middle 450 bp	nuis_insert_p10	222.0000	245.0000
+N2 middle 450 bp	nuis_insert_p90	670.0000	778.0000
+N2 middle 450 bp	nuis_mapq0_frac_global	0.0351	0.0339
+N2 middle 450 bp	nuis_n_reads_sampled	895348.0000	894933.0000
+N2 middle 450 bp	nuis_n_windows_used	3000.0000	3000.0000
+N2 middle 450 bp	nuis_read_length_mode	151.0000	151.0000
+N2 middle 520 bp	nuis_depth_mean	10.9993	11.0013
+N2 middle 520 bp	nuis_depth_median	11.3745	11.3800
+N2 middle 520 bp	nuis_depth_sd	3.5875	3.7457
+N2 middle 520 bp	nuis_insert_mad	113.0000	164.0000
+N2 middle 520 bp	nuis_insert_median	380.0000	520.0000
+N2 middle 520 bp	nuis_insert_p10	222.0000	271.0000
+N2 middle 520 bp	nuis_insert_p90	671.0000	856.0000
+N2 middle 520 bp	nuis_mapq0_frac_global	0.0355	0.0332
+N2 middle 520 bp	nuis_n_reads_sampled	494610.0000	494177.0000
+N2 middle 520 bp	nuis_n_windows_used	3000.0000	3000.0000
+N2 middle 520 bp	nuis_read_length_mode	151.0000	151.0000
+ES2/EL2 Element long vs standard insert	nuis_depth_mean	28.5001	28.8974
+ES2/EL2 Element long vs standard insert	nuis_depth_median	29.9680	29.9638
+ES2/EL2 Element long vs standard insert	nuis_depth_sd	8.4291	9.5326
+ES2/EL2 Element long vs standard insert	nuis_insert_mad	75.0000	277.0000
+ES2/EL2 Element long vs standard insert	nuis_insert_median	379.0000	1196.0000
+ES2/EL2 Element long vs standard insert	nuis_insert_p10	241.0000	559.0000
+ES2/EL2 Element long vs standard insert	nuis_insert_p90	547.0000	1657.0000
+ES2/EL2 Element long vs standard insert	nuis_mapq0_frac_global	0.0261	0.0252
+ES2/EL2 Element long vs standard insert	nuis_n_reads_sampled	1272750.0000	1288160.0000
+ES2/EL2 Element long vs standard insert	nuis_n_windows_used	3000.0000	3000.0000
+ES2/EL2 Element long vs standard insert	nuis_read_length_mode	150.0000	150.0000
+ES5/EL5 Element long vs standard insert	nuis_depth_mean	28.3765	28.7033
+ES5/EL5 Element long vs standard insert	nuis_depth_median	29.9372	30.0408
+ES5/EL5 Element long vs standard insert	nuis_depth_sd	8.3190	8.8481
+ES5/EL5 Element long vs standard insert	nuis_insert_mad	73.0000	300.0000
+ES5/EL5 Element long vs standard insert	nuis_insert_median	359.0000	1058.0000
+ES5/EL5 Element long vs standard insert	nuis_insert_p10	229.0000	390.0000
+ES5/EL5 Element long vs standard insert	nuis_insert_p90	526.0000	1535.0000
+ES5/EL5 Element long vs standard insert	nuis_mapq0_frac_global	0.0293	0.0258
+ES5/EL5 Element long vs standard insert	nuis_n_reads_sampled	1273743.0000	1280003.0000
+ES5/EL5 Element long vs standard insert	nuis_n_windows_used	3000.0000	3000.0000
+ES5/EL5 Element long vs standard insert	nuis_read_length_mode	150.0000	150.0000
