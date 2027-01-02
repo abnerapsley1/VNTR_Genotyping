@@ -1779,6 +1779,17 @@ December self-calibration.  Combined: better or equal on every dataset except th
 **Verdicts for stage (b):** fix 2 -> retrain (on top of the fragment agent's fragADJ2); fix 5 -> no retrain
 needed, applied at calling time; fix 1r and fix 3 -> no retrain.
 
+**Stage (b) test list (written 2027-01-02, before the run).**  Experimental retrain, nothing shipped
+(`stage_b.py`; same retrain code, split, settings and interval calibration as 10a's `fragment_retrain.py`).
+- **Arm `sfLEN`** = the fragment agent's `fragADJ2` (crossing-pair count on the training fragment scale, cap 2; its
+  code imported unchanged) + fix 2 (the crossing pairs' lengths quantile-mapped, replacing fragADJ2's shift), for
+  the 212 training people, the 26 interval-group people (interval calibration) and every scored sample.  Model
+  folder `validation/work/robust_retrain/home/models/52ec291b8f70/sfLEN/`.
+- **Scored with the stage (a) harness** on the same samples (design first, then held back), per spread group:
+  shipped; `fragR0` (retrain, no adjustment); `fragADJ2` (the fragment agent's main arm); `sfLEN`; each also with
+  fix 5 at calling time (`+5`), and fragADJ2 / sfLEN also with the own-length loop (`+5+1r`).
+- Success: sfLEN at least as good as fragADJ2 on the 52 test people, and better on the other-lab data.
+
 #### 10b-4 (error-tolerant in-repeat reads; `validation/irr_rule/`)
 
 **What ExpansionHunter actually does** (checked in its source, master `dc477e1`):
