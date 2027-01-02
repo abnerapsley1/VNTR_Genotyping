@@ -1411,6 +1411,37 @@ people too (each adjusted to the common reference), so the model learns a fragme
 same samples and the 52 test people; (c) handle the long repeats (e.g. scale the misplaced-pair background
 separately, or leave crossing-pair features out above ~700 bp panel length).
 
+**Step 3a, histogram saved in vntrlen (2027-01-02, done).**  vntrlen's sample check now also keeps the
+fragment-length histogram (`insert_hist` in the `.nuisance.json`: 5 bp bins up to 3,000 bp, pairs with mapping
+quality >= 30, ~1 KB).  Nothing else changes: on HG00099 every old sample value is identical, no new model input,
+calls unchanged.  New test `tests/test_insert_hist.py`.  Not released; the shipped bundle is untouched.
+
+**Step 3b test list (written 2027-01-02, before the runs).**  Experimental retrain, nothing shipped.
+- Histograms: all 290 people (212 training, 26 interval group, 52 test) and platform datasets A0-A3, C0-C3, D,
+  E, F, G, measured the same way as step 2a (`fragment_features/fraghist_all.py`; 1000 Genomes people not on
+  this machine read remotely, 800 windows only).  Each person's own histogram is used (step 2c used a rescaled
+  training histogram for the test people).
+- The adjustment is fixed in advance, exactly step 2c's "count + shift" (margin 70 bp, L* capped at 500 bp,
+  reference = the 10 training people of step 2a).  No design choice is left to make on any data.
+- Arms (new model folders under `validation/work/robust_retrain/home/models/52ec291b8f70/`; script
+  `analyses/robust_retrain/fragment_retrain.py`):
+  - shipped: as released.
+  - shipped + adjusted: shipped models, each sample's count adjusted (= step 2c, no retrain).
+  - fragR0: retrain with no adjustment (same procedure as the shipped models; measures what retraining alone
+    does).
+  - fragADJ: every person's count adjusted to the reference (the 212 training people, the 26 interval-group
+    people used to set the intervals, and every evaluated sample), then the same retrain.
+- Scored (`fragment_eval.py`, paper metrics, per spread group 0 / 1-24 / 25-99 / 100-299 / 300-999 / >=1000 bp, plus
+  all): in this order, (1) design data: 26 interval-group people at full, 20, 15, 10, 5x; Google A0-A3; G
+  (HiSeq 2500); (2) only after that: the 52 test people at the same depths (and person by person at full depth,
+  to check NA19776), held-back C0-C3, D (single-end, nothing to adjust), E (Element), F (MGI), and the section 5
+  copies (Element standard / long insert, Google PCR-free and PCR-plus 25x, chosen-pairs 450 / 520 bp and
+  their twins).
+- Success: ADJ keeps the 52 test people at least as good as shipped and fragR0 (including NA19776-type people,
+  who lost 0.026 in step 2c), and keeps the step 2c gains on the long-insert, 450/520 bp and Google samples.
+- For comparison: robustness round 1 tried *dropping* the fragment signals (`drop_abs+frag`); its numbers are
+  quoted next to the results.
+
 ---
 
 ## 11. Order, effort and output (real-read phase; superseded for now by section 0)
