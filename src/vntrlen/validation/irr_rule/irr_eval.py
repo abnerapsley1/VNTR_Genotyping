@@ -1,7 +1,8 @@
 """Plan 10b-4 step 3: score the error-tolerant in-repeat-read retrain with the paper metrics (robust_retrain
 scoring.py -> group_metrics.py), per spread group, with vntrlen's default behaviour (evalcore.genotype_batch).
 
-Arms: shipped; R0 (robust_retrain's retrain with every signal, old rule: the retrain control);
+Arms: shipped; fragR0 (10a's retrain with every signal, old rule, built 2027-01-02 by the same code: the retrain
+      control; robust_retrain's older R0 of 2026-12-24 no longer matches the current package: improvement -4.3);
       irr_<tag> (retrained with the new rule; every scored read set gets its in-repeat columns from the new rule).
 Evaluation sets (same fairness order as robust_retrain/evaluate.py):
   design   26 interval-group people at full/20/15/10/5x + A0-A3, G
@@ -41,7 +42,7 @@ COPIES = ([f"{s}.err_{lv}" for s in ("N2", "N5") for lv in J.LEVELS]
 
 def arm_setup(arm: str) -> tuple[str, str | None]:
     """-> (model set name, in-repeat rule tag or None)"""
-    if arm in ("shipped", "R0"):
+    if arm in ("shipped", "R0", "fragR0"):
         return arm, None
     if arm.startswith("irr_"):
         return arm, arm[4:]

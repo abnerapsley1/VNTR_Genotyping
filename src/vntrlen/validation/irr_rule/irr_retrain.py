@@ -6,7 +6,7 @@ partial_repeat_*, anchored_irr_count*, mc_*) is recomputed with the new rule -- 
 interval-group people (all depths) and every scored read set -- from step3_counts.py / jobs.py count tables
 (irr_cols.py; with the shipped rule the rebuilt columns equal the saved ones exactly).
 
-Arm irr_<tag> (tag: a count_multi rule tag, e.g. kcovq90).  Control: robust_retrain's R0 (every signal, retrained by
+Arm irr_<tag> (tag: a count_multi rule tag, e.g. kcovq85).  Control: 10a's fragR0 (every signal, retrained by
 the same code on the same people; shipped rule).
 
     python irr_retrain.py build kcovq90          (GPU: wait until no other retrain uses it)
@@ -127,9 +127,12 @@ def check() -> None:
     tbl = R.train_table()
     have = [s for s in tbl["sample_id"].unique().to_list() if counts_path("train", s)]
     t = tbl.filter(pl.col("sample_id").is_in(have))
-    a = adjust_train_table(t, "kmer")
-    bad = {x: int(((t[x].cast(pl.Float64) - a[x].cast(pl.Float64)).abs() > 1e-4 * (1 + t[x].cast(pl.Float64).abs())).sum())
-           + int((t[x].is_null() != a[x].is_null()).sum()) for x in I.ALL}
+    a = adjust_train_table(t, "kmer").select("sample_id", "locus_id", *I.ALL)
+    j = t.select("sample_id", "locus_id", *I.ALL).join(a, on=["sample_id", "locus_id"], suffix="_a")
+    assert j.height == t.height == a.height
+    bad = {x: int(((j[x].cast(pl.Float64) - j[f"{x}_a"].cast(pl.Float64)).abs()
+                   > 1e-4 * (1 + j[x].cast(pl.Float64).abs())).sum())
+           + int((j[x].is_null() != j[f"{x}_a"].is_null()).sum()) for x in I.ALL}
     print(f"training table, {len(have)} people with counts, shipped rule rebuilt: differences {bad}")
     enable("kmer")
     try:

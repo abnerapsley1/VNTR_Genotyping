@@ -2055,6 +2055,9 @@ Middle per-repeat change of reads inside, %, old rule -> kcov 0.85 (held-back pa
 
 - Per-repeat "typical change" is mostly sampling noise: two random halves of one library already differ by 12-13%
   (old) and 10-11% (kcov: it counts more reads, so less noise).
+- Within each repeat across all 35 training people with local CRAMs (final; the choice above used 23): old / kcov
+  0.85 = 0.23 / 0.20 (0 bp), 0.11 / 0.10, 0.30 / 0.30, 0.45 / 0.46, 0.49 / 0.53, 0.65 / 0.71 (>=1000 bp), all 0.36 /
+  0.36.  Same picture as with 23: a little weaker at 0 bp, better from 100 bp up.
 - Telling lengths apart, across repeats (mean over every counted read set with long-read truth, Spearman): old / kcov 0.85 = 0.88 /
   0.89 (0 bp), 0.76 / 0.76, 0.93 / 0.92, 0.88 / 0.87, 0.79 / 0.80, 0.68 / 0.72 (>=1000 bp), all 0.91 / 0.91.
 - **Why Element and MGI move more** (checked read by read on 40 of the worst and 40 random >=1000 bp repeats, HG002):
