@@ -1529,6 +1529,69 @@ reference 438.  Platforms: A0 383, A1 303, A2 308, A3 398, C0 368, C1 308, C2 32
   full depth unchanged; the 300-999 / >=1000 bp groups lose 0.01 at 5-10x (and G's long repeats lose 0.03-0.05).
   Design fixed here: `fragADJ2`.  Test people and the held-back data are scored next, once.
 
+**Step 3b results, scored once after the design was fixed (2027-01-02).**  "ADJ" = retrained `fragADJ2`;
+"adjusted only" = shipped models with adjusted counts (no retrain).  The retrain control (fragR0) equals shipped
+everywhere (to 0.001), so it is not repeated.  Full tables: `src/VNTR_Benchmark/figures/fragment_retrain_scores.tsv`
+(every arm, set, condition, spread group, all metrics) and `fragment_retrain_test_people.tsv` (per test person).
+
+*52 test people*, improvement over guessing:
+
+| Depth | Arm | 0 | 1-24 | 25-99 | 100-299 | 300-999 | >=1000 | all |
+|---|---|---|---|---|---|---|---|---|
+| full | shipped | 0.253 | 0.274 | 0.363 | 0.404 | 0.444 | 0.630 | 0.532 |
+| | adjusted only | 0.253 | 0.275 | 0.362 | 0.402 | 0.442 | 0.628 | 0.531 |
+| | **ADJ** | **0.267** | 0.276 | 0.364 | 0.404 | 0.444 | 0.629 | **0.532** |
+| 20x | shipped | 0.193 | 0.201 | 0.241 | 0.277 | 0.348 | 0.557 | 0.446 |
+| | **ADJ** | 0.194 | 0.202 | 0.239 | 0.280 | 0.353 | 0.568 | **0.453** |
+| 15x | shipped | 0.221 | 0.156 | 0.168 | 0.218 | 0.305 | 0.521 | 0.404 |
+| | **ADJ** | 0.215 | 0.154 | 0.164 | 0.212 | 0.303 | 0.527 | 0.406 |
+| 10x | shipped | 0.211 | 0.078 | 0.081 | 0.142 | 0.238 | 0.456 | 0.336 |
+| | **ADJ** | 0.207 | 0.073 | 0.082 | 0.141 | 0.235 | 0.452 | 0.332 |
+| 5x | shipped | 0.176 | -0.039 | -0.036 | -0.004 | 0.088 | 0.315 | 0.195 |
+| | **ADJ** | 0.162 | -0.043 | -0.037 | -0.006 | 0.076 | 0.304 | **0.186** |
+
+- **Person by person at full depth** (the NA19776 question): adjusted only, the shortest-fragment people lose most
+  (NA19776, 408 bp: 0.458 -> 0.437; change tracks fragment length, r = 0.81).  With the retrain, NA19776 is 0.453
+  (-0.005); the worst person is -0.007, nobody loses more than 0.01, average -0.0004.  **The NA19776-type drop is
+  fixed.**  (R_MAX 4 side arm: worst -0.015.)
+- Lower depth: +0.007 at 20x, +0.002 at 15x, -0.004 at 10x, **-0.009 at 5x** (long repeats, 300-999 and >= 1,000
+  bp, -0.01).  Same small cost as on the 26 interval-group people, so it is real, not chance.
+
+*Held-back platforms and the section 5 copies*, all repeats (0 bp and 1-24 bp groups in brackets):
+
+| Sample | shipped | adjusted only | **ADJ** |
+|---|---|---|---|
+| C0 HG005 Google PCR-free 30x | 0.360 (-0.68 / 0.06) | 0.395 (-0.08 / 0.09) | 0.378 (-0.53 / 0.02) |
+| C1 HG005 Google PCR-plus | 0.222 (-2.98 / -0.32) | 0.239 | **0.289 (-0.56 / -0.01)** |
+| C2 HG005 HiSeq X PCR-free | 0.135 (-5.31 / -0.68) | 0.177 | **0.222 (-0.29 / 0.07)** |
+| C3 HG005 HiSeq X PCR-plus | 0.053 (-1.21 / -0.09) | 0.066 | **0.077 (0.00 / 0.05)** |
+| D HG002 Ultima (single-end, nothing adjusted) | -1.48 | -1.48 | -1.41 |
+| E HG005 Element | -0.359 | -0.367 | **-0.319** |
+| F HG002 MGI | -0.807 | -0.787 | **-0.701** |
+| HG002 / HG005 Element standard | -0.326 / -0.358 | -0.328 / -0.363 | -0.281 / -0.318 |
+| HG002 / HG005 Element long insert | -1.17 / -1.14 | **-0.65 / -0.57** | **-0.67 / -0.57** |
+| HG002 / HG005 Google PCR-free 25x | 0.354 / 0.304 | 0.369 / 0.343 | 0.357 / 0.340 |
+| HG002 / HG005 Google PCR-plus 25x | 0.235 / 0.189 | 0.237 / 0.200 | **0.282 / 0.259** |
+| HG002 / HG005 chosen pairs 450 bp (twin 0.336 / 0.255) | 0.214 / 0.087 | 0.289 / 0.176 | 0.283 / 0.169 |
+| HG002 / HG005 chosen pairs 520 bp (twin 0.281 / 0.183) | 0.066 / -0.081 | 0.139 / 0.003 | 0.137 / 0.000 |
+
+**Reading, in short:**
+1. The retrain keeps the 52 test people as good as shipped at full depth (0.532 = 0.532; 0 bp group +0.014) and
+   removes the small loss the adjustment alone caused for short-fragment people like NA19776.
+2. It keeps every gain the adjustment alone gave (long insert halved, 450/520 bp copies recover 40-50% of their
+   loss) and adds a large gain at the stable repeats on other-lab data: the 0 bp group on C1 -2.98 -> -0.56, C2
+   -5.31 -> -0.29, C3 -1.21 -> 0.00, E -1.19 -> -0.67, F -1.84 -> -0.59; the 1-24 bp group turns positive on C2, C3.
+   All seven held-back sets improve (all repeats +0.02 to +0.11).
+3. Costs: -0.009 at 5x (-0.004 at 10x) on the test people, in the long-repeat groups; on the Google PCR-free
+   samples (A0, C0, HG002 25x) the "adjusted only" version is a little better than the retrain at the 0 bp group.
+4. Versus round 1's "drop the fragment signals" (`drop_abs+frag`, same harness, same test people): that arm scored
+   test full 0.529, C0 0.418, C1 0.331, C2 0.153, C3 0.018, E -0.302, F -0.790 and *helped* lower depth (it also
+   dropped the absolute-depth signals).  ADJ keeps the fragment information instead of throwing it away: better on
+   C2, C3, F and the full-depth test people, worse on C0, C1, E.  The two are not exclusive.
+5. R_MAX 4 side arm (`fragADJ`): similar overall (test full 0.532; C1 0.309, C2 0.190, C3 0.041; 5x 0.184).
+Nothing shipped.  Open: the 5x cost (could combine with round 2's thinned copies), repeats >= 700 bp on the long
+insert library (step 2c point c).
+
 ---
 
 ### 10b. Signal fixes from the tool review (started 2027-01-02)
@@ -2411,3 +2474,10 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
   stress level costs a little at stable repeats.  Re-aligning with vntrlen's BWA beats the lab's own alignment.
   Results in section 8; tables `variables_machine_phase3_*.tsv`.  10b-4 (error-tolerant in-repeat reads) started:
   rule built as an option, measuring on real reads (section 10b-4).
+- 2027-01-02 (fragment fix, section 10a step 3): **vntrlen now saves each sample's fragment-length histogram**
+  (`insert_hist` in the sample check; nothing else changes; not released).  Histograms measured for all 290 people
+  and 12 platform datasets.  **Experimental retrain with the fragment-adjusted crossing-pair count** (`fragADJ2`,
+  not shipped): 52 test people unchanged at full depth (0.532), the NA19776-type drop removed (worst person -0.007),
+  long-insert and 450/520 bp gains kept, large gains at stable repeats on other-lab data (all 7 held-back sets
+  better, e.g. C2 0.135 -> 0.222, F -0.81 -> -0.70); cost -0.009 at 5x.  One design change made on design data: a
+  limit on the adjustment factor (HiSeq X A2 has no fragments above 600 bp).  Details and tables in section 10a.
