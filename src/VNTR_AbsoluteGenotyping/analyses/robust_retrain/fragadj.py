@@ -12,6 +12,14 @@ histogram (fraghist_all.py for the 290 people and platform datasets A0-A3, C0-C3
 phase 3 copies; chosen-pairs copies = source histogram x pair-keeping weight, as fix_test.py).
 Applied to n_spanning, n_spanning_norm and spanning_tlen_shift; nothing else changes.
 
+Factor cap (added 2027-01-02 after the first design run, on design data only): where the sample has too few long
+fragments the factor explodes (Google A2, HiSeq X: no fragment above 600 bp, factor 15 at 300 bp and 3e7 at
+500 bp; A2 fell from 0.05 to -0.36).  So L* is also capped at the sample's own limit, the largest L at which
+the factor is still <= R_MAX (beyond it the factor and shift stay at their value at that limit).  R_MAX = 4 first
+(none of the 290 1000 Genomes people reaches it; largest factor 3.2); a scan of 2 / 3 / 4 on the design data with
+the shipped models (A0-A3, G, interval group) chose R_MAX = 2 (A3 0.098 -> 0.130, A2 0.091 -> 0.103, A1 0.281 ->
+0.275, others unchanged), which also caps ~a few training people at their longest repeats.
+
     enable()           : every feature table loaded through common.load_condition is adjusted (evaluation,
                          and the interval-group calibration inside retrain.build)
     adjust_table(tbl)  : the training table (212 people x repeats), vectorised
@@ -25,11 +33,14 @@ import polars as pl
 
 import common as c
 
+_path = list(sys.path)
 sys.path.insert(0, str(c.PKG / "validation" / "fragment_features"))
 import fix_test as ft  # noqa: E402  (Gtab, Mtab, median_of, C_MARGIN, L_CAP, BIN)
+sys.path[:] = _path     # the imported folders have their own common.py; keep this folder's first for workers
 
 FF = c.PKG / "validation" / "work" / "fragment_features"
 GRID = np.arange(0, ft.L_CAP + 1, 5.0)
+R_MAX = 2.0
 _H = None
 _L = None
 
@@ -65,6 +76,10 @@ def tables(fw, rl: float) -> tuple[np.ndarray, np.ndarray]:
     gr, gs = ft.Gtab(*H["REF"], rl, GRID), ft.Gtab(*fw, rl, GRID)
     r = gr / np.maximum(gs, 1e-9)
     dm = ft.Mtab(*H["REF"], GRID) - ft.Mtab(*fw, GRID)
+    bad = np.flatnonzero(r > R_MAX)
+    if bad.size:                                       # sample's own limit: hold values from the last safe L
+        k = max(0, bad[0] - 1)
+        r[k:], dm[k:] = r[k], dm[k]
     return r, dm
 
 

@@ -2,7 +2,8 @@
 spread group, with vntrlen's default behaviour (evalcore.genotype_batch).
 
 Arms: shipped (no adjustment), shipped_adj (shipped models, every sample adjusted; no retrain),
-      fragR0 (retrain, no adjustment), fragADJ (retrain on adjusted counts, every sample adjusted).
+      fragR0 (retrain, no adjustment), fragADJ2 (retrain on adjusted counts, every sample adjusted; factor cap 2).
+      Side arms with the first factor cap (4): shipped_adj4, fragADJ.
 Evaluation sets (same fairness order as evaluate.py):
   design   26 interval-group people at full/20/15/10/5x + A0-A3, G
   test     52 test people at full/20/15/10/5x
@@ -29,8 +30,9 @@ import fragadj as fa
 import scoring
 
 OUT = c.WORK / "scores_fragment"
-ARMS = {"shipped": ("shipped", False), "shipped_adj": ("shipped", True),
-        "fragR0": ("fragR0", False), "fragADJ": ("fragADJ", True)}
+ARMS = {"shipped": ("shipped", False, None), "shipped_adj": ("shipped", True, 2.0),
+        "fragR0": ("fragR0", False, None), "fragADJ2": ("fragADJ2", True, 2.0),
+        "fragADJ": ("fragADJ", True, 4.0), "shipped_adj4": ("shipped", True, 4.0)}   # last two: R_MAX 4 side arms
 
 
 def phase3_items(adjust: bool) -> list[tuple[str, list[tuple]]]:
@@ -48,7 +50,9 @@ def phase3_items(adjust: bool) -> list[tuple[str, list[tuple]]]:
 
 
 def run(arm: str, which: str) -> pl.DataFrame:
-    set_name, adj = ARMS[arm]
+    set_name, adj, rmax = ARMS[arm]
+    if rmax:
+        fa.R_MAX = rmax
     ms = ev.model_set(E.set_dir(set_name))
     fa.enable(adj)
     res = []
