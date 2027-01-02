@@ -1464,7 +1464,62 @@ Details and results of each fix go under its own heading below.
 
 #### 10b-1r / 2 / 3 / 5 (saved signals; `validation/signal_fixes/`)
 
-(pending)
+**Stage (a) test list (written 2027-01-02, before the runs).**  Shipped models, no retraining; the saved read
+signals of each sample are changed, then the shipped models are re-run exactly as vntrlen does
+(`stage_a.py`; formulas in `fixes.py`).
+- **Fix 1r** (own length): 10a's count adjustment used the panel's average length for every person.  Now: run the
+  model once, take each repeat's own estimate (allele bp = estimate x bp per unit / 2, capped at 500 bp), adjust the
+  crossing-pair count and shift with it, re-run; repeat 3 times and check the calls settle.  Compared with 10a's
+  "count + shift" (called fix 1 below).
+- **Fix 2** (crossing pairs' lengths): only per-repeat summaries are stored, not the pairs.  So each repeat gets one
+  map: "a crossing pair at the q-th position of this library's crossing fragments -> the q-th position of the
+  training library's", where "crossing fragments" = fragments long enough to cross a repeat of that length (longer
+  fragments more likely).  Applied to the middle, 10th and 90th percentile, spread (MAD), shift, largest gap and
+  the two-allele split (`pa_*`).  Limits: one map for both alleles; panel length; above ~700 bp the geometry fails.
+- **Fix 3** (read loss from the ~18,000 stable repeats, "rulers"): for reads inside (`irr_count_norm`,
+  `anchored_irr_count_norm`, `irr_frac`, `partial_repeat_frac`) and depth (`array_depth_d20_norm`, all 16
+  `depth_ratio_*`), the sample's median ratio to the 212 training people at the rulers, per bin of GC (4) x motif
+  length (4) [x repeat length (3)]; each repeat's signals are divided by its bin's factor (full gap, no tolerance;
+  rulers corrected with the other chromosome half's factors).  New training reference
+  `work/signal_fixes/ruler_ref.parquet` (the shipped one holds only two signals).  **Different from the 2026-12-23
+  self-calibration**, which did not help: that one corrected depth and fragment-shift only, removed only the part
+  of the gap beyond a tolerance (so small gaps like PCR-plus's 4-7% were left alone), and binned by GC or by length
+  separately.  Fix 3 adds the reads-inside signals (where step 1b found the real PCR-plus damage), corrects the full
+  gap, and bins GC and motif length together.
+- **Fix 5** (read length): a read of length r counts as "inside" when >= 80% of it is in the repeat, so per base of
+  depth the count is about (L - 0.6 r)/r.  The count is turned into the length it implies and back into the count
+  a 150-base read would give; `anchored_irr_count_norm` follows the same ratio; `irr_frac` and
+  `partial_repeat_frac` by their expected shares.  Nothing is fitted (0.6 comes from vntrlen's 80% rule).
+  Checked first against the cut copies (below).
+- **Combined:** 5, then 3, then the own-length loop with the count and fix 2's lengths.
+- **Samples.**  Design (settings chosen only here): 26 interval-group people (full depth), Google HG002 A0-A3, HiSeq
+  2500 G.  Held back (scored once settings are fixed): 52 test people (full depth), C0-C3, D, E, F; HG002/HG005
+  Element standard and long insert, Google PCR-free and PCR-plus 25x, PCR rebuilds (`pcr_frag/gc/both`),
+  chosen-pairs 280-520 bp and twins, read-length copies (126/100/75 same depth and same fragments; W2 250 and cut
+  150), error copies that exist (`err_*`; the rest are still being made).  Fragment histograms: each dataset's own
+  (`fraghist_all`), else the training histogram rescaled to its middle length.
+- **Design choices to make:** fix 3 bins with or without repeat length; number of own-length iterations.
+- **Output:** `src/VNTR_Benchmark/figures/signal_fixes_stage_a*.tsv` (new), per spread group and all.
+
+**Fix 5 check first (2027-01-02; `check5.py`, `signal_fix5_check.tsv`).**  Does the read-length rule predict how
+the reads-inside count changes on the cut copies (same depth)?  Change in `irr_count_norm`, observed / predicted /
+left after the conversion (1.00 = fixed), by the person's true repeat length (HG002; HG005 within ~0.1):
+
+| Copy vs 150 bases | 100-150 bp | 150-200 | 200-300 | 300-500 | 500-1000 | >=1000 |
+|---|---|---|---|---|---|---|
+| 126 bases | 1.70 / 2.28 / 1.15 | 1.36 / 1.39 / **1.00** | 1.37 / 1.30 / 1.09 | 1.37 / 1.25 / 1.11 | 1.77 / 1.22 / 1.47 | 1.25 / 1.20 / 1.04 |
+| 100 bases | 2.65 / 3.84 / 1.17 | 2.01 / 2.03 / **1.06** | 1.83 / 1.78 / 1.11 | 1.78 / 1.65 / 1.10 | 1.68 / 1.58 / 1.08 | 1.73 / 1.52 / 1.14 |
+| 75 bases | 4.63 / 6.32 / 1.42 | 3.32 / 3.06 / 1.24 | 3.19 / 2.57 / 1.43 | 2.82 / 2.30 / 1.27 | 2.52 / 2.15 / 1.19 | 3.95 / 2.05 / 1.96 |
+| W2: cut 150 vs 250 bases | 12.1 / - / 1.10 | 6.1 / - / 0.98 | 3.11 / 2.69 / 1.21 | 2.38 / 2.08 / 1.08 | 2.00 / 1.85 / 1.06 | 1.79 / 1.72 / 1.03 |
+
+- The simple rule predicts the change well from 150 bp up (within ~5-20%), with no setting fitted.  The conversion
+  removes most of it: what is left is x1.0-1.15 for 126 and 100 bases, x1.2-1.4 for 75 bases.
+- The shares convert better still: `irr_frac` left at x0.96-1.09 and `partial_repeat_frac` at x0.9-1.0 for repeats
+  of 150-1,000 bp (all copies).
+- Where it does not work: repeats under ~100 bp (no read can be 80% inside, yet counts rise x1.4-7.6 with shorter
+  reads: reads partly in a repeat-like flank pass the rule); and for 250-base reads, repeats shorter than ~200 bp
+  (nothing is inside a 250-base read there, so there is nothing to convert).  `anchored_irr_count_norm` follows
+  the count only roughly (x0.65-1.4 left).
 
 #### 10b-4 (error-tolerant in-repeat reads; `validation/irr_rule/`)
 
