@@ -1215,6 +1215,39 @@ reads) moves these numbers by less than 10%.
   only changes runs of 4+).  PCR slippage inside repeats (postponed here from section 6) needs edits placed at repeat
   positions in each read; it is not in this list and stays open.
 
+#### Step 2 results (2027-01-02 06:40; `score_phase3.py machine`, tables `variables_machine_phase3_*.tsv`)
+
+**Bird's eye:** added reading errors at the levels real machines make barely move vntrlen.  Only the stress level
+(even wrong bases at 1%, ~3x the worst real data) costs something, and mostly at the stable repeats.  Re-aligning
+the same reads with vntrlen's own BWA (the error-free twin) does *better* than the lab's own alignment.
+
+Improvement over guessing the panel average, autosomes, per spread group (HG002 / HG005):
+
+| Copy | 0 bp | 1-24 | 25-99 | 100-299 | 300-999 | >=1000 | all |
+|---|---|---|---|---|---|---|---|
+| lab's own alignment (`orig_f49`) | -0.51 / -0.31 | 0.08 / 0.10 | 0.01 / -0.02 | -0.02 / 0.01 | 0.25 / 0.19 | 0.53 / 0.45 | 0.36 / 0.31 |
+| error-free twin, re-aligned (`err_none`) | -0.38 / -0.06 | 0.10 / 0.13 | 0.03 / -0.00 | 0.03 / 0.04 | 0.28 / 0.20 | 0.56 / 0.47 | 0.39 / 0.33 |
+| wrong bases 0.25% even (`sub025`) | -0.40 / -0.06 | 0.07 / 0.12 | 0.01 / -0.01 | 0.03 / 0.04 | 0.27 / 0.21 | 0.56 / 0.46 | 0.38 / 0.32 |
+| wrong bases 1% even (`sub100`, stress) | -0.47 / -0.14 | 0.04 / 0.09 | -0.02 / -0.03 | 0.03 / 0.03 | 0.26 / 0.21 | 0.55 / 0.46 | 0.37 / 0.32 |
+| wrong bases rising to the read end (`ramp080`) | -0.42 / -0.08 | 0.09 / 0.13 | 0.01 / -0.01 | 0.03 / 0.04 | 0.28 / 0.22 | 0.56 / 0.47 | 0.38 / 0.33 |
+| one-letter runs, Ultima's rate (`hp055`) | -0.39 / -0.03 | 0.10 / 0.13 | 0.03 / -0.00 | 0.03 / 0.04 | 0.28 / 0.20 | 0.56 / 0.47 | 0.39 / 0.33 |
+| one-letter runs, 2x Ultima (`hp110`) | -0.40 / -0.03 | 0.09 / 0.12 | 0.03 / -0.00 | 0.03 / 0.04 | 0.27 / 0.20 | 0.56 / 0.47 | 0.39 / 0.33 |
+
+- Same whole-unit call as the error-free twin (all repeats): 95% with the realistic wrong-base levels, 96-98% with
+  one-letter-run errors, 90% at the stress level.  For scale, two different random halves of the same library agree
+  on only 78-79% (section 4), so realistic errors change calls far less than ordinary sampling does.  The long
+  repeats move most (>=1000 bp: 67-69% same call at 0.25% errors; chance halves 20-24%).
+- Reads inside the repeat (old rule): 1.2% fewer at 0.25% even errors, 5% fewer at 1% (14% fewer at 100-299 bp
+  repeats); one-letter-run errors change them by less than 0.1%.  The new error-tolerant rule (10b-4) cuts these
+  losses about 2-3 fold.
+- No check changed: depth, fragment length, GC ratio, mapping-quality-0 share and the mismatch warning are the same
+  as the twin's (all these Google copies carry the "unlike training" flag either way).
+- The copies keep the original base qualities (the editing tool leaves them), so a quality-aware rule gets no help
+  here; real data (10b-4) test that.
+- **Conclusion for section 10:** reading errors are not a main cause of the platform drops.  No training on
+  error copies is needed; the 10b-4 rule is a cheap safety margin.  (Limits as listed above: sequence-dependent
+  errors and PCR slippage inside repeats were not copied.)
+
 
 **Decisions:**
 - [ ] Step 1 measurement table (recommended in any case)?
@@ -2086,3 +2119,8 @@ Plus a bar chart showing how much of each real platform's drop the rebuild expla
   shipped) with the fragment-adjusted crossing-pair count for training people too; (3) review the major
   short-read repeat genotypers for normalisations/methods like this one that vntrlen should adopt (new document
   `docs/tool_methods_review.md`).  Both run as background agents; their progress is logged in section 10a and here.
+- 2027-01-02: section 8 step 2 (error copies) scored: realistic reading errors barely move vntrlen (all repeats
+  0.38-0.39 vs 0.39 for the error-free twin, HG002; 95-98% same calls, vs 78% for two random halves); only the 1%
+  stress level costs a little at stable repeats.  Re-aligning with vntrlen's BWA beats the lab's own alignment.
+  Results in section 8; tables `variables_machine_phase3_*.tsv`.  10b-4 (error-tolerant in-repeat reads) started:
+  rule built as an option, measuring on real reads (section 10b-4).

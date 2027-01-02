@@ -1,0 +1,481 @@
+source	tag	vs	signal	length_band	n	median_ratio	mean_ratio	log_ratio_sd
+N2	err_sub025	err_none	depth_in	all	57674	1.0003	0.9994	0.0156
+N2	err_sub025	err_none	depth_in	<100 bp	27853	1.0003	0.9997	0.0166
+N2	err_sub025	err_none	depth_in	100-299 bp	13755	1.0003	0.9997	0.0126
+N2	err_sub025	err_none	depth_in	>=1000 bp	3607	0.9995	0.9970	0.0190
+N2	err_sub025	err_none	depth_in	300-999 bp	12459	1.0003	0.9989	0.0154
+N2	err_sub025	err_none	depth_beside	all	57674	1.0003	1.0000	0.0034
+N2	err_sub025	err_none	depth_beside	>=1000 bp	3607	1.0003	0.9997	0.0039
+N2	err_sub025	err_none	depth_beside	<100 bp	27853	1.0003	1.0000	0.0037
+N2	err_sub025	err_none	depth_beside	100-299 bp	13755	1.0003	1.0001	0.0027
+N2	err_sub025	err_none	depth_beside	300-999 bp	12459	1.0003	1.0000	0.0032
+N2	err_sub025	err_none	reads_inside	all	57674	1.0000	0.9879	0.0579
+N2	err_sub025	err_none	reads_inside	<100 bp	27853	1.0000	0.9976	0.0468
+N2	err_sub025	err_none	reads_inside	100-299 bp	13755	1.0003	0.9654	0.0899
+N2	err_sub025	err_none	reads_inside	>=1000 bp	3607	0.9957	0.9930	0.0237
+N2	err_sub025	err_none	reads_inside	300-999 bp	12459	0.9966	0.9898	0.0266
+N2	err_sub025	err_none	inside_anchored	all	57674	1.0000	0.9979	0.0768
+N2	err_sub025	err_none	inside_anchored	100-299 bp	13755	1.0000	0.9961	0.0771
+N2	err_sub025	err_none	inside_anchored	<100 bp	27853	1.0000	0.9991	0.0379
+N2	err_sub025	err_none	inside_anchored	300-999 bp	12459	1.0000	0.9986	0.1196
+N2	err_sub025	err_none	inside_anchored	>=1000 bp	3607	1.0002	0.9939	0.1057
+N2	err_sub025	err_none	reads_partly	all	57674	1.0003	1.0006	0.0713
+N2	err_sub025	err_none	reads_partly	>=1000 bp	3607	1.0093	1.0150	0.0569
+N2	err_sub025	err_none	reads_partly	<100 bp	27853	1.0002	0.9877	0.0924
+N2	err_sub025	err_none	reads_partly	100-299 bp	13755	1.0003	1.0103	0.0308
+N2	err_sub025	err_none	reads_partly	300-999 bp	12459	1.0003	1.0147	0.0416
+N2	err_sub025	err_none	pairs_crossing	all	57674	1.0003	1.0001	0.0249
+N2	err_sub025	err_none	pairs_crossing	100-299 bp	13755	1.0003	1.0001	0.0185
+N2	err_sub025	err_none	pairs_crossing	>=1000 bp	3607	1.0000	0.9989	0.0438
+N2	err_sub025	err_none	pairs_crossing	<100 bp	27853	1.0003	1.0002	0.0139
+N2	err_sub025	err_none	pairs_crossing	300-999 bp	12459	1.0002	1.0005	0.0388
+N2	err_sub025	err_none	clipped	all	57674	1.0000	1.0040	0.1110
+N2	err_sub025	err_none	clipped	<100 bp	27853	1.0000	1.0031	0.1049
+N2	err_sub025	err_none	clipped	300-999 bp	12459	1.0002	1.0063	0.1231
+N2	err_sub025	err_none	clipped	100-299 bp	13755	1.0000	1.0027	0.0998
+N2	err_sub025	err_none	clipped	>=1000 bp	3607	1.0002	1.0076	0.1473
+N2	err_sub025	err_none	mapq0_share	all	57660	1.0000	1.0008	0.1765
+N2	err_sub025	err_none	mapq0_share	<100 bp	27845	1.0000	0.9983	0.1922
+N2	err_sub025	err_none	mapq0_share	100-299 bp	13751	1.0000	1.0013	0.1677
+N2	err_sub025	err_none	mapq0_share	300-999 bp	12458	1.0000	1.0046	0.1633
+N2	err_sub025	err_none	mapq0_share	>=1000 bp	3606	1.0000	1.0050	0.1150
+N2	err_sub100	err_none	depth_in	all	57674	1.0009	0.9968	0.0287
+N2	err_sub100	err_none	depth_in	<100 bp	27853	1.0009	0.9984	0.0286
+N2	err_sub100	err_none	depth_in	300-999 bp	12459	0.9989	0.9948	0.0264
+N2	err_sub100	err_none	depth_in	100-299 bp	13755	1.0009	0.9980	0.0239
+N2	err_sub100	err_none	depth_in	>=1000 bp	3607	0.9934	0.9874	0.0465
+N2	err_sub100	err_none	depth_beside	all	57674	1.0004	0.9994	0.0090
+N2	err_sub100	err_none	depth_beside	<100 bp	27853	1.0004	0.9996	0.0084
+N2	err_sub100	err_none	depth_beside	100-299 bp	13755	1.0005	0.9996	0.0082
+N2	err_sub100	err_none	depth_beside	>=1000 bp	3607	1.0003	0.9986	0.0097
+N2	err_sub100	err_none	depth_beside	300-999 bp	12459	1.0004	0.9992	0.0106
+N2	err_sub100	err_none	reads_inside	all	57674	1.0000	0.9510	0.1367
+N2	err_sub100	err_none	reads_inside	100-299 bp	13755	0.9174	0.8638	0.2110
+N2	err_sub100	err_none	reads_inside	300-999 bp	12459	0.9675	0.9575	0.0605
+N2	err_sub100	err_none	reads_inside	<100 bp	27853	1.0000	0.9918	0.0913
+N2	err_sub100	err_none	reads_inside	>=1000 bp	3607	0.9779	0.9697	0.0494
+N2	err_sub100	err_none	inside_anchored	all	57674	1.0000	0.9932	0.1413
+N2	err_sub100	err_none	inside_anchored	<100 bp	27853	1.0000	0.9975	0.0685
+N2	err_sub100	err_none	inside_anchored	100-299 bp	13755	1.0000	0.9893	0.1378
+N2	err_sub100	err_none	inside_anchored	300-999 bp	12459	1.0000	0.9907	0.2199
+N2	err_sub100	err_none	inside_anchored	>=1000 bp	3607	1.0004	0.9837	0.2082
+N2	err_sub100	err_none	reads_partly	all	57674	1.0008	0.9998	0.1510
+N2	err_sub100	err_none	reads_partly	300-999 bp	12459	1.0509	1.0588	0.0792
+N2	err_sub100	err_none	reads_partly	>=1000 bp	3607	1.0550	1.0604	0.1155
+N2	err_sub100	err_none	reads_partly	<100 bp	27853	1.0000	0.9482	0.1871
+N2	err_sub100	err_none	reads_partly	100-299 bp	13755	1.0342	1.0402	0.0661
+N2	err_sub100	err_none	pairs_crossing	all	57674	1.0008	1.0003	0.0472
+N2	err_sub100	err_none	pairs_crossing	300-999 bp	12459	1.0006	1.0004	0.0770
+N2	err_sub100	err_none	pairs_crossing	<100 bp	27853	1.0008	1.0003	0.0261
+N2	err_sub100	err_none	pairs_crossing	100-299 bp	13755	1.0008	1.0003	0.0332
+N2	err_sub100	err_none	pairs_crossing	>=1000 bp	3607	1.0000	1.0006	0.0750
+N2	err_sub100	err_none	clipped	all	57674	1.0000	1.0168	0.2027
+N2	err_sub100	err_none	clipped	>=1000 bp	3607	1.0004	1.0180	0.2489
+N2	err_sub100	err_none	clipped	100-299 bp	13755	1.0000	1.0161	0.1786
+N2	err_sub100	err_none	clipped	300-999 bp	12459	1.0004	1.0250	0.2188
+N2	err_sub100	err_none	clipped	<100 bp	27853	1.0000	1.0133	0.1996
+N2	err_sub100	err_none	mapq0_share	all	57659	1.0000	1.0013	0.3099
+N2	err_sub100	err_none	mapq0_share	<100 bp	27844	1.0000	0.9935	0.3422
+N2	err_sub100	err_none	mapq0_share	>=1000 bp	3606	1.0000	1.0110	0.1913
+N2	err_sub100	err_none	mapq0_share	300-999 bp	12458	1.0000	1.0115	0.2852
+N2	err_sub100	err_none	mapq0_share	100-299 bp	13751	1.0000	1.0055	0.2866
+N2	err_ramp080	err_none	depth_in	all	57674	1.0001	0.9989	0.0152
+N2	err_ramp080	err_none	depth_in	>=1000 bp	3607	0.9989	0.9963	0.0162
+N2	err_ramp080	err_none	depth_in	<100 bp	27853	1.0001	0.9993	0.0160
+N2	err_ramp080	err_none	depth_in	100-299 bp	13755	1.0001	0.9994	0.0150
+N2	err_ramp080	err_none	depth_in	300-999 bp	12459	0.9999	0.9984	0.0129
+N2	err_ramp080	err_none	depth_beside	all	57674	1.0000	0.9997	0.0037
+N2	err_ramp080	err_none	depth_beside	300-999 bp	12459	1.0000	0.9997	0.0030
+N2	err_ramp080	err_none	depth_beside	100-299 bp	13755	1.0000	0.9998	0.0028
+N2	err_ramp080	err_none	depth_beside	>=1000 bp	3607	1.0000	0.9995	0.0035
+N2	err_ramp080	err_none	depth_beside	<100 bp	27853	1.0000	0.9997	0.0043
+N2	err_ramp080	err_none	reads_inside	all	57674	1.0000	0.9886	0.0572
+N2	err_ramp080	err_none	reads_inside	<100 bp	27853	1.0000	0.9977	0.0458
+N2	err_ramp080	err_none	reads_inside	>=1000 bp	3607	0.9969	0.9948	0.0225
+N2	err_ramp080	err_none	reads_inside	300-999 bp	12459	1.0001	0.9909	0.0269
+N2	err_ramp080	err_none	reads_inside	100-299 bp	13755	1.0001	0.9669	0.0893
+N2	err_ramp080	err_none	inside_anchored	all	57674	1.0000	0.9975	0.0746
+N2	err_ramp080	err_none	inside_anchored	>=1000 bp	3607	1.0001	0.9937	0.1010
+N2	err_ramp080	err_none	inside_anchored	300-999 bp	12459	1.0000	0.9970	0.1135
+N2	err_ramp080	err_none	inside_anchored	<100 bp	27853	1.0000	0.9992	0.0375
+N2	err_ramp080	err_none	inside_anchored	100-299 bp	13755	1.0000	0.9955	0.0782
+N2	err_ramp080	err_none	reads_partly	all	57674	1.0001	0.9998	0.0713
+N2	err_ramp080	err_none	reads_partly	100-299 bp	13755	1.0001	1.0090	0.0326
+N2	err_ramp080	err_none	reads_partly	>=1000 bp	3607	1.0068	1.0126	0.0581
+N2	err_ramp080	err_none	reads_partly	300-999 bp	12459	1.0001	1.0132	0.0402
+N2	err_ramp080	err_none	reads_partly	<100 bp	27853	1.0001	0.9878	0.0925
+N2	err_ramp080	err_none	pairs_crossing	all	57674	1.0001	1.0004	0.0233
+N2	err_ramp080	err_none	pairs_crossing	<100 bp	27853	1.0001	1.0002	0.0137
+N2	err_ramp080	err_none	pairs_crossing	100-299 bp	13755	1.0001	1.0005	0.0176
+N2	err_ramp080	err_none	pairs_crossing	>=1000 bp	3607	1.0000	0.9993	0.0391
+N2	err_ramp080	err_none	pairs_crossing	300-999 bp	12459	1.0001	1.0010	0.0361
+N2	err_ramp080	err_none	clipped	all	57674	1.0000	1.0083	0.1160
+N2	err_ramp080	err_none	clipped	>=1000 bp	3607	1.0001	1.0072	0.1377
+N2	err_ramp080	err_none	clipped	<100 bp	27853	1.0000	1.0073	0.1135
+N2	err_ramp080	err_none	clipped	100-299 bp	13755	1.0000	1.0074	0.1063
+N2	err_ramp080	err_none	clipped	300-999 bp	12459	1.0001	1.0118	0.1247
+N2	err_ramp080	err_none	mapq0_share	all	57661	1.0000	0.9999	0.1661
+N2	err_ramp080	err_none	mapq0_share	100-299 bp	13751	1.0000	1.0008	0.1578
+N2	err_ramp080	err_none	mapq0_share	<100 bp	27846	1.0000	0.9967	0.1825
+N2	err_ramp080	err_none	mapq0_share	>=1000 bp	3606	1.0000	1.0045	0.1267
+N2	err_ramp080	err_none	mapq0_share	300-999 bp	12458	1.0000	1.0044	0.1450
+N2	err_hp055	err_none	depth_in	all	57674	0.9984	0.9985	0.0130
+N2	err_hp055	err_none	depth_in	<100 bp	27853	0.9981	0.9985	0.0154
+N2	err_hp055	err_none	depth_in	100-299 bp	13755	0.9985	0.9988	0.0090
+N2	err_hp055	err_none	depth_in	>=1000 bp	3607	0.9986	0.9973	0.0132
+N2	err_hp055	err_none	depth_in	300-999 bp	12459	0.9985	0.9985	0.0102
+N2	err_hp055	err_none	depth_beside	all	57674	0.9983	0.9989	0.0048
+N2	err_hp055	err_none	depth_beside	>=1000 bp	3607	0.9983	0.9987	0.0045
+N2	err_hp055	err_none	depth_beside	<100 bp	27853	0.9983	0.9990	0.0053
+N2	err_hp055	err_none	depth_beside	100-299 bp	13755	0.9983	0.9990	0.0040
+N2	err_hp055	err_none	depth_beside	300-999 bp	12459	0.9983	0.9989	0.0044
+N2	err_hp055	err_none	reads_inside	all	57674	1.0000	0.9998	0.0245
+N2	err_hp055	err_none	reads_inside	100-299 bp	13755	0.9988	0.9996	0.0227
+N2	err_hp055	err_none	reads_inside	<100 bp	27853	1.0000	1.0000	0.0296
+N2	err_hp055	err_none	reads_inside	300-999 bp	12459	0.9988	0.9996	0.0131
+N2	err_hp055	err_none	reads_inside	>=1000 bp	3607	0.9988	0.9996	0.0158
+N2	err_hp055	err_none	inside_anchored	all	57674	1.0000	1.0003	0.0439
+N2	err_hp055	err_none	inside_anchored	>=1000 bp	3607	0.9992	1.0023	0.0646
+N2	err_hp055	err_none	inside_anchored	100-299 bp	13755	1.0000	0.9999	0.0354
+N2	err_hp055	err_none	inside_anchored	300-999 bp	12459	0.9994	1.0012	0.0671
+N2	err_hp055	err_none	inside_anchored	<100 bp	27853	1.0000	0.9999	0.0287
+N2	err_hp055	err_none	reads_partly	all	57674	0.9988	1.0012	0.0542
+N2	err_hp055	err_none	reads_partly	100-299 bp	13755	0.9988	0.9994	0.0106
+N2	err_hp055	err_none	reads_partly	300-999 bp	12459	0.9988	0.9991	0.0142
+N2	err_hp055	err_none	reads_partly	>=1000 bp	3607	0.9988	0.9978	0.0320
+N2	err_hp055	err_none	reads_partly	<100 bp	27853	0.9989	1.0035	0.0761
+N2	err_hp055	err_none	pairs_crossing	all	57674	0.9988	0.9995	0.0157
+N2	err_hp055	err_none	pairs_crossing	300-999 bp	12459	0.9992	0.9994	0.0256
+N2	err_hp055	err_none	pairs_crossing	>=1000 bp	3607	1.0000	1.0003	0.0188
+N2	err_hp055	err_none	pairs_crossing	<100 bp	27853	0.9988	0.9996	0.0105
+N2	err_hp055	err_none	pairs_crossing	100-299 bp	13755	0.9988	0.9994	0.0112
+N2	err_hp055	err_none	clipped	all	57674	1.0000	1.0011	0.0851
+N2	err_hp055	err_none	clipped	<100 bp	27853	1.0000	1.0010	0.0991
+N2	err_hp055	err_none	clipped	100-299 bp	13755	1.0000	1.0007	0.0577
+N2	err_hp055	err_none	clipped	>=1000 bp	3607	0.9994	1.0017	0.0757
+N2	err_hp055	err_none	clipped	300-999 bp	12459	0.9994	1.0016	0.0792
+N2	err_hp055	err_none	mapq0_share	all	57661	1.0000	0.9989	0.1421
+N2	err_hp055	err_none	mapq0_share	300-999 bp	12458	1.0000	1.0011	0.1034
+N2	err_hp055	err_none	mapq0_share	<100 bp	27846	1.0000	0.9970	0.1789
+N2	err_hp055	err_none	mapq0_share	>=1000 bp	3606	1.0000	1.0029	0.0860
+N2	err_hp055	err_none	mapq0_share	100-299 bp	13751	1.0000	0.9997	0.0909
+N2	err_hp110	err_none	depth_in	all	57674	0.9982	0.9984	0.0199
+N2	err_hp110	err_none	depth_in	<100 bp	27853	0.9977	0.9985	0.0247
+N2	err_hp110	err_none	depth_in	>=1000 bp	3607	0.9986	0.9959	0.0177
+N2	err_hp110	err_none	depth_in	300-999 bp	12459	0.9984	0.9983	0.0136
+N2	err_hp110	err_none	depth_in	100-299 bp	13755	0.9983	0.9990	0.0129
+N2	err_hp110	err_none	depth_beside	all	57674	0.9981	0.9993	0.0074
+N2	err_hp110	err_none	depth_beside	300-999 bp	12459	0.9982	0.9993	0.0069
+N2	err_hp110	err_none	depth_beside	100-299 bp	13755	0.9981	0.9993	0.0059
+N2	err_hp110	err_none	depth_beside	>=1000 bp	3607	0.9982	0.9989	0.0066
+N2	err_hp110	err_none	depth_beside	<100 bp	27853	0.9981	0.9993	0.0082
+N2	err_hp110	err_none	reads_inside	all	57674	1.0000	1.0002	0.0333
+N2	err_hp110	err_none	reads_inside	300-999 bp	12459	0.9989	1.0004	0.0165
+N2	err_hp110	err_none	reads_inside	100-299 bp	13755	0.9990	1.0008	0.0334
+N2	err_hp110	err_none	reads_inside	<100 bp	27853	1.0000	0.9997	0.0397
+N2	err_hp110	err_none	reads_inside	>=1000 bp	3607	0.9989	1.0002	0.0200
+N2	err_hp110	err_none	inside_anchored	all	57674	1.0000	1.0007	0.0588
+N2	err_hp110	err_none	inside_anchored	>=1000 bp	3607	0.9993	1.0039	0.0888
+N2	err_hp110	err_none	inside_anchored	100-299 bp	13755	1.0000	1.0002	0.0471
+N2	err_hp110	err_none	inside_anchored	<100 bp	27853	1.0000	0.9996	0.0375
+N2	err_hp110	err_none	inside_anchored	300-999 bp	12459	1.0000	1.0030	0.0900
+N2	err_hp110	err_none	reads_partly	all	57674	0.9990	1.0036	0.0719
+N2	err_hp110	err_none	reads_partly	<100 bp	27853	0.9990	1.0077	0.1004
+N2	err_hp110	err_none	reads_partly	>=1000 bp	3607	0.9989	0.9983	0.0414
+N2	err_hp110	err_none	reads_partly	300-999 bp	12459	0.9989	0.9993	0.0239
+N2	err_hp110	err_none	reads_partly	100-299 bp	13755	0.9990	1.0004	0.0156
+N2	err_hp110	err_none	pairs_crossing	all	57674	0.9990	1.0002	0.0232
+N2	err_hp110	err_none	pairs_crossing	>=1000 bp	3607	1.0000	1.0006	0.0267
+N2	err_hp110	err_none	pairs_crossing	<100 bp	27853	0.9990	1.0004	0.0153
+N2	err_hp110	err_none	pairs_crossing	100-299 bp	13755	0.9990	1.0000	0.0161
+N2	err_hp110	err_none	pairs_crossing	300-999 bp	12459	0.9993	0.9997	0.0385
+N2	err_hp110	err_none	clipped	all	57674	1.0000	1.0024	0.1138
+N2	err_hp110	err_none	clipped	>=1000 bp	3607	0.9995	1.0033	0.1081
+N2	err_hp110	err_none	clipped	100-299 bp	13755	1.0000	1.0015	0.0791
+N2	err_hp110	err_none	clipped	300-999 bp	12459	0.9995	1.0039	0.1044
+N2	err_hp110	err_none	clipped	<100 bp	27853	1.0000	1.0021	0.1317
+N2	err_hp110	err_none	mapq0_share	all	57661	1.0000	0.9985	0.1854
+N2	err_hp110	err_none	mapq0_share	100-299 bp	13751	1.0000	1.0004	0.1235
+N2	err_hp110	err_none	mapq0_share	300-999 bp	12458	1.0000	1.0029	0.1364
+N2	err_hp110	err_none	mapq0_share	>=1000 bp	3606	1.0000	1.0051	0.1040
+N2	err_hp110	err_none	mapq0_share	<100 bp	27846	1.0000	0.9948	0.2321
+N2	err_none	orig_f49	depth_in	all	57674	0.9898	0.9965	0.0522
+N2	err_none	orig_f49	depth_in	<100 bp	27853	0.9923	1.0002	0.0598
+N2	err_none	orig_f49	depth_in	300-999 bp	12459	0.9887	0.9916	0.0376
+N2	err_none	orig_f49	depth_in	100-299 bp	13755	0.9918	0.9977	0.0507
+N2	err_none	orig_f49	depth_in	>=1000 bp	3607	0.9790	0.9805	0.0305
+N2	err_none	orig_f49	depth_beside	all	57674	0.9988	0.9997	0.0209
+N2	err_none	orig_f49	depth_beside	100-299 bp	13755	0.9992	1.0000	0.0207
+N2	err_none	orig_f49	depth_beside	>=1000 bp	3607	0.9981	0.9986	0.0209
+N2	err_none	orig_f49	depth_beside	300-999 bp	12459	0.9992	1.0000	0.0204
+N2	err_none	orig_f49	depth_beside	<100 bp	27853	0.9986	0.9995	0.0211
+N2	err_none	orig_f49	reads_inside	all	57674	1.0000	0.9926	0.0623
+N2	err_none	orig_f49	reads_inside	>=1000 bp	3607	0.9692	0.9673	0.0547
+N2	err_none	orig_f49	reads_inside	<100 bp	27853	1.0000	0.9988	0.0404
+N2	err_none	orig_f49	reads_inside	300-999 bp	12459	0.9832	0.9840	0.0593
+N2	err_none	orig_f49	reads_inside	100-299 bp	13755	0.9891	0.9945	0.0931
+N2	err_none	orig_f49	inside_anchored	all	57674	1.0000	0.9955	0.0999
+N2	err_none	orig_f49	inside_anchored	100-299 bp	13755	1.0000	0.9974	0.0818
+N2	err_none	orig_f49	inside_anchored	<100 bp	27853	1.0000	0.9988	0.0377
+N2	err_none	orig_f49	inside_anchored	300-999 bp	12459	1.0000	0.9895	0.1611
+N2	err_none	orig_f49	inside_anchored	>=1000 bp	3607	0.9582	0.9838	0.1815
+N2	err_none	orig_f49	reads_partly	all	57674	0.9963	0.9906	0.0977
+N2	err_none	orig_f49	reads_partly	300-999 bp	12459	0.9849	0.9885	0.0744
+N2	err_none	orig_f49	reads_partly	>=1000 bp	3607	0.9640	0.9675	0.0926
+N2	err_none	orig_f49	reads_partly	<100 bp	27853	1.0000	0.9925	0.1154
+N2	err_none	orig_f49	reads_partly	100-299 bp	13755	0.9911	0.9949	0.0748
+N2	err_none	orig_f49	pairs_crossing	all	57674	0.9902	0.9918	0.0865
+N2	err_none	orig_f49	pairs_crossing	100-299 bp	13755	0.9832	0.9908	0.0851
+N2	err_none	orig_f49	pairs_crossing	300-999 bp	12459	0.9582	0.9899	0.1169
+N2	err_none	orig_f49	pairs_crossing	<100 bp	27853	0.9902	0.9925	0.0732
+N2	err_none	orig_f49	pairs_crossing	>=1000 bp	3607	1.0000	0.9974	0.0577
+N2	err_none	orig_f49	clipped	all	57674	1.0000	0.9945	0.1671
+N2	err_none	orig_f49	clipped	300-999 bp	12459	1.0000	0.9902	0.1815
+N2	err_none	orig_f49	clipped	100-299 bp	13755	1.0000	0.9983	0.1404
+N2	err_none	orig_f49	clipped	<100 bp	27853	1.0000	0.9966	0.1656
+N2	err_none	orig_f49	clipped	>=1000 bp	3607	0.9758	0.9798	0.2127
+N2	err_none	orig_f49	mapq0_share	all	57660	1.0000	0.9719	0.2633
+N2	err_none	orig_f49	mapq0_share	100-299 bp	13751	1.0000	0.9856	0.2098
+N2	err_none	orig_f49	mapq0_share	300-999 bp	12458	1.0000	0.9638	0.2230
+N2	err_none	orig_f49	mapq0_share	<100 bp	27846	1.0000	0.9698	0.3102
+N2	err_none	orig_f49	mapq0_share	>=1000 bp	3605	0.9773	0.9642	0.1567
+N5	err_sub025	err_none	depth_in	all	57675	1.0001	0.9991	0.0164
+N5	err_sub025	err_none	depth_in	<100 bp	27825	1.0001	0.9994	0.0157
+N5	err_sub025	err_none	depth_in	100-299 bp	13762	1.0001	0.9997	0.0167
+N5	err_sub025	err_none	depth_in	>=1000 bp	3578	0.9994	0.9959	0.0251
+N5	err_sub025	err_none	depth_in	300-999 bp	12510	1.0001	0.9988	0.0140
+N5	err_sub025	err_none	depth_beside	all	57675	1.0001	0.9998	0.0040
+N5	err_sub025	err_none	depth_beside	>=1000 bp	3578	1.0001	0.9997	0.0044
+N5	err_sub025	err_none	depth_beside	<100 bp	27825	1.0001	0.9998	0.0047
+N5	err_sub025	err_none	depth_beside	300-999 bp	12510	1.0001	0.9998	0.0033
+N5	err_sub025	err_none	depth_beside	100-299 bp	13762	1.0001	0.9999	0.0030
+N5	err_sub025	err_none	reads_inside	all	57675	1.0000	0.9881	0.0577
+N5	err_sub025	err_none	reads_inside	100-299 bp	13762	1.0001	0.9655	0.0913
+N5	err_sub025	err_none	reads_inside	300-999 bp	12510	1.0001	0.9900	0.0287
+N5	err_sub025	err_none	reads_inside	<100 bp	27825	1.0000	0.9978	0.0443
+N5	err_sub025	err_none	reads_inside	>=1000 bp	3578	0.9955	0.9935	0.0253
+N5	err_sub025	err_none	inside_anchored	all	57675	1.0000	0.9984	0.0745
+N5	err_sub025	err_none	inside_anchored	300-999 bp	12510	1.0000	0.9987	0.1167
+N5	err_sub025	err_none	inside_anchored	>=1000 bp	3578	1.0001	0.9944	0.1126
+N5	err_sub025	err_none	inside_anchored	<100 bp	27825	1.0000	0.9994	0.0353
+N5	err_sub025	err_none	inside_anchored	100-299 bp	13762	1.0000	0.9971	0.0713
+N5	err_sub025	err_none	reads_partly	all	57675	1.0001	1.0002	0.0717
+N5	err_sub025	err_none	reads_partly	100-299 bp	13762	1.0001	1.0100	0.0324
+N5	err_sub025	err_none	reads_partly	300-999 bp	12510	1.0001	1.0143	0.0426
+N5	err_sub025	err_none	reads_partly	>=1000 bp	3578	1.0074	1.0149	0.0562
+N5	err_sub025	err_none	reads_partly	<100 bp	27825	1.0001	0.9873	0.0927
+N5	err_sub025	err_none	pairs_crossing	all	57675	1.0001	1.0002	0.0268
+N5	err_sub025	err_none	pairs_crossing	<100 bp	27825	1.0001	1.0000	0.0159
+N5	err_sub025	err_none	pairs_crossing	100-299 bp	13762	1.0001	0.9999	0.0235
+N5	err_sub025	err_none	pairs_crossing	300-999 bp	12510	1.0001	1.0006	0.0419
+N5	err_sub025	err_none	pairs_crossing	>=1000 bp	3578	1.0000	1.0007	0.0368
+N5	err_sub025	err_none	clipped	all	57675	1.0000	1.0033	0.1078
+N5	err_sub025	err_none	clipped	<100 bp	27825	1.0000	1.0033	0.1044
+N5	err_sub025	err_none	clipped	100-299 bp	13762	1.0000	1.0026	0.0946
+N5	err_sub025	err_none	clipped	>=1000 bp	3578	1.0001	1.0031	0.1468
+N5	err_sub025	err_none	clipped	300-999 bp	12510	1.0000	1.0041	0.1153
+N5	err_sub025	err_none	mapq0_share	all	57656	1.0000	0.9990	0.1921
+N5	err_sub025	err_none	mapq0_share	>=1000 bp	3575	1.0000	1.0020	0.1206
+N5	err_sub025	err_none	mapq0_share	300-999 bp	12506	1.0000	1.0030	0.1879
+N5	err_sub025	err_none	mapq0_share	<100 bp	27817	1.0000	0.9972	0.2078
+N5	err_sub025	err_none	mapq0_share	100-299 bp	13758	1.0000	0.9981	0.1774
+N5	err_sub100	err_none	depth_in	all	57675	1.0008	0.9966	0.0312
+N5	err_sub100	err_none	depth_in	300-999 bp	12510	0.9993	0.9950	0.0295
+N5	err_sub100	err_none	depth_in	>=1000 bp	3578	0.9933	0.9861	0.0381
+N5	err_sub100	err_none	depth_in	<100 bp	27825	1.0008	0.9980	0.0326
+N5	err_sub100	err_none	depth_in	100-299 bp	13762	1.0008	0.9980	0.0270
+N5	err_sub100	err_none	depth_beside	all	57675	1.0004	0.9995	0.0089
+N5	err_sub100	err_none	depth_beside	<100 bp	27825	1.0004	0.9995	0.0099
+N5	err_sub100	err_none	depth_beside	100-299 bp	13762	1.0005	0.9997	0.0077
+N5	err_sub100	err_none	depth_beside	300-999 bp	12510	1.0004	0.9994	0.0071
+N5	err_sub100	err_none	depth_beside	>=1000 bp	3578	1.0004	0.9990	0.0103
+N5	err_sub100	err_none	reads_inside	all	57675	1.0000	0.9524	0.1363
+N5	err_sub100	err_none	reads_inside	<100 bp	27825	1.0000	0.9929	0.0884
+N5	err_sub100	err_none	reads_inside	300-999 bp	12510	0.9675	0.9571	0.0612
+N5	err_sub100	err_none	reads_inside	100-299 bp	13762	0.9197	0.8668	0.2133
+N5	err_sub100	err_none	reads_inside	>=1000 bp	3578	0.9790	0.9716	0.0488
+N5	err_sub100	err_none	inside_anchored	all	57675	1.0000	0.9930	0.1396
+N5	err_sub100	err_none	inside_anchored	>=1000 bp	3578	1.0004	0.9857	0.2050
+N5	err_sub100	err_none	inside_anchored	300-999 bp	12510	1.0000	0.9875	0.2207
+N5	err_sub100	err_none	inside_anchored	100-299 bp	13762	1.0000	0.9889	0.1379
+N5	err_sub100	err_none	inside_anchored	<100 bp	27825	1.0000	0.9984	0.0603
+N5	err_sub100	err_none	reads_partly	all	57675	1.0008	1.0006	0.1502
+N5	err_sub100	err_none	reads_partly	300-999 bp	12510	1.0528	1.0599	0.0833
+N5	err_sub100	err_none	reads_partly	<100 bp	27825	1.0000	0.9492	0.1851
+N5	err_sub100	err_none	reads_partly	100-299 bp	13762	1.0342	1.0402	0.0669
+N5	err_sub100	err_none	reads_partly	>=1000 bp	3578	1.0555	1.0627	0.1140
+N5	err_sub100	err_none	pairs_crossing	all	57675	1.0008	1.0006	0.0459
+N5	err_sub100	err_none	pairs_crossing	<100 bp	27825	1.0008	1.0005	0.0270
+N5	err_sub100	err_none	pairs_crossing	100-299 bp	13762	1.0008	1.0008	0.0337
+N5	err_sub100	err_none	pairs_crossing	>=1000 bp	3578	1.0000	1.0009	0.0727
+N5	err_sub100	err_none	pairs_crossing	300-999 bp	12510	1.0004	1.0008	0.0731
+N5	err_sub100	err_none	clipped	all	57675	1.0000	1.0170	0.1984
+N5	err_sub100	err_none	clipped	<100 bp	27825	1.0000	1.0152	0.1972
+N5	err_sub100	err_none	clipped	>=1000 bp	3578	1.0004	1.0247	0.2502
+N5	err_sub100	err_none	clipped	100-299 bp	13762	1.0000	1.0160	0.1732
+N5	err_sub100	err_none	clipped	300-999 bp	12510	1.0000	1.0201	0.2101
+N5	err_sub100	err_none	mapq0_share	all	57653	1.0000	0.9989	0.3254
+N5	err_sub100	err_none	mapq0_share	<100 bp	27815	1.0000	0.9938	0.3564
+N5	err_sub100	err_none	mapq0_share	>=1000 bp	3575	1.0000	1.0019	0.2005
+N5	err_sub100	err_none	mapq0_share	100-299 bp	13758	1.0000	1.0012	0.3029
+N5	err_sub100	err_none	mapq0_share	300-999 bp	12505	1.0000	1.0069	0.3053
+N5	err_ramp080	err_none	depth_in	all	57675	1.0003	0.9991	0.0167
+N5	err_ramp080	err_none	depth_in	<100 bp	27825	1.0003	0.9995	0.0162
+N5	err_ramp080	err_none	depth_in	300-999 bp	12510	1.0002	0.9987	0.0155
+N5	err_ramp080	err_none	depth_in	>=1000 bp	3578	0.9991	0.9960	0.0232
+N5	err_ramp080	err_none	depth_in	100-299 bp	13762	1.0003	0.9997	0.0165
+N5	err_ramp080	err_none	depth_beside	all	57675	1.0002	0.9999	0.0040
+N5	err_ramp080	err_none	depth_beside	>=1000 bp	3578	1.0002	0.9999	0.0044
+N5	err_ramp080	err_none	depth_beside	<100 bp	27825	1.0002	0.9999	0.0043
+N5	err_ramp080	err_none	depth_beside	100-299 bp	13762	1.0002	0.9999	0.0038
+N5	err_ramp080	err_none	depth_beside	300-999 bp	12510	1.0002	0.9998	0.0036
+N5	err_ramp080	err_none	reads_inside	all	57675	1.0000	0.9891	0.0567
+N5	err_ramp080	err_none	reads_inside	>=1000 bp	3578	0.9971	0.9949	0.0238
+N5	err_ramp080	err_none	reads_inside	<100 bp	27825	1.0000	0.9980	0.0447
+N5	err_ramp080	err_none	reads_inside	300-999 bp	12510	1.0003	0.9911	0.0266
+N5	err_ramp080	err_none	reads_inside	100-299 bp	13762	1.0002	0.9682	0.0896
+N5	err_ramp080	err_none	inside_anchored	all	57675	1.0000	0.9979	0.0711
+N5	err_ramp080	err_none	inside_anchored	300-999 bp	12510	1.0000	0.9974	0.1136
+N5	err_ramp080	err_none	inside_anchored	<100 bp	27825	1.0000	0.9996	0.0338
+N5	err_ramp080	err_none	inside_anchored	>=1000 bp	3578	1.0002	0.9898	0.1055
+N5	err_ramp080	err_none	inside_anchored	100-299 bp	13762	1.0000	0.9972	0.0650
+N5	err_ramp080	err_none	reads_partly	all	57675	1.0003	1.0001	0.0719
+N5	err_ramp080	err_none	reads_partly	100-299 bp	13762	1.0003	1.0094	0.0329
+N5	err_ramp080	err_none	reads_partly	<100 bp	27825	1.0002	0.9876	0.0929
+N5	err_ramp080	err_none	reads_partly	>=1000 bp	3578	1.0056	1.0145	0.0607
+N5	err_ramp080	err_none	reads_partly	300-999 bp	12510	1.0003	1.0138	0.0418
+N5	err_ramp080	err_none	pairs_crossing	all	57675	1.0003	1.0008	0.0264
+N5	err_ramp080	err_none	pairs_crossing	100-299 bp	13762	1.0003	1.0007	0.0240
+N5	err_ramp080	err_none	pairs_crossing	<100 bp	27825	1.0003	1.0005	0.0160
+N5	err_ramp080	err_none	pairs_crossing	300-999 bp	12510	1.0002	1.0015	0.0400
+N5	err_ramp080	err_none	pairs_crossing	>=1000 bp	3578	1.0000	1.0005	0.0381
+N5	err_ramp080	err_none	clipped	all	57675	1.0000	1.0077	0.1116
+N5	err_ramp080	err_none	clipped	100-299 bp	13762	1.0000	1.0078	0.1044
+N5	err_ramp080	err_none	clipped	>=1000 bp	3578	1.0002	1.0069	0.1326
+N5	err_ramp080	err_none	clipped	<100 bp	27825	1.0000	1.0069	0.1114
+N5	err_ramp080	err_none	clipped	300-999 bp	12510	1.0000	1.0098	0.1128
+N5	err_ramp080	err_none	mapq0_share	all	57656	1.0000	0.9987	0.1772
+N5	err_ramp080	err_none	mapq0_share	100-299 bp	13758	1.0000	0.9997	0.1615
+N5	err_ramp080	err_none	mapq0_share	<100 bp	27817	1.0000	0.9967	0.1962
+N5	err_ramp080	err_none	mapq0_share	300-999 bp	12506	1.0000	1.0012	0.1662
+N5	err_ramp080	err_none	mapq0_share	>=1000 bp	3575	1.0000	1.0019	0.1000
+N5	err_hp055	err_none	depth_in	all	57675	0.9985	0.9987	0.0166
+N5	err_hp055	err_none	depth_in	300-999 bp	12510	0.9985	0.9986	0.0118
+N5	err_hp055	err_none	depth_in	>=1000 bp	3578	0.9987	0.9976	0.0234
+N5	err_hp055	err_none	depth_in	100-299 bp	13762	0.9986	0.9988	0.0082
+N5	err_hp055	err_none	depth_in	<100 bp	27825	0.9983	0.9988	0.0201
+N5	err_hp055	err_none	depth_beside	all	57675	0.9984	0.9990	0.0048
+N5	err_hp055	err_none	depth_beside	>=1000 bp	3578	0.9984	0.9988	0.0054
+N5	err_hp055	err_none	depth_beside	<100 bp	27825	0.9984	0.9991	0.0050
+N5	err_hp055	err_none	depth_beside	100-299 bp	13762	0.9984	0.9990	0.0041
+N5	err_hp055	err_none	depth_beside	300-999 bp	12510	0.9984	0.9989	0.0048
+N5	err_hp055	err_none	reads_inside	all	57675	1.0000	1.0000	0.0262
+N5	err_hp055	err_none	reads_inside	<100 bp	27825	1.0000	1.0000	0.0298
+N5	err_hp055	err_none	reads_inside	100-299 bp	13762	0.9989	1.0000	0.0288
+N5	err_hp055	err_none	reads_inside	>=1000 bp	3578	0.9988	0.9997	0.0172
+N5	err_hp055	err_none	reads_inside	300-999 bp	12510	0.9989	0.9999	0.0135
+N5	err_hp055	err_none	inside_anchored	all	57675	1.0000	1.0004	0.0439
+N5	err_hp055	err_none	inside_anchored	100-299 bp	13762	1.0000	0.9997	0.0341
+N5	err_hp055	err_none	inside_anchored	<100 bp	27825	1.0000	0.9999	0.0291
+N5	err_hp055	err_none	inside_anchored	300-999 bp	12510	1.0000	1.0021	0.0673
+N5	err_hp055	err_none	inside_anchored	>=1000 bp	3578	0.9992	1.0013	0.0646
+N5	err_hp055	err_none	reads_partly	all	57675	0.9989	1.0012	0.0518
+N5	err_hp055	err_none	reads_partly	<100 bp	27825	0.9990	1.0033	0.0716
+N5	err_hp055	err_none	reads_partly	>=1000 bp	3578	0.9989	0.9995	0.0338
+N5	err_hp055	err_none	reads_partly	100-299 bp	13762	0.9989	0.9994	0.0122
+N5	err_hp055	err_none	reads_partly	300-999 bp	12510	0.9989	0.9991	0.0218
+N5	err_hp055	err_none	pairs_crossing	all	57675	0.9989	0.9996	0.0181
+N5	err_hp055	err_none	pairs_crossing	>=1000 bp	3578	1.0000	1.0003	0.0325
+N5	err_hp055	err_none	pairs_crossing	300-999 bp	12510	0.9994	0.9996	0.0257
+N5	err_hp055	err_none	pairs_crossing	<100 bp	27825	0.9989	0.9995	0.0116
+N5	err_hp055	err_none	pairs_crossing	100-299 bp	13762	0.9989	0.9997	0.0149
+N5	err_hp055	err_none	clipped	all	57675	1.0000	1.0010	0.0820
+N5	err_hp055	err_none	clipped	>=1000 bp	3578	0.9994	1.0026	0.0892
+N5	err_hp055	err_none	clipped	100-299 bp	13762	1.0000	1.0011	0.0548
+N5	err_hp055	err_none	clipped	<100 bp	27825	1.0000	1.0007	0.0955
+N5	err_hp055	err_none	clipped	300-999 bp	12510	1.0000	1.0012	0.0719
+N5	err_hp055	err_none	mapq0_share	all	57657	1.0000	0.9995	0.1421
+N5	err_hp055	err_none	mapq0_share	300-999 bp	12506	1.0000	1.0017	0.1041
+N5	err_hp055	err_none	mapq0_share	100-299 bp	13758	1.0000	1.0012	0.1005
+N5	err_hp055	err_none	mapq0_share	<100 bp	27818	1.0000	0.9972	0.1769
+N5	err_hp055	err_none	mapq0_share	>=1000 bp	3575	1.0000	1.0034	0.0717
+N5	err_hp110	err_none	depth_in	all	57675	0.9981	0.9984	0.0240
+N5	err_hp110	err_none	depth_in	<100 bp	27825	0.9976	0.9986	0.0292
+N5	err_hp110	err_none	depth_in	>=1000 bp	3578	0.9985	0.9966	0.0269
+N5	err_hp110	err_none	depth_in	300-999 bp	12510	0.9983	0.9983	0.0152
+N5	err_hp110	err_none	depth_in	100-299 bp	13762	0.9982	0.9986	0.0172
+N5	err_hp110	err_none	depth_beside	all	57675	0.9980	0.9992	0.0086
+N5	err_hp110	err_none	depth_beside	>=1000 bp	3578	0.9981	0.9990	0.0067
+N5	err_hp110	err_none	depth_beside	<100 bp	27825	0.9980	0.9993	0.0094
+N5	err_hp110	err_none	depth_beside	100-299 bp	13762	0.9980	0.9992	0.0075
+N5	err_hp110	err_none	depth_beside	300-999 bp	12510	0.9980	0.9991	0.0085
+N5	err_hp110	err_none	reads_inside	all	57675	1.0000	1.0001	0.0358
+N5	err_hp110	err_none	reads_inside	>=1000 bp	3578	0.9988	1.0005	0.0216
+N5	err_hp110	err_none	reads_inside	100-299 bp	13762	0.9989	1.0004	0.0411
+N5	err_hp110	err_none	reads_inside	<100 bp	27825	1.0000	0.9996	0.0403
+N5	err_hp110	err_none	reads_inside	300-999 bp	12510	0.9989	1.0007	0.0175
+N5	err_hp110	err_none	inside_anchored	all	57675	1.0000	1.0008	0.0603
+N5	err_hp110	err_none	inside_anchored	100-299 bp	13762	1.0000	0.9995	0.0487
+N5	err_hp110	err_none	inside_anchored	>=1000 bp	3578	0.9992	1.0034	0.0863
+N5	err_hp110	err_none	inside_anchored	300-999 bp	12510	1.0000	1.0041	0.0935
+N5	err_hp110	err_none	inside_anchored	<100 bp	27825	1.0000	0.9995	0.0383
+N5	err_hp110	err_none	reads_partly	all	57675	0.9989	1.0032	0.0677
+N5	err_hp110	err_none	reads_partly	<100 bp	27825	0.9990	1.0070	0.0937
+N5	err_hp110	err_none	reads_partly	300-999 bp	12510	0.9989	0.9994	0.0276
+N5	err_hp110	err_none	reads_partly	>=1000 bp	3578	0.9989	0.9991	0.0413
+N5	err_hp110	err_none	reads_partly	100-299 bp	13762	0.9989	1.0000	0.0175
+N5	err_hp110	err_none	pairs_crossing	all	57675	0.9989	1.0000	0.0252
+N5	err_hp110	err_none	pairs_crossing	<100 bp	27825	0.9989	1.0002	0.0167
+N5	err_hp110	err_none	pairs_crossing	>=1000 bp	3578	1.0000	1.0002	0.0417
+N5	err_hp110	err_none	pairs_crossing	100-299 bp	13762	0.9989	1.0002	0.0209
+N5	err_hp110	err_none	pairs_crossing	300-999 bp	12510	0.9994	0.9996	0.0366
+N5	err_hp110	err_none	clipped	all	57675	1.0000	1.0017	0.1101
+N5	err_hp110	err_none	clipped	300-999 bp	12510	1.0000	1.0023	0.0989
+N5	err_hp110	err_none	clipped	100-299 bp	13762	1.0000	1.0015	0.0761
+N5	err_hp110	err_none	clipped	<100 bp	27825	1.0000	1.0011	0.1264
+N5	err_hp110	err_none	clipped	>=1000 bp	3578	0.9994	1.0046	0.1211
+N5	err_hp110	err_none	mapq0_share	all	57656	1.0000	0.9988	0.1862
+N5	err_hp110	err_none	mapq0_share	>=1000 bp	3575	1.0000	1.0034	0.0972
+N5	err_hp110	err_none	mapq0_share	<100 bp	27817	1.0000	0.9951	0.2277
+N5	err_hp110	err_none	mapq0_share	300-999 bp	12506	1.0000	1.0033	0.1396
+N5	err_hp110	err_none	mapq0_share	100-299 bp	13758	1.0000	1.0012	0.1424
+N5	err_none	orig_f49	depth_in	all	57675	0.9919	0.9997	0.0564
+N5	err_none	orig_f49	depth_in	300-999 bp	12510	0.9909	0.9948	0.0405
+N5	err_none	orig_f49	depth_in	<100 bp	27825	0.9938	1.0029	0.0648
+N5	err_none	orig_f49	depth_in	100-299 bp	13762	0.9940	1.0016	0.0544
+N5	err_none	orig_f49	depth_in	>=1000 bp	3578	0.9827	0.9847	0.0315
+N5	err_none	orig_f49	depth_beside	all	57675	1.0012	1.0025	0.0222
+N5	err_none	orig_f49	depth_beside	300-999 bp	12510	1.0009	1.0023	0.0218
+N5	err_none	orig_f49	depth_beside	100-299 bp	13762	1.0014	1.0027	0.0219
+N5	err_none	orig_f49	depth_beside	<100 bp	27825	1.0014	1.0025	0.0225
+N5	err_none	orig_f49	depth_beside	>=1000 bp	3578	1.0010	1.0022	0.0221
+N5	err_none	orig_f49	reads_inside	all	57675	1.0000	0.9940	0.0635
+N5	err_none	orig_f49	reads_inside	100-299 bp	13762	0.9904	0.9968	0.0948
+N5	err_none	orig_f49	reads_inside	<100 bp	27825	1.0000	0.9987	0.0406
+N5	err_none	orig_f49	reads_inside	>=1000 bp	3578	0.9731	0.9713	0.0579
+N5	err_none	orig_f49	reads_inside	300-999 bp	12510	0.9859	0.9873	0.0617
+N5	err_none	orig_f49	inside_anchored	all	57675	1.0000	0.9958	0.0997
+N5	err_none	orig_f49	inside_anchored	100-299 bp	13762	1.0000	0.9987	0.0850
+N5	err_none	orig_f49	inside_anchored	<100 bp	27825	1.0000	0.9986	0.0402
+N5	err_none	orig_f49	inside_anchored	300-999 bp	12510	1.0000	0.9888	0.1580
+N5	err_none	orig_f49	inside_anchored	>=1000 bp	3578	0.9609	0.9869	0.1792
+N5	err_none	orig_f49	reads_partly	all	57675	0.9987	0.9944	0.0991
+N5	err_none	orig_f49	reads_partly	100-299 bp	13762	0.9947	0.9997	0.0769
+N5	err_none	orig_f49	reads_partly	>=1000 bp	3578	0.9700	0.9723	0.0929
+N5	err_none	orig_f49	reads_partly	<100 bp	27825	1.0000	0.9953	0.1159
+N5	err_none	orig_f49	reads_partly	300-999 bp	12510	0.9881	0.9931	0.0790
+N5	err_none	orig_f49	pairs_crossing	all	57675	0.9932	0.9964	0.0902
+N5	err_none	orig_f49	pairs_crossing	>=1000 bp	3578	1.0000	0.9988	0.0528
+N5	err_none	orig_f49	pairs_crossing	300-999 bp	12510	0.9609	0.9943	0.1187
+N5	err_none	orig_f49	pairs_crossing	<100 bp	27825	0.9930	0.9976	0.0773
+N5	err_none	orig_f49	pairs_crossing	100-299 bp	13762	0.9843	0.9952	0.0920
+N5	err_none	orig_f49	clipped	all	57675	1.0000	0.9969	0.1631
+N5	err_none	orig_f49	clipped	<100 bp	27825	1.0000	0.9970	0.1600
+N5	err_none	orig_f49	clipped	>=1000 bp	3578	1.0000	0.9864	0.2156
+N5	err_none	orig_f49	clipped	300-999 bp	12510	1.0000	0.9950	0.1802
+N5	err_none	orig_f49	clipped	100-299 bp	13762	1.0000	1.0010	0.1345
+N5	err_none	orig_f49	mapq0_share	all	57656	1.0000	0.9737	0.2698
+N5	err_none	orig_f49	mapq0_share	<100 bp	27817	1.0000	0.9711	0.3126
+N5	err_none	orig_f49	mapq0_share	100-299 bp	13758	1.0000	0.9849	0.2321
+N5	err_none	orig_f49	mapq0_share	300-999 bp	12506	1.0000	0.9695	0.2288
+N5	err_none	orig_f49	mapq0_share	>=1000 bp	3575	0.9778	0.9660	0.1519

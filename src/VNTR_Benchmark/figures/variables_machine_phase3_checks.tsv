@@ -1,0 +1,15 @@
+source	tag	read_length	depth	insert_median	gc_ratio	mapq0_frac	flags	mismatch_score	mismatch_warn_score	sample_unlike_training	depth_check_tuned_depth
+N2	err_hp055	151	27.8248	379.0000	1.2533	0.0189	sample_unlike_training	23.2840	1.3770	true	31.4500
+N2	err_hp110	151	27.8200	379.0000	1.2533	0.0188	sample_unlike_training	23.2840	1.3770	true	31.4500
+N2	err_none	151	27.7900	379.0000	1.2533	0.0190	sample_unlike_training	23.2840	1.3770	true	31.4500
+N2	err_ramp080	151	27.7868	379.0000	1.2539	0.0187	sample_unlike_training	22.8880	1.3770	true	31.4500
+N2	err_sub025	151	27.7805	379.0000	1.2537	0.0185	sample_unlike_training	22.8880	1.3770	true	31.4500
+N2	err_sub100	151	27.7657	379.0000	1.2527	0.0175	sample_unlike_training	22.8880	1.3770	true	31.4500
+N5	err_hp055	151	23.5277	365.0000	1.2331	0.0209	sample_unlike_training	21.2170	1.3770	true	20.0000
+N5	err_hp110	151	23.5280	365.0000	1.2328	0.0208	sample_unlike_training	21.2170	1.3770	true	20.0000
+N5	err_none	151	23.5005	365.0000	1.2330	0.0210	sample_unlike_training	21.2170	1.3770	true	20.0000
+N5	err_ramp080	151	23.4932	365.0000	1.2331	0.0205	sample_unlike_training	21.2170	1.3770	true	20.0000
+N5	err_sub025	151	23.4977	365.0000	1.2331	0.0204	sample_unlike_training	21.2170	1.3770	true	20.0000
+N5	err_sub100	151	23.4805	365.0000	1.2332	0.0193	sample_unlike_training	21.1560	1.3770	true	20.0000
+N2	orig_f49	151	25.4695	380.0000	1.2474	0.0352	sample_unlike_training	23.6520	1.3770	true	31.4500
+N5	orig_f49	151	21.6630	365.0000	1.2231	0.0380	sample_unlike_training	21.6440	1.3770	true	20.0000
