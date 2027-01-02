@@ -31,7 +31,7 @@ PAIR_FEATURES = [
     "pa_spanning_n", "pa_bp_shift_a1", "pa_bp_shift_a2", "pa_units_a1", "pa_units_a2",
     "pa_mix_separation", "pa_confidence",
 ]
-PAIR_NUISANCE = ["insert_median", "insert_mad", "insert_p10", "insert_p90"]
+PAIR_NUISANCE = ["insert_median", "insert_mad", "insert_p10", "insert_p90", "insert_hist"]
 
 _ALN = _FASTA = None
 _NUIS: dict = {}
@@ -147,7 +147,7 @@ def extract_sample(sample_id: str, alignment: str, fasta: str, targets: list[dic
     if not paired:
         df = df.with_columns([pl.lit(None, dtype=pl.Float64).alias(c) for c in PAIR_FEATURES])
     for name, v in nuis.items():
-        if name not in ("sample_id", "gc_depth_curve"):
+        if name not in ("sample_id", "gc_depth_curve", "insert_hist"):
             df = df.with_columns(pl.lit(v, dtype=pl.Float64).alias(f"nuis_{name}"))
     df = df.with_columns(sample_id=pl.lit(sample_id), single_end=pl.lit(not paired))
     df.write_parquet(out)

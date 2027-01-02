@@ -9,6 +9,11 @@ Samples random autosomal windows (fixed seed) and accumulates:
   read_length_mode
   mapq0_frac_global
   gc_depth_curve   : dict {gc_bin_center: relative_depth}  (for GC-bias correction)
+  insert_hist      : fragment-length histogram, dict(bin_bp=5, max_bp=3000, counts=[...]):
+                     counts[i] = proper pairs (read1, MAPQ>=30) with fragment length in
+                     [i*5, i*5+5) bp, up to 3,000 bp; trailing empty bins dropped.  Stored so
+                     the crossing-pair count can later be put on a common fragment scale
+                     (docs/variable_decomposition_plan.md section 10a); not a model feature.
 
 These feed signal normalisation and become sample-level model features.
 """
@@ -41,6 +46,7 @@ def estimate_sample_nuisance(aln, sample_id: str, n_windows: int = 3000,
     n_reads = 0
     n_mapq0 = 0
     gc_pairs: list[tuple[float, float]] = []   # (gc, depth) per window, if fasta
+    hist = np.zeros(HIST_MAX_BP // HIST_BIN_BP + 1, dtype=np.int64)
 
     windows = []
     for _ in range(n_windows):
@@ -83,6 +89,8 @@ def estimate_sample_nuisance(aln, sample_id: str, n_windows: int = 3000,
                 tl = abs(r.template_length)
                 if 0 < tl < 2000:
                     inserts.append(tl)
+                if tl <= HIST_MAX_BP and (r.mapping_quality or 0) >= HIST_MIN_MAPQ:
+                    hist[tl // HIST_BIN_BP] += 1
         w = np.cumsum(cov[:window_bp])
         wd = float(w.mean())
         depths.append(wd)
@@ -115,7 +123,29 @@ def estimate_sample_nuisance(aln, sample_id: str, n_windows: int = 3000,
         n_reads_sampled=n_reads,
     )
     nuis["gc_depth_curve"] = _gc_curve(gc_pairs, nuis["depth_mean"])
+    nuis["insert_hist"] = _compact_hist(hist)
     return nuis
+
+
+HIST_BIN_BP, HIST_MAX_BP, HIST_MIN_MAPQ = 5, 3000, 30
+
+
+def _compact_hist(hist: np.ndarray) -> dict | None:
+    nz = np.flatnonzero(hist)
+    if nz.size == 0:
+        return None
+    return dict(bin_bp=HIST_BIN_BP, max_bp=HIST_MAX_BP, min_mapq=HIST_MIN_MAPQ,
+                counts=[int(x) for x in hist[: nz[-1] + 1]])
+
+
+def insert_hist_array(h: dict | None) -> np.ndarray | None:
+    """Full-length counts array (index i = fragment lengths [i*bin, (i+1)*bin)) from the stored dict."""
+    if not h:
+        return None
+    out = np.zeros(h["max_bp"] // h["bin_bp"] + 1, dtype=np.int64)
+    c = np.asarray(h["counts"], dtype=np.int64)
+    out[: c.size] = c
+    return out
 
 
 def _gc_curve(gc_pairs: list[tuple[float, float]], depth_mean) -> dict | None:

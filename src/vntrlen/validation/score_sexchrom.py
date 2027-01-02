@@ -48,7 +48,7 @@ def predictions(people: list[str], ms: store.ModelSet) -> pl.DataFrame:
         f = full.filter(pl.col("locus_id").is_in(L["locus_id"].implode()))
         nuis = json.loads((W / "features" / f"{sid}.nuisance.json").read_text())
         for k, v in nuis.items():
-            if k not in ("sample_id", "gc_depth_curve"):
+            if k not in ("sample_id", "gc_depth_curve", "insert_hist"):
                 f = f.with_columns(pl.lit(v, dtype=pl.Float64).alias(f"nuis_{k}"))
         f = add_curve_estimates(f.with_columns(sample_id=pl.lit(sid)), L, single_end=False)
         f = f.join(L.select(["locus_id", "chrom", "start", "end"] + [c for c in L.columns if c.startswith("cov_")]

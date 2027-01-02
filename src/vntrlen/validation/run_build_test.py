@@ -90,7 +90,7 @@ def load_features(people: list[str], ids: set[str]) -> dict[str, pl.DataFrame]:
         f = pl.read_parquet(W / "features" / f"{sid}.parquet").filter(pl.col("locus_id").is_in(list(ids)))
         nuis = json.loads((W / "features" / f"{sid}.nuisance.json").read_text())
         for k, v in nuis.items():
-            if k not in ("sample_id", "gc_depth_curve"):
+            if k not in ("sample_id", "gc_depth_curve", "insert_hist"):
                 f = f.with_columns(pl.lit(v, dtype=pl.Float64).alias(f"nuis_{k}"))
         out[sid] = f.with_columns(sample_id=pl.lit(sid))
     return out

@@ -264,7 +264,7 @@ def extract_copies(sid: str, aln_path: str, copies: list[str], workers: int, out
         df = pl.DataFrame(rows[cp], schema={col: (pl.Utf8 if col in STRING_COLUMNS else pl.Float64)
                                             for col in FEATURE_COLUMNS}, strict=False)
         for name, v in nuis.items():
-            if name not in ("sample_id", "gc_depth_curve"):
+            if name not in ("sample_id", "gc_depth_curve", "insert_hist"):
                 df = df.with_columns(pl.lit(v, dtype=pl.Float64).alias(f"nuis_{name}"))
         df = df.with_columns(sample_id=pl.lit(sid), single_end=pl.lit(False))
         d = out_dir(out, cp)
